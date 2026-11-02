@@ -3,7 +3,9 @@ package main
 import (
 	"Lead-Automation-Pipeline/cmd/utils"
 	"bufio"
+	"context"
 	"encoding/csv"
+	"flag"
 	"fmt"
 	"io"
 	"net/http"
@@ -16,7 +18,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"context"
 
 	htmltomarkdown "github.com/JohannesKaufmann/html-to-markdown/v2"
 	"github.com/chromedp/chromedp"
@@ -100,15 +101,32 @@ func main() {
 	godotenv.Load()
 	var start = time.Now()
 
-	// 1. CHECK ARGUMENTS
-	// We now expect two arguments: the input queries file and the output file.
-	var args = os.Args
-	if len(args) != 3 {
-		fmt.Println("Usage: go run . <queries.txt> <output.csv>")
+	// 1. CLI FLAGS & ARGUMENTS
+	queriesFlag := flag.String("queries", "", "Path to input queries file (e.g. queries.txt)")
+	outFlag := flag.String("out", "", "Path to output results CSV file (e.g. leads.csv)")
+	offloadFlag := flag.String("offload", "none", "Offload strategy: 'none' (100% PC), 'maps' (run Google Maps in Docker on homeserver)")
+	historyFlag := flag.String("history", "", "Optional path to previous master leads CSV for cross-run deduplication")
+	serverHostFlag := flag.String("server-host", "192.168.1.124", "Homeserver IP or hostname")
+	serverUserFlag := flag.String("server-user", "daniel", "Homeserver SSH user")
+	flag.Parse()
+
+	queriesFileName := *queriesFlag
+	outputFileName := *outFlag
+
+	// Support positional arguments as fallback (e.g. go run . queries.txt output.csv)
+	posArgs := flag.Args()
+	if queriesFileName == "" && len(posArgs) >= 1 {
+		queriesFileName = posArgs[0]
+	}
+	if outputFileName == "" && len(posArgs) >= 2 {
+		outputFileName = posArgs[1]
+	}
+
+	if queriesFileName == "" || outputFileName == "" {
+		fmt.Println("Usage: ./pipeline -queries=<queries.txt> -out=<output.csv> [-offload=none|maps] [-history=master.csv]")
+		fmt.Println("   Or: ./pipeline <queries.txt> <output.csv>")
 		return
 	}
-	queriesFileName := args[1]
-	outputFileName := args[2]
 
 	// Ensure the temp directory exists
 	err := os.MkdirAll("temp", 0755)
@@ -118,30 +136,68 @@ func main() {
 
 	scraperOutputFileName := fmt.Sprintf("temp/temp_scraper_results_%d.csv", time.Now().Unix())
 
-	fmt.Println("Running scraper on queries from:", queriesFileName)
-	err = runScraper(queriesFileName, scraperOutputFileName)
-	if err != nil {
-		fmt.Println("Error running scraper:", err)
+	// 2. RUN SCRAPER WITH ROBUST HOMESERVER OFFLOAD & PC FALLBACK
+	var scraperErr error
+	useRemote := strings.EqualFold(*offloadFlag, "maps") || strings.EqualFold(*offloadFlag, "server")
+
+	if useRemote {
+		fmt.Printf("🔍 [Offload Check] Verifying homeserver (%s@%s) Docker availability...\n", *serverUserFlag, *serverHostFlag)
+		if healthErr := utils.CheckHomeserverHealth(*serverUserFlag, *serverHostFlag); healthErr != nil {
+			fmt.Printf("⚠️  [OFFLOAD WARNING] Homeserver Docker unavailable: %v\n", healthErr)
+			fmt.Println("    ➡️  Gracefully falling back to LOCAL PC execution (Pipeline will continue without crashing).")
+			scraperErr = runScraper(queriesFileName, scraperOutputFileName)
+		} else {
+			fmt.Println("✅ [Offload Check] Homeserver & Docker are healthy! Running maps scraper in Docker container on homeserver...")
+			scraperErr = utils.RunRemoteDockerMapsScraper(*serverUserFlag, *serverHostFlag, queriesFileName, scraperOutputFileName)
+			if scraperErr != nil {
+				fmt.Printf("⚠️  [OFFLOAD WARNING] Remote execution failed: %v\n", scraperErr)
+				fmt.Println("    ➡️  Gracefully falling back to LOCAL PC execution...")
+				scraperErr = runScraper(queriesFileName, scraperOutputFileName)
+			}
+		}
+	} else {
+		fmt.Println("Running scraper locally on PC queries from:", queriesFileName)
+		scraperErr = runScraper(queriesFileName, scraperOutputFileName)
+	}
+
+	if scraperErr != nil {
+		fmt.Printf("Error running scraper: %v\n", scraperErr)
 		return
 	}
 
 	fmt.Println("Reading leads from:", scraperOutputFileName)
 
-	// The websites of all the leads who have been seen so far
+	// 3. READ & DEDUPLICATE LEADS (Domain Normalization + Cross-Run History)
+	rawLeads := utils.ReadCSV(scraperOutputFileName)
+	if len(rawLeads) == 0 {
+		fmt.Println("No leads found from the scraper. Exiting.")
+		return
+	}
+	fmt.Printf("Found %d raw leads from scraper.\n", len(rawLeads))
+
+	var historyDomains map[string]bool
+	if *historyFlag != "" {
+		fmt.Printf("Loading historical domains from %s for cross-run deduplication...\n", *historyFlag)
+		hist, err := utils.LoadHistoryDomains(*historyFlag)
+		if err != nil {
+			fmt.Printf("Warning: Failed to load history file: %v (continuing)\n", err)
+		} else {
+			historyDomains = hist
+			fmt.Printf("Loaded %d historical domains to exclude.\n", len(historyDomains))
+		}
+	}
+
+	leads, dupCount := utils.DeduplicateLeads(rawLeads, historyDomains)
+	fmt.Printf("✅ Deduplicated leads: %d unique candidates to process (%d duplicates/historical skipped).\n", len(leads), dupCount)
+	if len(leads) == 0 {
+		fmt.Println("All leads were already processed in historical runs or duplicates. Nothing to do!")
+		return
+	}
+
 	var seenLeadsWebsites = SafeSeenLeadsWebsites{
 		websites: []string{},
 	}
 	var allProcessedLeads = SafeAllProcessedLeads{}
-
-	// 2. READ LEADS FROM YOUR CSV
-	// This function must correctly parse your CSV into a []utils.Lead slice.
-	var leads = utils.ReadCSV(scraperOutputFileName)
-	if len(leads) == 0 {
-		fmt.Println("No leads found from the scraper. Exiting.")
-		return
-	}
-	fmt.Printf("Found %d leads to process.\n", len(leads))
-
 
 	// 3. CONCURRENT PRODUCER-CONSUMER PIPELINE
 	// Pre-scraping: 10 background workers scrape websites concurrently into memory.
