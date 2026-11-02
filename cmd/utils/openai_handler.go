@@ -78,6 +78,7 @@ CRITICAL TONE & HUMAN FLOW RULES:
 - NEVER copy SEO taglines, awards, or marketing slogans verbatim (e.g. NEVER write "Love Aberdeen's best rated cleaning service" or "Love award-winning solutions").
 - Frame praise naturally: Use "Love how you focus on...", "Love that you guys offer...", "Love how you handle...", or "Noticed your focus on...".
 - After "also a fan of", praise an actual operational practice or standout feature (e.g. how you source your materials, a specific turnaround guarantee, how transparent your pricing is), NEVER an awkward adjective list.
+- The examples below are ONLY illustrative patterns. Do NOT copy their specific subjects (e.g. NEVER mention "heritage grains", "pet grooming", "bike fitting", or "single-origin farms" unless this specific business actually provides them). Ground your praise strictly in this business's real services.
 - Paragraph 2 MUST strictly end at: "...turning some visitors into customers." Do NOT add critique specifics, sign-offs, or phone numbers.
 
 EXAMPLES OF WHAT WE ARE AFTER (Contrast):
@@ -150,6 +151,13 @@ func AssembleIcebreaker(name string, p1 string, p2 string, legacy string) (strin
 		keptLines = append(keptLines, l)
 	}
 	p1Clean = strings.TrimSpace(strings.Join(keptLines, "\n"))
+
+	// Safeguard against prompt example hallucination leaks
+	lowerP1 := strings.ToLower(p1Clean)
+	if strings.Contains(lowerP1, "single-origin farms") || strings.Contains(lowerP1, "heritage grains") ||
+		strings.Contains(lowerP1, "grooming van right to the client") || strings.Contains(lowerP1, "precision bike fitting") {
+		p1Clean = "Love how dedicated you are to delivering quality service—also a fan of your straightforward customer experience. I was wondering if you'd be interested in something."
+	}
 
 	// Ensure pitch transition is present in paragraph 1
 	if p1Clean != "" &&

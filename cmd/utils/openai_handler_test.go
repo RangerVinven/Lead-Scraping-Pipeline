@@ -51,6 +51,15 @@ func TestAssembleIcebreaker(t *testing.T) {
 			expectedInP1:  "I was wondering if you'd be interested in something.",
 			expectedEndP2: "stopping it from turning some visitors into customers.",
 		},
+		{
+			name:          "Prompt example leak is detected and neutralized",
+			inputName:     "Connor",
+			p1:            "Love how transparent you are about sourcing directly from single-origin farms—also a fan of your flexible letterbox delivery model.",
+			p2:            "I hope you'll forgive me, but I checked out your site quite a bit. I can see that customer experience is important to you guys. While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+			expectedGreet: "Hey Connor,",
+			expectedInP1:  "Love how dedicated you are to delivering quality service",
+			expectedEndP2: "stopping it from turning some visitors into customers.",
+		},
 	}
 
 	for _, tt := range tests {
