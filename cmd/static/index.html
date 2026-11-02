@@ -1039,16 +1039,54 @@
             document.getElementById('statusModal').classList.add('open');
         }
 
+        function normalizeJob(j) {
+            if (!j) return null;
+            const id = String(j.id || j.ID || '');
+            const name = j.name || j.Name || 'Unnamed Scan';
+            const createdAt = j.created_at || j.CreatedAt || '';
+            const updatedAt = j.updated_at || j.UpdatedAt || '';
+            const queries = j.queries || j.Queries || [];
+            const targetStage = j.target_stage || j.TargetStage || 'completed';
+            const currentStage = j.current_stage || j.CurrentStage || 'created';
+            const status = j.status || j.Status || 'idle';
+            const offload = j.offload || j.Offload || 'none';
+            const progressMsg = j.progress_msg || j.ProgressMsg || '';
+            const leads = j.leads || j.Leads || [];
+            const leadCount = j.lead_count !== undefined ? j.lead_count : (j.LeadCount !== undefined ? j.LeadCount : leads.length);
+            const emailCount = j.email_count !== undefined ? j.email_count : (j.EmailCount !== undefined ? j.EmailCount : leads.filter(l => l.email).length);
+            const aiCount = j.ai_count !== undefined ? j.ai_count : (j.AICount !== undefined ? j.AICount : leads.filter(l => l.icebreaker).length);
+            const logs = j.logs || j.Logs || [];
+
+            return {
+                id, ID: id,
+                name, Name: name,
+                created_at: createdAt, CreatedAt: createdAt,
+                updated_at: updatedAt, UpdatedAt: updatedAt,
+                queries, Queries: queries,
+                target_stage: targetStage, TargetStage: targetStage,
+                current_stage: currentStage, CurrentStage: currentStage,
+                status, Status: status,
+                offload, Offload: offload,
+                progress_msg: progressMsg, ProgressMsg: progressMsg,
+                lead_count: leadCount, LeadCount: leadCount,
+                email_count: emailCount, EmailCount: emailCount,
+                ai_count: aiCount, AICount: aiCount,
+                leads, Leads: leads,
+                logs, Logs: logs
+            };
+        }
+
         async function loadJobs() {
             try {
                 const res = await fetch('/api/jobs');
-                allJobs = await res.json();
+                const rawJobs = await res.json();
+                allJobs = (rawJobs || []).map(normalizeJob);
                 document.getElementById('jobCount').innerText = allJobs.length;
                 document.getElementById('mobileJobCount').innerText = allJobs.length;
                 renderJobList();
 
                 if (!activeJobId && allJobs.length > 0) {
-                    await selectJob(allJobs[0].ID);
+                    await selectJob(allJobs[0].id);
                 } else if (activeJobId) {
                     await refreshActiveJob();
                 }
@@ -1127,7 +1165,8 @@
                     renderActiveJob(null);
                     return;
                 }
-                const job = await res.json();
+                const rawJob = await res.json();
+                const job = normalizeJob(rawJob);
                 renderActiveJob(job);
             } catch (e) {
                 console.error("Failed to load active job details", e);
@@ -1473,8 +1512,8 @@
             const selected = Array.from(selectedJobIds);
             if (selected.length < 2) return;
 
-            const selectedJobs = allJobs.filter(j => selectedJobIds.has(j.ID));
-            const totalRawLeads = selectedJobs.reduce((sum, j) => sum + j.LeadCount, 0);
+            const selectedJobs = allJobs.filter(j => selectedJobIds.has(j.id || j.ID));
+            const totalRawLeads = selectedJobs.reduce((sum, j) => sum + (j.lead_count ?? j.LeadCount ?? 0), 0);
 
             document.getElementById('combineJobName').value = 'Combined (' + selected.length + ' scans)';
             document.getElementById('combineSummaryBox').innerHTML = `
