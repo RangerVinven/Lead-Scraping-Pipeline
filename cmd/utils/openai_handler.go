@@ -49,9 +49,16 @@ func GetLLMClient() (openai.Client, string) {
 	return client, model
 }
 
-// GenerateIcebreakerCondensed performs single-call condensed inference with Qwen 2.5 7B.
-// It extracts the contact first name and generates a strictly template-locked 2-paragraph outreach email.
+const DefaultIcebreakerTemplate = `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.
+Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`
+
+// GenerateIcebreakerCondensed performs single-call condensed inference with Qwen 2.5 7B using the default template.
 func GenerateIcebreakerCondensed(markdownPages []string, email string, companyName string) (string, string) {
+	return GenerateIcebreakerCondensedWithTemplate(markdownPages, email, companyName, "")
+}
+
+// GenerateIcebreakerCondensedWithTemplate allows specifying a custom icebreaker template while defaulting to the conversion template.
+func GenerateIcebreakerCondensedWithTemplate(markdownPages []string, email string, companyName string, customTemplate string) (string, string) {
 	llmSemaphore <- struct{}{}
 	defer func() { <-llmSemaphore }()
 
@@ -65,21 +72,26 @@ func GenerateIcebreakerCondensed(markdownPages []string, email string, companyNa
 	}
 	combinedContent := sb.String()
 
+	templateToUse := DefaultIcebreakerTemplate
+	isCustom := false
+	if strings.TrimSpace(customTemplate) != "" {
+		templateToUse = strings.TrimSpace(customTemplate)
+		isCustom = true
+	}
+
 	prompt := fmt.Sprintf(`We scraped the website for a business. Your task is two-fold:
 1. Identify the First Name of the owner/contact using email: %s and Company Name: %s
-2. Complete the two paragraphs of the outreach icebreaker following the template below.
+2. Complete the outreach icebreaker following the template format below.
 
 Template format:
-Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.
-Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.
+%s
 
 CRITICAL TONE & HUMAN FLOW RULES:
 - Write like a down-to-earth human having a casual 1-on-1 chat, NOT a corporate marketer.
 - NEVER copy SEO taglines, awards, or marketing slogans verbatim (e.g. NEVER write "Love Aberdeen's best rated cleaning service" or "Love award-winning solutions").
 - Frame praise naturally: Use "Love how you focus on...", "Love that you guys offer...", "Love how you handle...", or "Noticed your focus on...".
-- After "also a fan of", praise an actual operational practice or standout feature (e.g. how you source your materials, a specific turnaround guarantee, how transparent your pricing is), NEVER an awkward adjective list.
-- The examples below are ONLY illustrative patterns. Do NOT copy their specific subjects (e.g. NEVER mention "heritage grains", "pet grooming", "bike fitting", or "single-origin farms" unless this specific business actually provides them). Ground your praise strictly in this business's real services.
-- Paragraph 2 MUST strictly end at: "...turning some visitors into customers." Do NOT add critique specifics, sign-offs, or phone numbers.
+- Praise an actual operational practice or standout feature from the business's website.
+- The examples below are ONLY illustrative patterns. Do NOT copy their specific subjects unless this specific business actually provides them. Ground your praise strictly in this business's real services.
 
 EXAMPLES OF WHAT WE ARE AFTER (Contrast):
 Example 1 (Artisan Bakery):
@@ -90,14 +102,6 @@ Example 2 (Mobile Pet Care):
 - BAD (Stiff / Marketing copy): "Love top-rated mobile pet care services—also a fan of certified, gentle and experienced groomers."
 - GOOD (Natural / Human): "Love how you bring the full grooming van right to the client's driveway—also a fan of your calm handling approach with nervous rescues."
 
-Example 3 (Bespoke Bicycle Workshop):
-- BAD (Stiff / Marketing copy): "Love Manchester's leading cycle repair shop—also a fan of qualified, fast and certified mechanics."
-- GOOD (Natural / Human): "Noticed your focus on precision bike fitting for endurance riders—also a fan of your guaranteed 48-hour workshop turnaround."
-
-Example 4 (Specialty Coffee Roaster):
-- BAD (Stiff / Marketing copy): "Love award-winning ethical coffee roasters—also a fan of premium, delicious, sustainable coffee beans."
-- GOOD (Natural / Human): "Love how transparent you are about sourcing directly from single-origin farms—also a fan of your flexible letterbox delivery model."
-
 Name Extraction Rules:
 - First, cross-reference email prefix with website bio/owner names.
 - If email is generic but company contains a human name (e.g. "Stuart's Plumbing", "David Wood Heating"), use that name.
@@ -107,9 +111,9 @@ Name Extraction Rules:
 Return your response strictly in JSON format:
 {
   "firstName": "Name or Unknown",
-  "paragraph1": "Love/Noticed ... I was wondering if you'd be interested in something.",
-  "paragraph2": "I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority} is important to you guys (given {evidence}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers."
-}`, email, companyName)
+  "paragraph1": "First paragraph of the outreach following the template...",
+  "paragraph2": "Second paragraph of the outreach following the template (if applicable)..."
+}`, email, companyName, templateToUse)
 
 	client, model := GetLLMClient()
 	chatCompletion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
@@ -127,11 +131,16 @@ Return your response strictly in JSON format:
 
 	content := chatCompletion.Choices[0].Message.Content
 	data := parseJSON(content)
-	return AssembleIcebreaker(data["firstName"], data["paragraph1"], data["paragraph2"], data["icebreaker"])
+	return AssembleIcebreakerWithTemplate(data["firstName"], data["paragraph1"], data["paragraph2"], data["icebreaker"], isCustom)
 }
 
 // AssembleIcebreaker stitches salutation and paragraphs deterministically with safety nets
 func AssembleIcebreaker(name string, p1 string, p2 string, legacy string) (string, string) {
+	return AssembleIcebreakerWithTemplate(name, p1, p2, legacy, false)
+}
+
+// AssembleIcebreakerWithTemplate handles assembling with or without custom template constraints
+func AssembleIcebreakerWithTemplate(name string, p1 string, p2 string, legacy string, isCustom bool) (string, string) {
 	cleanName := strings.TrimSpace(name)
 	if strings.EqualFold(cleanName, "Unknown") || strings.EqualFold(cleanName, "Name or Unknown") || blockedNames[strings.ToLower(cleanName)] {
 		cleanName = ""
@@ -159,21 +168,23 @@ func AssembleIcebreaker(name string, p1 string, p2 string, legacy string) (strin
 		p1Clean = "Love how dedicated you are to delivering quality service—also a fan of your straightforward customer experience. I was wondering if you'd be interested in something."
 	}
 
-	// Ensure pitch transition is present in paragraph 1
-	if p1Clean != "" &&
-		!strings.Contains(strings.ToLower(p1Clean), "wondering if you'd be interested") &&
-		!strings.Contains(strings.ToLower(p1Clean), "wondering if you would be interested") {
-		p1Clean = strings.TrimRight(p1Clean, " .!?,") + ". I was wondering if you'd be interested in something."
-	}
+	if !isCustom {
+		// Ensure pitch transition is present in paragraph 1
+		if p1Clean != "" &&
+			!strings.Contains(strings.ToLower(p1Clean), "wondering if you'd be interested") &&
+			!strings.Contains(strings.ToLower(p1Clean), "wondering if you would be interested") {
+			p1Clean = strings.TrimRight(p1Clean, " .!?,") + ". I was wondering if you'd be interested in something."
+		}
 
-	// Ensure paragraph 2 strictly terminates at canonical sentence
-	targetEnd := "stopping it from turning some visitors into customers."
-	if idx := strings.Index(strings.ToLower(p2Clean), targetEnd); idx != -1 {
-		p2Clean = p2Clean[:idx+len(targetEnd)]
-	} else if p2Clean != "" {
-		p2Clean = strings.TrimSuffix(p2Clean, " into customers.")
-		p2Clean = strings.TrimSuffix(p2Clean, "into customers.")
-		p2Clean = strings.TrimRight(p2Clean, " .!?,") + ". While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers."
+		// Ensure paragraph 2 strictly terminates at canonical sentence
+		targetEnd := "stopping it from turning some visitors into customers."
+		if idx := strings.Index(strings.ToLower(p2Clean), targetEnd); idx != -1 {
+			p2Clean = p2Clean[:idx+len(targetEnd)]
+		} else if p2Clean != "" {
+			p2Clean = strings.TrimSuffix(p2Clean, " into customers.")
+			p2Clean = strings.TrimSuffix(p2Clean, "into customers.")
+			p2Clean = strings.TrimRight(p2Clean, " .!?,") + ". While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers."
+		}
 	}
 
 	// Fallback to legacy single-string if paragraph1 is missing

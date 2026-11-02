@@ -63,6 +63,7 @@ type Job struct {
 	CurrentStage JobStage  `json:"current_stage"`
 	Status       JobStatus `json:"status"`
 	Offload      string    `json:"offload"` // "none" or "maps"
+	CustomTemplate string  `json:"custom_template,omitempty"`
 	ProgressMsg  string    `json:"progress_msg"`
 	ErrorMsg     string    `json:"error_msg,omitempty"`
 	Logs         []string  `json:"logs"`
@@ -247,12 +248,13 @@ func handleJobs(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method == http.MethodPost {
 		var req struct {
-			Name        string   `json:"name"`
-			QueriesRaw  string   `json:"queries_raw"`
-			Queries     []string `json:"queries"`
-			TargetStage string   `json:"target_stage"`
-			Offload     string   `json:"offload"`
-			AutoStart   bool     `json:"auto_start"`
+			Name           string   `json:"name"`
+			QueriesRaw     string   `json:"queries_raw"`
+			Queries        []string `json:"queries"`
+			TargetStage    string   `json:"target_stage"`
+			Offload        string   `json:"offload"`
+			CustomTemplate string   `json:"custom_template"`
+			AutoStart      bool     `json:"auto_start"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -297,17 +299,18 @@ func handleJobs(w http.ResponseWriter, r *http.Request) {
 
 		jobID := fmt.Sprintf("%d", time.Now().UnixNano()/1e6)
 		job := &Job{
-			ID:           jobID,
-			Name:         name,
-			CreatedAt:    time.Now(),
-			UpdatedAt:    time.Now(),
-			Queries:      queryList,
-			TargetStage:  targetStage,
-			CurrentStage: StageCreated,
-			Status:       StatusIdle,
-			Offload:      offload,
-			ProgressMsg:  "Created and ready to run",
-			Logs:         []string{fmt.Sprintf("[%s] Job created with %d queries", time.Now().Format("15:04:05"), len(queryList))},
+			ID:             jobID,
+			Name:           name,
+			CreatedAt:      time.Now(),
+			UpdatedAt:      time.Now(),
+			Queries:        queryList,
+			TargetStage:    targetStage,
+			CurrentStage:   StageCreated,
+			Status:         StatusIdle,
+			Offload:        offload,
+			CustomTemplate: strings.TrimSpace(req.CustomTemplate),
+			ProgressMsg:    "Created and ready to run",
+			Logs:           []string{fmt.Sprintf("[%s] Job created with %d queries", time.Now().Format("15:04:05"), len(queryList))},
 		}
 
 		globalStore.mu.Lock()
@@ -377,9 +380,10 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		}
 
 		var req struct {
-			TargetStage string `json:"target_stage"`
-			Offload     string `json:"offload"`
-			ResetStage  string `json:"reset_stage"` // e.g. "created" to re-scrape from scratch
+			TargetStage    string  `json:"target_stage"`
+			Offload        string  `json:"offload"`
+			CustomTemplate *string `json:"custom_template"`
+			ResetStage     string  `json:"reset_stage"` // e.g. "created" to re-scrape from scratch
 		}
 		_ = json.NewDecoder(r.Body).Decode(&req)
 
@@ -389,6 +393,9 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		}
 		if req.Offload != "" {
 			job.Offload = req.Offload
+		}
+		if req.CustomTemplate != nil {
+			job.CustomTemplate = strings.TrimSpace(*req.CustomTemplate)
 		}
 		if req.ResetStage == "created" {
 			job.CurrentStage = StageCreated
@@ -405,22 +412,26 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Action: Update Config (Offload, TargetStage, Name)
+	// Action: Update Config (Offload, TargetStage, CustomTemplate, Name)
 	if r.Method == http.MethodPatch || (r.Method == http.MethodPost && len(parts) >= 2 && parts[1] == "config") {
 		var req struct {
-			TargetStage string `json:"target_stage"`
-			Offload     string `json:"offload"`
-			Name        string `json:"name"`
+			TargetStage    *string `json:"target_stage"`
+			Offload        *string `json:"offload"`
+			CustomTemplate *string `json:"custom_template"`
+			Name           *string `json:"name"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err == nil {
-			if req.TargetStage != "" {
-				job.TargetStage = JobStage(req.TargetStage)
+			if req.TargetStage != nil && *req.TargetStage != "" {
+				job.TargetStage = JobStage(*req.TargetStage)
 			}
-			if req.Offload != "" {
-				job.Offload = req.Offload
+			if req.Offload != nil && *req.Offload != "" {
+				job.Offload = *req.Offload
 			}
-			if req.Name != "" {
-				job.Name = req.Name
+			if req.CustomTemplate != nil {
+				job.CustomTemplate = strings.TrimSpace(*req.CustomTemplate)
+			}
+			if req.Name != nil && *req.Name != "" {
+				job.Name = *req.Name
 			}
 			job.UpdatedAt = time.Now()
 			_ = globalStore.Save(job)
@@ -786,7 +797,7 @@ func executeJob(job *Job, targetStage JobStage) {
 			}
 
 			job.AppendLog(fmt.Sprintf("Generating outreach for [%d/%d] %s...", idx+1, len(job.Leads), l.CompanyName))
-			firstName, icebreaker := utils.GenerateIcebreakerCondensed(l.MarkdownPages, l.Email, l.CompanyName)
+			firstName, icebreaker := utils.GenerateIcebreakerCondensedWithTemplate(l.MarkdownPages, l.Email, l.CompanyName, job.CustomTemplate)
 			l.FirstName = firstName
 			l.Icebreaker = icebreaker
 			l.Stage = StageAI

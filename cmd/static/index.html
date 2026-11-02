@@ -840,10 +840,73 @@
                         <option value="maps">🏠 Split: Stage 1 on Homeserver Docker, Stages 2 &amp; 3 on Local PC</option>
                     </select>
                 </div>
+                <div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                        <label class="form-label" style="margin-bottom:0;">Outreach Template (Optional)</label>
+                        <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:11px;" onclick="toggleNewScanTemplate()">
+                            <span id="newScanTemplateToggleText">Customize ▾</span>
+                        </button>
+                    </div>
+                    <div id="newScanTemplateSection" style="display:none; margin-top:8px; border:1px solid var(--border-subtle); padding:10px; border-radius:6px; background:var(--bg-input);">
+                        <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setNewScanPreset('default')">🎯 Default Audit</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setNewScanPreset('redesign')">💻 Web Redesign</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setNewScanPreset('seo')">📍 Local SEO</button>
+                        </div>
+                        <textarea id="dlgCustomTemplate" class="form-control" style="min-height:90px; font-family:var(--font-mono); font-size:11px;" placeholder="Default: 2-paragraph conversion audit template"></textarea>
+                    </div>
+                </div>
             </div>
             <div class="dialog-footer">
                 <button class="btn btn-secondary" onclick="closeDialog('newScanDialog')">Cancel</button>
                 <button class="btn btn-primary" onclick="submitNewScan()">Create &amp; Launch Scan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dialog: Outreach Template -->
+    <div class="dialog-backdrop" id="templateDialog">
+        <div class="dialog" style="max-width: 620px;">
+            <div class="dialog-header">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span>Outreach Template Settings</span>
+                    <span class="badge badge-gold" id="templateDialogJobBadge">Active Scan</span>
+                </div>
+                <button class="btn btn-sm btn-secondary" onclick="closeDialog('templateDialog')">✕</button>
+            </div>
+            <div class="dialog-body">
+                <div style="font-size:12px; color:var(--text-secondary); line-height:1.5;">
+                    Specify how AI outreach messages are structured for this scan. Defaults to the proven 2-paragraph conversion audit.
+                </div>
+                <div>
+                    <label class="form-label" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>Template Presets</span>
+                        <span style="font-size:11px; color:var(--accent-text); cursor:pointer;" onclick="applyTemplatePreset('default')">Reset to Default</span>
+                    </label>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:6px; margin-bottom:8px;">
+                        <button class="btn btn-secondary btn-sm" type="button" onclick="applyTemplatePreset('default')" style="justify-content:flex-start;">
+                            🎯 Conversion Audit
+                        </button>
+                        <button class="btn btn-secondary btn-sm" type="button" onclick="applyTemplatePreset('redesign')" style="justify-content:flex-start;">
+                            💻 Web Redesign
+                        </button>
+                        <button class="btn btn-secondary btn-sm" type="button" onclick="applyTemplatePreset('seo')" style="justify-content:flex-start;">
+                            📍 Local SEO &amp; Maps
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label">Template Structure (2 Paragraphs)</label>
+                    <textarea id="templateTextarea" class="form-control" style="min-height:140px; font-family:var(--font-mono); font-size:11px; line-height:1.5;" placeholder="Enter custom prompt structure..."></textarea>
+                </div>
+                <div style="background:var(--bg-input); padding:10px 12px; border-radius:6px; border:1px solid var(--border-subtle); font-size:11px; color:var(--text-tertiary); line-height:1.6;">
+                    <strong style="color:var(--text-secondary);">Available Guidance Tokens:</strong><br>
+                    <code>{conversational praise of service}</code> • <code>{specific detail}</code> • <code>{priority/value}</code> • <code>{concrete observation from site}</code>
+                </div>
+            </div>
+            <div class="dialog-footer">
+                <button class="btn btn-secondary" onclick="closeDialog('templateDialog')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTemplateForActiveJob()">Save Template</button>
             </div>
         </div>
     </div>
@@ -896,6 +959,30 @@
         let isTerminalOpen = false;
         let pollTimer = null;
         let systemCache = null;
+        let openDrawerIds = new Set();
+        let isUserTouching = false;
+        let pendingJobUpdate = null;
+
+        const TEMPLATE_PRESETS = {
+            default: `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.\nParagraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`,
+            redesign: `Paragraph 1: {Love/Noticed} {conversational praise of service}—especially impressed by {specific detail}. I had a quick question for your team.\nParagraph 2: I was checking out your website on my phone and noticed that while your services look fantastic (especially {concrete observation from site}), the mobile experience and layout feel a bit dated, which might be costing you calls and bookings from mobile users.`,
+            seo: `Paragraph 1: Noticed your stellar reputation and {positive mention about service/reviews}—really great work with {specific detail}. Wanted to reach out with a quick observation.\nParagraph 2: While researching top local services in your area, I noticed that despite having great testimonials (like {concrete observation from site}), your search visibility on Google Maps has plenty of room to overtake competitors and capture more local searchers.`
+        };
+
+        // Touch interaction awareness: never interrupt active mobile dragging/gestures
+        window.addEventListener('touchstart', () => { isUserTouching = true; }, { passive: true });
+        window.addEventListener('touchend', () => {
+            isUserTouching = false;
+            if (pendingJobUpdate) {
+                const j = pendingJobUpdate;
+                pendingJobUpdate = null;
+                renderStage(j);
+            }
+        }, { passive: true });
+        window.addEventListener('touchcancel', () => {
+            isUserTouching = false;
+            pendingJobUpdate = null;
+        }, { passive: true });
 
         // Normalizer to guarantee consistent field access
         function normalizeJob(j) {
@@ -908,6 +995,7 @@
             const currentStage = j.current_stage || j.CurrentStage || 'created';
             const status = j.status || j.Status || 'idle';
             const offload = j.offload || j.Offload || 'none';
+            const customTemplate = j.custom_template || j.CustomTemplate || '';
             const progressMsg = j.progress_msg || j.ProgressMsg || '';
             const leads = j.leads || j.Leads || [];
             const leadCount = j.lead_count !== undefined ? j.lead_count : (j.LeadCount !== undefined ? j.LeadCount : leads.length);
@@ -918,7 +1006,7 @@
             return {
                 id, name, created_at: createdAt, queries,
                 target_stage: targetStage, current_stage: currentStage,
-                status, offload, progress_msg: progressMsg,
+                status, offload, custom_template: customTemplate, progress_msg: progressMsg,
                 lead_count: leadCount, email_count: emailCount, ai_count: aiCount,
                 leads, logs
             };
@@ -1012,6 +1100,7 @@
                 container.innerHTML = '<div class="empty-state">No scans found. Click "+ New Scan" to get started.</div>';
                 return;
             }
+            const prevScrollTop = container.scrollTop;
 
             container.innerHTML = allJobs.map(job => {
                 const isActive = job.id === activeJobId ? 'active' : '';
@@ -1043,6 +1132,10 @@
                 </div>
                 `;
             }).join('');
+
+            if (prevScrollTop > 0) {
+                container.scrollTop = prevScrollTop;
+            }
         }
 
         function toggleSelect(e, id) {
@@ -1084,6 +1177,23 @@
                 return;
             }
 
+            // Defer re-render if user is actively touching or scrolling on mobile
+            if (isUserTouching) {
+                pendingJobUpdate = job;
+                return;
+            }
+
+            // Capture scroll positions before DOM update
+            const prevTable = container.querySelector('.table-area');
+            const prevScrollTop = prevTable ? prevTable.scrollTop : 0;
+            const prevScrollLeft = prevTable ? prevTable.scrollLeft : 0;
+            const prevWindowY = window.scrollY || document.documentElement.scrollTop || 0;
+
+            // Preserve search input focus and caret position if actively typing
+            const searchInput = container.querySelector('.search-box input');
+            const isSearchFocused = (document.activeElement === searchInput);
+            const searchCursor = searchInput ? searchInput.selectionStart : 0;
+
             const leads = job.leads || [];
             const filteredLeads = filterLeads(leads);
 
@@ -1123,6 +1233,7 @@
                         </div>
                         <div class="stage-actions">
                             ${actionBtn}
+                            <button class="btn btn-secondary btn-sm" onclick="openTemplateModal()" title="View or edit outreach prompt template">📝 Template</button>
                             <button class="btn btn-secondary btn-sm" onclick="exportData('csv')">CSV</button>
                             <button class="btn btn-secondary btn-sm" onclick="exportData('json')">JSON</button>
                             <button class="btn btn-danger btn-sm" onclick="deleteScan('${job.id}')">Delete</button>
@@ -1176,6 +1287,33 @@
                 </div>
             `;
 
+            // Restore scroll positions immediately in same frame
+            const newTable = container.querySelector('.table-area');
+            if (newTable && prevScrollTop > 0) {
+                newTable.scrollTop = prevScrollTop;
+                newTable.scrollLeft = prevScrollLeft;
+            }
+            if (prevWindowY > 0) {
+                window.scrollTo({ top: prevWindowY, behavior: 'instant' });
+            }
+
+            // Fallback frame to guarantee layout reflow retains scroll position
+            requestAnimationFrame(() => {
+                const t = container.querySelector('.table-area');
+                if (t && prevScrollTop > 0 && Math.abs(t.scrollTop - prevScrollTop) > 2) {
+                    t.scrollTop = prevScrollTop;
+                }
+            });
+
+            // Restore search cursor if it was focused
+            if (isSearchFocused) {
+                const newSearch = container.querySelector('.search-box input');
+                if (newSearch) {
+                    newSearch.focus();
+                    try { newSearch.setSelectionRange(searchCursor, searchCursor); } catch (_) {}
+                }
+            }
+
             // Update terminal logs if present
             updateTerminalDisplay(job);
         }
@@ -1219,6 +1357,7 @@
                 </thead>
                 <tbody>
                     ${leads.map((l, i) => {
+                        const isOpen = openDrawerIds.has(l.id);
                         const nameBadge = l.first_name 
                             ? `<span style="background:var(--success-subtle); color:var(--success-text); padding:2px 6px; border-radius:4px; font-weight:600; font-size:11px;">👤 ${escapeHtml(l.first_name)}</span>`
                             : `<span style="color:var(--text-tertiary); font-size:11px;">Generic</span>`;
@@ -1243,7 +1382,7 @@
                         ` : `<div style="color:var(--text-tertiary); font-size:12px; font-style:italic;">No AI outreach generated yet for this lead. Advance to Stage 3 to generate with Qwen 2.5 7B.</div>`;
 
                         return `
-                        <tr class="lead-row" id="row_${l.id}" onclick="toggleDrawer('${l.id}')">
+                        <tr class="lead-row ${isOpen ? 'expanded' : ''}" id="row_${l.id}" onclick="toggleDrawer('${l.id}')">
                             <td style="color:var(--text-tertiary); font-family:var(--font-mono); font-size:11px;">${i+1}</td>
                             <td><span class="lead-name">${escapeHtml(l.company_name)}</span></td>
                             <td>
@@ -1260,7 +1399,7 @@
                                 </button>
                             </td>
                         </tr>
-                        <tr class="drawer-row" id="drawer_${l.id}">
+                        <tr class="drawer-row ${isOpen ? 'open' : ''}" id="drawer_${l.id}">
                             <td colspan="7">
                                 <div class="drawer-content">
                                     ${icebreakerDrawer}
@@ -1275,11 +1414,16 @@
         }
 
         function toggleDrawer(id) {
+            if (openDrawerIds.has(id)) {
+                openDrawerIds.delete(id);
+            } else {
+                openDrawerIds.add(id);
+            }
             const row = document.getElementById('row_' + id);
             const drawer = document.getElementById('drawer_' + id);
             if (drawer) {
-                drawer.classList.toggle('open');
-                if (row) row.classList.toggle('expanded');
+                drawer.classList.toggle('open', openDrawerIds.has(id));
+                if (row) row.classList.toggle('expanded', openDrawerIds.has(id));
             }
         }
 
@@ -1358,6 +1502,78 @@
 
         function closeDialog(id) {
             document.getElementById(id).classList.remove('open');
+            if (id === 'newScanDialog') {
+                const sec = document.getElementById('newScanTemplateSection');
+                const txt = document.getElementById('newScanTemplateToggleText');
+                if (sec) sec.style.display = 'none';
+                if (txt) txt.innerText = 'Customize ▾';
+            }
+        }
+
+        function toggleNewScanTemplate() {
+            const sec = document.getElementById('newScanTemplateSection');
+            const txt = document.getElementById('newScanTemplateToggleText');
+            if (!sec) return;
+            if (sec.style.display === 'none' || !sec.style.display) {
+                sec.style.display = 'block';
+                if (txt) txt.innerText = 'Hide ▴';
+                const area = document.getElementById('dlgCustomTemplate');
+                if (area && !area.value.trim()) {
+                    area.value = TEMPLATE_PRESETS.default;
+                }
+            } else {
+                sec.style.display = 'none';
+                if (txt) txt.innerText = 'Customize ▾';
+            }
+        }
+
+        function setNewScanPreset(preset) {
+            const area = document.getElementById('dlgCustomTemplate');
+            if (area && TEMPLATE_PRESETS[preset]) {
+                area.value = TEMPLATE_PRESETS[preset];
+            }
+        }
+
+        function openTemplateModal() {
+            if (!activeJobId) return;
+            const job = allJobs.find(j => j.id === activeJobId);
+            const badge = document.getElementById('templateDialogJobBadge');
+            if (badge && job) badge.innerText = job.name;
+
+            const textarea = document.getElementById('templateTextarea');
+            if (textarea) {
+                if (job && job.custom_template) {
+                    textarea.value = job.custom_template;
+                } else {
+                    textarea.value = TEMPLATE_PRESETS.default;
+                }
+            }
+            document.getElementById('templateDialog').classList.add('open');
+        }
+
+        function applyTemplatePreset(preset) {
+            const textarea = document.getElementById('templateTextarea');
+            if (textarea && TEMPLATE_PRESETS[preset]) {
+                textarea.value = TEMPLATE_PRESETS[preset];
+            }
+        }
+
+        async function saveTemplateForActiveJob() {
+            if (!activeJobId) return;
+            const textarea = document.getElementById('templateTextarea');
+            const val = textarea ? textarea.value.trim() : '';
+            try {
+                await fetch('/api/jobs/' + activeJobId + '/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ custom_template: val })
+                });
+                closeDialog('templateDialog');
+                await refreshActiveJob();
+                await loadJobs();
+            } catch (e) {
+                alert("Failed to save template: " + e.message);
+            }
         }
 
         async function submitNewScan() {
@@ -1365,6 +1581,8 @@
             const queries = document.getElementById('dlgQueries').value;
             const targetStage = document.getElementById('dlgStage').value;
             const offload = document.getElementById('dlgOffload').value;
+            const customTemplateArea = document.getElementById('dlgCustomTemplate');
+            const customTemplate = customTemplateArea ? customTemplateArea.value.trim() : '';
 
             if (!queries.trim()) {
                 alert("Please enter at least one Google Maps search query.");
@@ -1380,6 +1598,7 @@
                         queries_raw: queries,
                         target_stage: targetStage,
                         offload: offload,
+                        custom_template: customTemplate,
                         auto_start: true
                     })
                 });
@@ -1387,6 +1606,7 @@
                 closeDialog('newScanDialog');
                 document.getElementById('dlgName').value = '';
                 document.getElementById('dlgQueries').value = '';
+                if (customTemplateArea) customTemplateArea.value = '';
                 await loadJobs();
                 await selectJob(job.id);
             } catch (e) {

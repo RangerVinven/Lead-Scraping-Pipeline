@@ -87,6 +87,28 @@ func TestAssembleIcebreaker(t *testing.T) {
 	}
 }
 
+func TestAssembleIcebreakerWithTemplate(t *testing.T) {
+	// Test custom template without stopping-it termination check
+	customTemplate := "Paragraph 1: Praise service. Paragraph 2: Note SEO opportunities."
+	extractedName, icebreaker := AssembleIcebreakerWithTemplate("Sarah", "Praise service.", "Note SEO opportunities.", "", true)
+	if extractedName != "Sarah" {
+		t.Errorf("Expected Sarah, got %s", extractedName)
+	}
+	if !strings.HasPrefix(icebreaker, "Hey Sarah,\n\nPraise service.") {
+		t.Errorf("Unexpected icebreaker format: %s", icebreaker)
+	}
+	if strings.Contains(icebreaker, "stopping it from turning some visitors into customers.") {
+		t.Errorf("Custom template should not enforce conversion audit ending if not present in input")
+	}
+
+	// Test default template preserves canonical ending
+	_, defaultIce := AssembleIcebreakerWithTemplate("John", "Praise.", "Observation.", "", false)
+	if !strings.HasSuffix(strings.TrimSpace(defaultIce), "stopping it from turning some visitors into customers.") {
+		t.Errorf("Default template must enforce canonical ending, got: %s", defaultIce)
+	}
+	_ = customTemplate
+}
+
 func TestCleanMarkdown(t *testing.T) {
 	input := "## Title\n\nCheck out [Our Services](https://example.com/services)!\n\n![Logo](https://example.com/logo.png)\n\n\n\nParagraph text."
 	cleaned := CleanMarkdown(input, 1000)
