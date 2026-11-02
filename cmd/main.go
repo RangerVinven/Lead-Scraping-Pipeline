@@ -102,6 +102,8 @@ func main() {
 	var start = time.Now()
 
 	// 1. CLI FLAGS & ARGUMENTS
+	webFlag := flag.Bool("web", false, "Start the interactive Web UI server (http://localhost:8088)")
+	portFlag := flag.Int("port", 8088, "Port for the Web UI server")
 	queriesFlag := flag.String("queries", "", "Path to input queries file (e.g. queries.txt)")
 	outFlag := flag.String("out", "", "Path to output results CSV file (e.g. leads.csv)")
 	offloadFlag := flag.String("offload", "none", "Offload strategy: 'none' (100% PC), 'maps' (run Google Maps in Docker on homeserver)")
@@ -109,6 +111,11 @@ func main() {
 	serverHostFlag := flag.String("server-host", "192.168.1.124", "Homeserver IP or hostname")
 	serverUserFlag := flag.String("server-user", "daniel", "Homeserver SSH user")
 	flag.Parse()
+
+	if *webFlag {
+		StartWebServer(*portFlag)
+		return
+	}
 
 	queriesFileName := *queriesFlag
 	outputFileName := *outFlag
@@ -123,8 +130,14 @@ func main() {
 	}
 
 	if queriesFileName == "" || outputFileName == "" {
+		if len(posArgs) == 0 && *queriesFlag == "" {
+			fmt.Printf("🚀 Starting interactive Web UI server on port %d (run with -help for CLI options)...\n", *portFlag)
+			StartWebServer(*portFlag)
+			return
+		}
 		fmt.Println("Usage: ./pipeline -queries=<queries.txt> -out=<output.csv> [-offload=none|maps] [-history=master.csv]")
 		fmt.Println("   Or: ./pipeline <queries.txt> <output.csv>")
+		fmt.Println("   Or: ./pipeline -web [-port=8088]")
 		return
 	}
 

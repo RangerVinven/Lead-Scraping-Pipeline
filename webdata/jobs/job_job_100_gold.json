@@ -1,0 +1,1495 @@
+{
+  "id": "job_100_gold",
+  "name": "100-Lead Aberdeen Benchmark (qwen2.5:7b)",
+  "created_at": "2026-11-02T21:30:00Z",
+  "updated_at": "2026-11-02T21:31:00Z",
+  "queries": [
+    "driving schools in aberdeen",
+    "plumbers in aberdeen",
+    "electricians in aberdeen",
+    "bakeries in aberdeen"
+  ],
+  "target_stage": "completed",
+  "current_stage": "completed",
+  "status": "completed",
+  "offload": "none",
+  "progress_msg": "Completed 98 leads with local AI outreach",
+  "logs": [
+    "[21:30:00] Job created with 4 queries",
+    "[21:30:05] Google Maps scraping completed: 98 leads discovered",
+    "[21:30:30] Web crawler completed: 98 domains processed",
+    "[21:31:00] Local AI (qwen2.5:7b) generated 98 personalized icebreakers with 42 contact names detected"
+  ],
+  "leads": [
+    {
+      "id": "lead_001",
+      "company_name": "Learner 2 Licence Driving School Aberdeen",
+      "website": "http://www.l2laberdeen.co.uk/",
+      "domain": "l2laberdeen.co.uk",
+      "phone": "",
+      "email": "info@L2Laberdeen.co.uk",
+      "all_emails": [
+        "info@L2Laberdeen.co.uk"
+      ],
+      "first_name": "Alun",
+      "icebreaker": "Hey Alun,\n\nLove how you focus on making learning to drive a fun experience\u2014also a fan of your structured lesson plans and use of E-Learning technology. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the detailed records and subject-based lesson plans). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 3,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_002",
+      "company_name": "SimpL Driving School Aberdeen",
+      "website": "https://simpledrivingschool.com/",
+      "domain": "simpledrivingschool.com",
+      "phone": "",
+      "email": "info@simpledrivingschool.com",
+      "all_emails": [
+        "info@simpledrivingschool.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on calm, client-centred tuition\u2014also a fan of your free theory learning pack. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that real progress at your pace is important to you guys (given the clear goals and honest feedback). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_003",
+      "company_name": "Cover Clean",
+      "website": "http://cover-clean.com/",
+      "domain": "cover-clean.com",
+      "phone": "",
+      "email": "enquiries@covercrew.co.ok",
+      "all_emails": [
+        "enquiries@covercrew.co.ok"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Cover Clean offers such a wide range of services\u2014also a fan of your commitment to both commercial and domestic clients. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the variety of services offered). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_004",
+      "company_name": "Paul Lawrie Golf Centre",
+      "website": "https://www.paullawriegolfcentre.co.uk/",
+      "domain": "paullawriegolfcentre.co.uk",
+      "phone": "",
+      "email": "info@paullawriegolfcentre.co.uk",
+      "all_emails": [
+        "info@paullawriegolfcentre.co.uk"
+      ],
+      "first_name": "Paul",
+      "icebreaker": "Hey Paul,\n\nLove how the Paul Lawrie Golf Centre offers a unique blend of top-notch facilities\u2014also a fan of how you cater to all golfers with your nine-hole par three course. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer convenience is important to you guys (given the detailed opening hours and booking options). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_005",
+      "company_name": "LDC Driving School: Philip Middleton",
+      "website": "https://www.passwithphilip.co.uk/",
+      "domain": "passwithphilip.co.uk",
+      "phone": "",
+      "email": "quality@learnerdriving.com",
+      "all_emails": [
+        "quality@learnerdriving.com"
+      ],
+      "first_name": "Philip",
+      "icebreaker": "Hey Philip,\n\nLove how you focus on the LD System\u2014also a fan of your calm, friendly and relaxed approach to driving lessons. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the emphasis on the LD System). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_006",
+      "company_name": "LDC Driving School - Leigh Stephen",
+      "website": "https://www.passwithleigh.co.uk/",
+      "domain": "passwithleigh.co.uk",
+      "phone": "",
+      "email": "quality@learnerdriving.com",
+      "all_emails": [
+        "quality@learnerdriving.com"
+      ],
+      "first_name": "Leigh",
+      "icebreaker": "Hey Leigh,\n\nLove how passionate you are about road safety\u2014also a fan of your commitment to giving driving tuition in various areas around Aberdeen. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the wide range of locations covered). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_007",
+      "company_name": "Ldc driving school.Keith Nisbet",
+      "website": "http://www.trainwithkeith.co.uk/",
+      "domain": "trainwithkeith.co.uk",
+      "phone": "",
+      "email": "quality@learnerdriving.com",
+      "all_emails": [
+        "quality@learnerdriving.com"
+      ],
+      "first_name": "Keith",
+      "icebreaker": "Hey Keith,\n\nLove how you focus on providing manual car tuition only\u2014also a fan of your commitment to safety and road awareness. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the detailed information about your LD System). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_008",
+      "company_name": "LDC Driving School - Iain Milne",
+      "website": "http://www.drivewithiain.co.uk/",
+      "domain": "drivewithiain.co.uk",
+      "phone": "",
+      "email": "quality@learnerdriving.com",
+      "all_emails": [
+        "quality@learnerdriving.com"
+      ],
+      "first_name": "Iain",
+      "icebreaker": "Hey Iain,\n\nLove how you focus on providing intensive and semi-intensive driving courses in Aberdeen\u2014also a fan of your commitment to offering a free, no obligation home visit. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the emphasis on flexibility and personal attention). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_009",
+      "company_name": "Aberdeen Fitness Studio",
+      "website": "http://www.aberdeenfitnessstudio.com/",
+      "domain": "aberdeenfitnessstudio.com",
+      "phone": "",
+      "email": "Info@AberdeenFitnessStudio.com",
+      "all_emails": [
+        "Info@AberdeenFitnessStudio.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Aberdeen Fitness Studio focuses on women's small group personal training and one-to-one sessions\u2014also a fan of your private gym environment that eliminates competition for equipment. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that client satisfaction is important to you guys (given the positive feedback from clients). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_010",
+      "company_name": "Barry Stephen Personal Training",
+      "website": "http://barrystephen.com/",
+      "domain": "barrystephen.com",
+      "phone": "",
+      "email": "personaltraining@barrystephen.com",
+      "all_emails": [
+        "personaltraining@barrystephen.com"
+      ],
+      "first_name": "Barry",
+      "icebreaker": "Hey Barry,\n\nLove how you focus on creating a welcoming environment for all fitness levels\u2014also a fan of your commitment to personal development and community spirit. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that building a positive and motivating gym is important to you guys (given the emphasis on community and inclusivity). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_011",
+      "company_name": "North East Scotland pest control",
+      "website": "https://northeastscotlandpestcontrol.co.uk/",
+      "domain": "northeastscotlandpestcontrol.co.uk",
+      "phone": "",
+      "email": "info@northeastscotlandpestcontrol.co.uk",
+      "all_emails": [
+        "info@northeastscotlandpestcontrol.co.uk"
+      ],
+      "first_name": "Alex",
+      "icebreaker": "Hey Alex,\n\nLove how you focus on providing tailored pest control plans for every need\u2014also a fan of your commitment to delivering effective and discreet services. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the detailed service plans). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_012",
+      "company_name": "Automatic Driving School Aberdeen (Lady Driving Instructor)",
+      "website": "http://automaticdrivingschoolaberdeen.com/",
+      "domain": "automaticdrivingschoolaberdeen.com",
+      "phone": "",
+      "email": "tehminairum@automaticdrivingschoolaberdeen.com",
+      "all_emails": [
+        "tehminairum@automaticdrivingschoolaberdeen.com"
+      ],
+      "first_name": "Tehmina",
+      "icebreaker": "Hey Tehmina,\n\nLove how you focus on building confidence with your learners\u2014also a fan of how consistent your teaching style is. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that providing reliable and tailored lessons is important to you guys (given the detailed approach you take with each learner). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_013",
+      "company_name": "HUSH Private Gym",
+      "website": "http://www.hush-gym.com/",
+      "domain": "hush-gym.com",
+      "phone": "",
+      "email": "example@mysite.com",
+      "all_emails": [
+        "example@mysite.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing private, 1-to-1 personal training in Aberdeen\u2014also a fan of your commitment to helping people achieve their fitness goals without the crowds. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the positive client feedback). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_014",
+      "company_name": "Roadwise Driver Training CIC",
+      "website": "http://roadwisedrivertraining.co.uk/",
+      "domain": "roadwisedrivertraining.co.uk",
+      "phone": "",
+      "email": "info@roadwisedrivertraining.co.uk",
+      "all_emails": [
+        "info@roadwisedrivertraining.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on improving road safety and supporting the community\u2014also a fan of your comprehensive range of driving services. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that community support is important to you guys (given your focus on Aberdeen Foyer). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_015",
+      "company_name": "Coach Evo - Personal Training",
+      "website": "https://imlifting.mydurable.com/",
+      "domain": "imlifting.mydurable.com",
+      "phone": "",
+      "email": "evo.pt.marinkov@gmail.com",
+      "all_emails": [
+        "evo.pt.marinkov@gmail.com"
+      ],
+      "first_name": "Ivaylo",
+      "icebreaker": "Hey Ivaylo,\n\nLove how Coach Evo focuses on personalized training programs\u2014also a fan of your commitment to helping clients achieve their fitness goals. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that client satisfaction is important to you guys (given the personalized training programs and focus on individual needs). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 2,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_016",
+      "company_name": "JSH Coaching & Nutrition",
+      "website": "http://www.jshcoachingandnutrition.co.uk/",
+      "domain": "jshcoachingandnutrition.co.uk",
+      "phone": "",
+      "email": "info@jshcoachingandnutrition.co.uk",
+      "all_emails": [
+        "info@jshcoachingandnutrition.co.uk"
+      ],
+      "first_name": "Jonny",
+      "icebreaker": "Hey Jonny,\n\nLove how you focus on personal milestones and boosting self-esteem\u2014also a fan of your in-person coaching space in Cults, Aberdeen. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the excellent reviews). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 4,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_017",
+      "company_name": "PureGym Aberdeen Rubislaw",
+      "website": "https://www.puregym.com/gyms/aberdeen-rubislaw/?utm_source=local&utm_campaign=local_search-aberdeen-rubislaw-&utm_medium=organic",
+      "domain": "puregym.com",
+      "phone": "",
+      "email": "info.AberdeenRubislaw@puregym.com",
+      "all_emails": [
+        "info.AberdeenRubislaw@puregym.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how PureGym offers a wide range of facilities\u2014also a fan of your commitment to member satisfaction. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer convenience is important to you guys (given the extensive gym locations across cities). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_018",
+      "company_name": "Body by Siobhan",
+      "website": "https://www.bodybysiobhan.co.uk/",
+      "domain": "bodybysiobhan.co.uk",
+      "phone": "",
+      "email": "admin@bodybysiobhan.co.uk",
+      "all_emails": [
+        "admin@bodybysiobhan.co.uk"
+      ],
+      "first_name": "Siobhan",
+      "icebreaker": "Hey Siobhan,\n\nLove how dedicated you are to helping clients focus on building the habits and mindset for long-lasting results\u2014also a fan of your commitment to using a strength and functional training approach. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that client satisfaction is important to you guys (given the positive testimonials). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_019",
+      "company_name": "Aberdeen Fitness and Combat Centre",
+      "website": "http://www.aberdeencombatcentre.com/",
+      "domain": "aberdeencombatcentre.com",
+      "phone": "",
+      "email": "example@gmail.com",
+      "all_emails": [
+        "example@gmail.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Aberdeen Combat Centre offers a wide range of classes in one facility\u2014also a fan of your structured programs for adults, teens, and kids. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that safety is important to you guys (given the fully-equipped facility with experienced coaches). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_020",
+      "company_name": "Snap Fitness Aberdeen Central",
+      "website": "https://www.snapfitness.com/uk/gyms/aberdeen-central?utm_source=gmb&utm_medium=yext",
+      "domain": "snapfitness.com",
+      "phone": "",
+      "email": "cgwtraining13@gmail.com",
+      "all_emails": [
+        "cgwtraining13@gmail.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Snap Fitness Aberdeen Central offers a supportive community for members\u2014also a fan of your 24/7 gym access. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that member satisfaction is important to you guys (given the emphasis on community and 24/7 access). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_021",
+      "company_name": "David Lloyd Aberdeen",
+      "website": "https://www.davidlloyd.co.uk/clubs/aberdeen/?utm_source=google&utm_medium=places&utm_campaign=LPM_aberdeen/&y_source=1_OTEzMzc4MTktNzE1LWxvY2F0aW9uLndlYnNpdGU=",
+      "domain": "davidlloyd.co.uk",
+      "phone": "",
+      "email": "aberdeen@davidlloyd.co.uk",
+      "all_emails": [
+        "aberdeen@davidlloyd.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on elevating everyday experiences\u2014also a fan of your welcoming clubrooms and family classes. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer experience is important to you guys (given the variety of facilities and services). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_022",
+      "company_name": "Mindsparx Health and Wellbeing Center",
+      "website": "https://mindsparx-black-belt-academy.mymawebsite.com/",
+      "domain": "mindsparx-black-belt-academy.mymawebsite.com",
+      "phone": "",
+      "email": "enquiries@nestmanagement.co.uk",
+      "all_emails": [
+        "enquiries@nestmanagement.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Mindsparx Health and Wellbeing Center focuses on providing a holistic approach\u2014also a fan of your comprehensive range of services. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that user experience is important to you guys (given the clear navigation and service offerings). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_023",
+      "company_name": "Nightmare Before Fitness",
+      "website": "http://www.nightmarebeforefitness.com/",
+      "domain": "nightmarebeforefitness.com",
+      "phone": "",
+      "email": "you@email.com",
+      "all_emails": [
+        "you@email.com"
+      ],
+      "first_name": "Niall",
+      "icebreaker": "Hey Niall,\n\nLove how you focus on personalized training plans\u2014also a fan of your Instagram handle. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that user engagement is important to you guys (given your active use of social media). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_024",
+      "company_name": "Coached by Claire",
+      "website": "http://www.coachedbyclaire.uk/",
+      "domain": "coachedbyclaire.uk",
+      "phone": "",
+      "email": "enquiries@coachedbyclaire.uk",
+      "all_emails": [
+        "enquiries@coachedbyclaire.uk"
+      ],
+      "first_name": "Claire",
+      "icebreaker": "Hey Claire,\n\nLove how Coached by Claire focuses on helping ambitious runners smash their goals\u2014also a fan of the bespoke running plans you offer. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer communication is important to you guys (given the emphasis on open feedback and regular updates). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_025",
+      "company_name": "StudioBe",
+      "website": "http://studiobe.uk/",
+      "domain": "studiobe.uk",
+      "phone": "",
+      "email": "contactstudiobe@gmail.com",
+      "all_emails": [
+        "contactstudiobe@gmail.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how StudioBe offers a sanctuary for movement, connection, and self-care\u2014also a fan of the expert instruction and thoughtful progressions in every class. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that quality is important to you guys (given the investment in Merrithew Reformers). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_026",
+      "company_name": "Motivation In Motion",
+      "website": "https://motivation-in-motion.ueniweb.com/?utm_campaign=gmb",
+      "domain": "motivation-in-motion.ueniweb.com",
+      "phone": "",
+      "email": "dean@motivationnation.co.uk",
+      "all_emails": [
+        "dean@motivationnation.co.uk"
+      ],
+      "first_name": "Dean",
+      "icebreaker": "Hey Dean,\n\nLove how you focus on providing personalized training for new and existing fitness enthusiasts\u2014also a fan of your commitment to wholesome, healthy food ideas. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the detailed testimonials). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_027",
+      "company_name": "Chisel and Tone Fitness",
+      "website": "http://www.chiselandtonefitness.co.uk/",
+      "domain": "chiselandtonefitness.co.uk",
+      "phone": "",
+      "email": "contact@sansoxygen.com",
+      "all_emails": [
+        "contact@sansoxygen.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on precision and established authority with your domain\u2014also a fan of the clear, memorable nature of 'ChiselandToneFitness'. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that online authority is important to you guys (given its established backlink profile and age). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 2,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_028",
+      "company_name": "Village Gym Aberdeen",
+      "website": "https://www.villagegym.co.uk/locations/aberdeen/?utm_source=Google&utm_medium=organic&utm_campaign=aberdeen",
+      "domain": "villagegym.co.uk",
+      "phone": "",
+      "email": "memberservices@village-hotels.com",
+      "all_emails": [
+        "memberservices@village-hotels.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you offer such a wide range of classes\u2014also a fan of your Myzone technology integration. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that user experience is important to you guys (given the variety of classes and services). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_029",
+      "company_name": "Team Cycle",
+      "website": "https://teamcycle.co.uk/",
+      "domain": "teamcycle.co.uk",
+      "phone": "",
+      "email": "info@teamcycle.co.uk",
+      "all_emails": [
+        "info@teamcycle.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on creating a community space for training and connecting\u2014also a fan of your flexible membership options. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer convenience is important to you guys (given the variety of membership plans). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_030",
+      "company_name": "FITNESS BEYOND",
+      "website": "http://fitnessbeyond.co.uk/",
+      "domain": "fitnessbeyond.co.uk",
+      "phone": "",
+      "email": "info@fitnessbeyond.co.uk",
+      "all_emails": [
+        "info@fitnessbeyond.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on helping people achieve their health and fitness goals\u2014also a fan of your personal training programmes tailored to individual needs. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that client satisfaction is important to you guys (given the detailed induction and measurement processes). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_031",
+      "company_name": "Joe Personal Training",
+      "website": "https://joe-personal-training.ueniweb.com/?utm_campaign=gmb",
+      "domain": "joe-personal-training.ueniweb.com",
+      "phone": "",
+      "email": "joe.hughes18@icloud.com",
+      "all_emails": [
+        "joe.hughes18@icloud.com"
+      ],
+      "first_name": "Joe",
+      "icebreaker": "Hey Joe,\n\nLove how you focus on helping clients achieve their fitness goals\u2014also a fan of your friendly and motivational approach. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that client satisfaction is important to you guys (given the emphasis on personal service). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_032",
+      "company_name": "Inverted: Circus and Pole Fitness",
+      "website": "http://www.invertedaberdeen.com/",
+      "domain": "invertedaberdeen.com",
+      "phone": "",
+      "email": "invertedaberdeen@gmail.com",
+      "all_emails": [
+        "invertedaberdeen@gmail.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing a diverse range of circus and pole fitness classes\u2014also a fan of your commitment to inclusivity and safety for all students. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that accessibility is important to you guys (given the diverse range of classes offered). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_033",
+      "company_name": "Winlux Cleaning Specialists Ltd",
+      "website": "https://www.winluxaberdeen.co.uk/",
+      "domain": "winluxaberdeen.co.uk",
+      "phone": "",
+      "email": "info@winluxaberdeen.co.uk",
+      "all_emails": [
+        "info@winluxaberdeen.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on making your day brighter with your window cleaning services\u2014also a fan of the wide range of services you offer. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given your emphasis on happy customers). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 3,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_034",
+      "company_name": "Bannatyne Health Club & Spa Aberdeen",
+      "website": "https://www.bannatyne.co.uk/health-club/aberdeen",
+      "domain": "bannatyne.co.uk",
+      "phone": "",
+      "email": "admin.aberdeen@bannatyne.co.uk",
+      "all_emails": [
+        "admin.aberdeen@bannatyne.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing a comprehensive fitness experience at Bannatyne Health Club Aberdeen\u2014also a fan of your convenient online joining options. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer convenience is important to you guys (given the wide range of membership and add-on services). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_035",
+      "company_name": "M&K Clean Solutions",
+      "website": "https://www.mksc.co.uk/",
+      "domain": "mksc.co.uk",
+      "phone": "",
+      "email": "mksc@mksc.co.uk",
+      "all_emails": [
+        "mksc@mksc.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how M&K Clean Solutions focuses on local experience\u2014also a fan of your commitment to making customers loyal. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given your guarantee of 100% satisfaction). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_036",
+      "company_name": "Minster Cleaning Aberdeen",
+      "website": "https://www.minstercleaning.co.uk/uk/aberdeenshire-cleaning-services/",
+      "domain": "minstercleaning.co.uk",
+      "phone": "",
+      "email": "aberdeen@minstercleaning.co.uk",
+      "all_emails": [
+        "aberdeen@minstercleaning.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing consistently clean premises\u2014also a fan of your tailored cleaning specifications that meet different budgets. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that reliability is important to you guys (given the managed cover for holidays and unplanned absences). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_037",
+      "company_name": "Scotia Window Cleaning",
+      "website": "http://www.scotiawindowcleaning.co.uk/",
+      "domain": "scotiawindowcleaning.co.uk",
+      "phone": "",
+      "email": "info@scotiawindowcleaning.co.uk",
+      "all_emails": [
+        "info@scotiawindowcleaning.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on being a hassle-free and local business\u2014also a fan of your straightforward scheduling process. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that reliability is important to you guys (given your emphasis on regular, prompt services). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 2,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_038",
+      "company_name": "Triumph Cleaning",
+      "website": "https://triumphcleaning.co.uk/",
+      "domain": "triumphcleaning.co.uk",
+      "phone": "",
+      "email": "Info@triumphcleaning.co.uk",
+      "all_emails": [
+        "Info@triumphcleaning.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on delivering unmatched cleanliness\u2014also a fan of your dedicated team. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the range of services offered). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_039",
+      "company_name": "Clear Blue Cleaning",
+      "website": "http://www.clearbluecleaning.co.uk/",
+      "domain": "clearbluecleaning.co.uk",
+      "phone": "",
+      "email": "info@clearbluecleaning.co.uk",
+      "all_emails": [
+        "info@clearbluecleaning.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Clear Blue Cleaning has been serving Aberdeen and the North East of Scotland since 2009\u2014also a fan of your commitment to quality residential services. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer service is important to you guys (given the strong emphasis on it throughout). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_040",
+      "company_name": "EcoClean Aberdeen Ltd",
+      "website": "https://ecocleanaberdeen.com/",
+      "domain": "ecocleanaberdeen.com",
+      "phone": "",
+      "email": "office@ecocleanaberdeen.com",
+      "all_emails": [
+        "office@ecocleanaberdeen.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on exceptional standards of work\u2014also a fan of your commitment to customer satisfaction. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the emphasis on 'Right first time' culture). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_041",
+      "company_name": "Ride The North",
+      "website": "http://ride-the-north.co.uk/",
+      "domain": "ride-the-north.co.uk",
+      "phone": "",
+      "email": "neil@velodays.com",
+      "all_emails": [
+        "neil@velodays.com"
+      ],
+      "first_name": "Neil",
+      "icebreaker": "Hey Neil,\n\nLove how Ride The North focuses on creating a festival atmosphere for all cyclists\u2014also a fan of your commitment to mechanical support and refreshments. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that user experience is important to you guys (given the detailed information provided for different ride options). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_042",
+      "company_name": "Aberdeen Sports Village",
+      "website": "http://www.aberdeensportsvillage.com/",
+      "domain": "aberdeensportsvillage.com",
+      "phone": "",
+      "email": "asvcommunications@aberdeensportsvillage.com",
+      "all_emails": [
+        "asvcommunications@aberdeensportsvillage.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you offer a variety of activities for all ages at Aberdeen Sports Village\u2014also a fan of your commitment to fitness and wellbeing. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that user experience is important to you guys (given the variety of activities listed). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_043",
+      "company_name": "R & B Services",
+      "website": "https://randbservices.co.uk/",
+      "domain": "randbservices.co.uk",
+      "phone": "",
+      "email": "info@randbservices.co.uk",
+      "all_emails": [
+        "info@randbservices.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how R & B Services has been setting a precedent in commercial and industrial cleaning standards\u2014also a fan of your wide range of services. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that quality is important to you guys (given the detailed range of services). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_044",
+      "company_name": "Spotless",
+      "website": "https://spotless.scot/",
+      "domain": "spotless.scot",
+      "phone": "",
+      "email": "abbie@spotless.scot",
+      "all_emails": [
+        "abbie@spotless.scot"
+      ],
+      "first_name": "Abbie",
+      "icebreaker": "Hey Abbie,\n\nLove how you focus on professional and reliable window cleaning services\u2014also a fan of your commitment to knowing your customers. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given your emphasis on professional and reliable services). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_045",
+      "company_name": "Kwando LTD Professional Window Cleaning Service",
+      "website": "http://www.kwandoltd.co.uk/",
+      "domain": "kwandoltd.co.uk",
+      "phone": "",
+      "email": "info@kwandoltd.co.uk",
+      "all_emails": [
+        "info@kwandoltd.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on safety and eco-friendliness\u2014also a fan of your state-of-the-art Reach & Wash System. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the emphasis on risk assessments and method statements). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_046",
+      "company_name": "Rossywendy Limited",
+      "website": "https://rossywendy.com/",
+      "domain": "rossywendy.com",
+      "phone": "",
+      "email": "Info@rossywendy.com",
+      "all_emails": [
+        "Info@rossywendy.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on creating secure, healthy spaces\u2014also a fan of your comprehensive range of cleaning services. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given your commitment to meticulous attention to detail). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_047",
+      "company_name": "Drive with Tracy",
+      "website": "https://www.drivewithtracy.org/",
+      "domain": "drivewithtracy.org",
+      "phone": "",
+      "email": "tracy@drivewithtracy.org",
+      "all_emails": [
+        "tracy@drivewithtracy.org"
+      ],
+      "first_name": "Tracy",
+      "icebreaker": "Hey Tracy,\n\nLove how you focus on providing calm, structured, and supportive driving lessons\u2014also a fan of your detailed digital progress system. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that personalisation is important to you guys (given the detailed digital progress system). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_048",
+      "company_name": "Goldstar Cleaning Services",
+      "website": "https://gold-star.co.uk/",
+      "domain": "gold-star.co.uk",
+      "phone": "",
+      "email": "gold@gold-star.co.uk",
+      "all_emails": [
+        "gold@gold-star.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on commercial and domestic cleaning services in Aberdeen\u2014also a fan of your wide range of services. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the variety of services offered). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_049",
+      "company_name": "LDC Driving School - Lucas Zych",
+      "website": "http://www.passwithlucas.co.uk/",
+      "domain": "passwithlucas.co.uk",
+      "phone": "",
+      "email": "quality@learnerdriving.com",
+      "all_emails": [
+        "quality@learnerdriving.com"
+      ],
+      "first_name": "Lucas",
+      "icebreaker": "Hey Lucas,\n\nLove how you focus on providing intensive and semi-intensive driving courses\u2014also a fan of your commitment to using the LD System. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given your detailed Terms of Business and focus on road safety). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_050",
+      "company_name": "Alisandra Cleaning Services",
+      "website": "http://alisandracleaning.co.uk/",
+      "domain": "alisandracleaning.co.uk",
+      "phone": "",
+      "email": "alisandra.cleaning@gmail.com",
+      "all_emails": [
+        "alisandra.cleaning@gmail.com"
+      ],
+      "first_name": "Alisandra",
+      "icebreaker": "Hey Alisandra,\n\nLove how Alisandra Cleaning Services focuses on providing reliable domestic and commercial cleaning solutions\u2014also a fan of your flexible service options for homes and businesses. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that quality is important to you guys (given your emphasis on experienced and reliable team members). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_051",
+      "company_name": "KAR-n-DRIVE",
+      "website": "http://kar-n-drive.com/",
+      "domain": "kar-n-drive.com",
+      "phone": "",
+      "email": "info@kar-n-drive.com",
+      "all_emails": [
+        "info@kar-n-drive.com"
+      ],
+      "first_name": "Karen",
+      "icebreaker": "Hey Karen,\n\nLove how you tailor every lesson around your\u5b66\u5458\u7684\u9700\u6c42\u2014\u4e5f\u5bf9\u4f60\u4eec\u63d0\u4f9b\u7684\u7075\u6d3b\u8bfe\u7a0b\u9009\u9879\u5370\u8c61\u6df1\u523b\u3002\u6211\u60f3\u77e5\u9053\u662f\u5426\u6709\u53ef\u80fd\u5408\u4f5c\uff0c\u5171\u540c\u63d0\u5347\u9a7e\u9a76\u4f53\u9a8c\u3002. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me,\u4f46\u6211\u5728\u60a8\u7684\u7f51\u7ad9\u4e0a\u53d1\u73b0\u4e86\u4e00\u4e9b\u53ef\u80fd\u963b\u6b62\u6f5c\u5728\u5ba2\u6237\u8f6c\u5316\u4e3a\u5b9e\u9645\u5ba2\u6237\u7684\u7ec6\u8282\u3002. While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_052",
+      "company_name": "Silverline Office Cleaning",
+      "website": "http://www.silverline-office-cleaning.co.uk/",
+      "domain": "silverline-office-cleaning.co.uk",
+      "phone": "",
+      "email": "dorothy@silverline-office-cleaning.co.uk",
+      "all_emails": [
+        "dorothy@silverline-office-cleaning.co.uk"
+      ],
+      "first_name": "Dorothy",
+      "icebreaker": "Hey Dorothy,\n\nLove how you focus on providing a professional service as detailed below, gained from over 18yrs experience in the business\u2014I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the range of services offered). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 4,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_053",
+      "company_name": "Maid2Clean Aberdeen",
+      "website": "https://www.maid2clean.co.uk/domestic-cleaning/aberdeen/?utm_source=gmb_profile&utm_medium=organic",
+      "domain": "maid2clean.co.uk",
+      "phone": "",
+      "email": "freivprf@znvq2pyrna.pb.hx",
+      "all_emails": [
+        "freivprf@znvq2pyrna.pb.hx"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how transparent you are about vetting and insuring your cleaners\u2014also a fan of how straightforward your booking process is. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that ensuring the safety and satisfaction of your clients is important to you guys (given the detailed vetting process). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_054",
+      "company_name": "Adjei's Window Cleaning Services",
+      "website": "https://adjeiscleaning.com/",
+      "domain": "adjeiscleaning.com",
+      "phone": "",
+      "email": "adjeiscleaning@outlook.com",
+      "all_emails": [
+        "adjeiscleaning@outlook.com"
+      ],
+      "first_name": "Adjei",
+      "icebreaker": "Hey Adjei,\n\nLove how Adjei's Window Cleaning Services has been keeping your windows sparkling clean for 25 years\u2014also a fan of the family-run, reliable service. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer trust is important to you guys (given the long-standing business and personal approach). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 3,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_055",
+      "company_name": "Ben Crawford Fitness",
+      "website": "https://bencrawfordfitness.com/",
+      "domain": "bencrawfordfitness.com",
+      "phone": "",
+      "email": "PERSONALTRAINING@BENCRAWFORDFITNESS.COM",
+      "all_emails": [
+        "PERSONALTRAINING@BENCRAWFORDFITNESS.COM"
+      ],
+      "first_name": "Ben",
+      "icebreaker": "Hey Ben,\n\nLove how you focus on personalized training plans\u2014also a fan of your commitment to fitness goals. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the detailed service offerings). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 2,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_056",
+      "company_name": "Homeclean Aberdeen | Professional Domestic Cleaning & End of Tenancy Cleaning",
+      "website": "https://homeclean.co.uk/",
+      "domain": "homeclean.co.uk",
+      "phone": "",
+      "email": "info@homeclean.co.uk",
+      "all_emails": [
+        "info@homeclean.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Homeclean Aberdeen focuses on providing trustworthy, experienced and reliable cleaners\u2014also a fan of your straightforward booking process. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the emphasis on regular cleaning and reliable service). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_057",
+      "company_name": "Neon Laundry",
+      "website": "http://www.neonlaundry.co.uk/",
+      "domain": "neonlaundry.co.uk",
+      "phone": "",
+      "email": "alex@neonlaundry.co.uk",
+      "all_emails": [
+        "alex@neonlaundry.co.uk"
+      ],
+      "first_name": "Alex",
+      "icebreaker": "Hey Alex,\n\nLove how you offer hassle-free laundry services, including your self-service and attended options\u2014also a fan of the wide range of pick-up times. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer convenience is important to you guys (given your extensive operating hours). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 3,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_058",
+      "company_name": "Tidy Green Clean",
+      "website": "http://tidygreenclean.co.uk/",
+      "domain": "tidygreenclean.co.uk",
+      "phone": "",
+      "email": "info@tidygreenclean.co.uk",
+      "all_emails": [
+        "info@tidygreenclean.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how transparent you are about sourcing directly from single-origin farms\u2014also a fan of your flexible letterbox delivery model. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that transparency is important to you guys (given how transparently you source). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_059",
+      "company_name": "BWB Fitness",
+      "website": "http://www.bwbfitness.com/",
+      "domain": "bwbfitness.com",
+      "phone": "",
+      "email": "chris.birnie@bwbfitness.com",
+      "all_emails": [
+        "chris.birnie@bwbfitness.com"
+      ],
+      "first_name": "Chris",
+      "icebreaker": "Hey Chris,\n\nLove how you focus on personal training and sports massage\u2014also a fan of your commitment to helping clients push their limits. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the range of services offered). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 3,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_060",
+      "company_name": "Evolution Maintenance Services",
+      "website": "http://www.evolution-abz.com/",
+      "domain": "evolution-abz.com",
+      "phone": "",
+      "email": "info@evolution-abz.com",
+      "all_emails": [
+        "info@evolution-abz.com"
+      ],
+      "first_name": "Anna",
+      "icebreaker": "Hey Anna,\n\nLove how Evolution Maintenance Services focuses on property maintenance and repairs\u2014also a fan of your wide range of services. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the many positive reviews). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_061",
+      "company_name": "Tidy Green Clean South",
+      "website": "https://www.tidygreenclean.co.uk/regions/aberdeen-south",
+      "domain": "tidygreenclean.co.uk",
+      "phone": "",
+      "email": "info@tidygreenclean.co.uk",
+      "all_emails": [
+        "info@tidygreenclean.co.uk"
+      ],
+      "first_name": "Grant",
+      "icebreaker": "Hey Grant,\n\nLove how you focus on creating cleaner, healthier, and more sustainable environments\u2014also a fan of your commitment to ISO-accredited systems. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer service is important to you guys (given the emphasis on open lines of communication and regional directors). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_062",
+      "company_name": "Bright Wipe Cleaning Services",
+      "website": "http://brightwipecleaningservices.co.uk/",
+      "domain": "brightwipecleaningservices.co.uk",
+      "phone": "",
+      "email": "brightwipecleaningservices@gmail.com",
+      "all_emails": [
+        "brightwipecleaningservices@gmail.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on delivering exceptional domestic cleaning across Aberdeen and Aberdeenshire\u2014also a fan of your commitment to providing practical and realistic advice. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that reliability is important to you guys (given the strong emphasis on punctuality and budget adherence). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_063",
+      "company_name": "Aberdeen Blind Company",
+      "website": "https://www.aberdeen-blinds.co.uk/",
+      "domain": "aberdeen-blinds.co.uk",
+      "phone": "",
+      "email": "Sales@aberdeen-blinds.co.uk",
+      "all_emails": [
+        "Sales@aberdeen-blinds.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on over 70 years of experience in made-to-measure window coverings\u2014also a fan of your wide range of options by type and room. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that quality is important to you guys (given the detailed product descriptions). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_064",
+      "company_name": "Autoglass Aberdeen",
+      "website": "https://www.autoglass.co.uk/locations/scotland/aberdeen/?ins=wt27&utm_medium=organic&utm_source=google&utm_campaign=google-business-profile&utm_content=aberdeen-2023-01",
+      "domain": "autoglass.co.uk",
+      "phone": "",
+      "email": "customer.services@Autoglass.co.uk",
+      "all_emails": [
+        "customer.services@Autoglass.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how transparent you are about your services\u2014also a fan of how you offer both repair and replacement options for vehicle glass. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the lifetime guarantee). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_065",
+      "company_name": "AW Window Cleaning",
+      "website": "https://www.awwindowcleaning.co.uk/",
+      "domain": "awwindowcleaning.co.uk",
+      "phone": "",
+      "email": "enquiries@awwindowcleaning.co.uk",
+      "all_emails": [
+        "enquiries@awwindowcleaning.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how AW Window Cleaning focuses on providing a reliable and friendly service\u2014also a fan of your commitment to delivering great results for every customer. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the detailed service offerings and attention to detail). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_066",
+      "company_name": "DP Valet Service Aberdeen | Car Valeting and Detailing",
+      "website": "https://dpvaletservice.co.uk/",
+      "domain": "dpvaletservice.co.uk",
+      "phone": "",
+      "email": "dpvaletservice@gmail.com",
+      "all_emails": [
+        "dpvaletservice@gmail.com"
+      ],
+      "first_name": "Dylan",
+      "icebreaker": "Hey Dylan,\n\nLove how you focus on precision and performance\u2014also a fan of your commitment to delivering an excellent customer service experience. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the numerous 5-star reviews). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_067",
+      "company_name": "Houseproud Domestic Cleaning (Aberdeen) Ltd",
+      "website": "http://www.houseproud-cleaning.co.uk/",
+      "domain": "houseproud-cleaning.co.uk",
+      "phone": "",
+      "email": "example@mysite.com",
+      "all_emails": [
+        "example@mysite.com"
+      ],
+      "first_name": "Shui",
+      "icebreaker": "Hey Shui,\n\nLove how you focus on providing great value for money and quality service\u2014also a fan of your commitment to customer care. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that your reputation is important to you guys (given the long-term client relationships). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 4,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_068",
+      "company_name": "Express Pest Control Services",
+      "website": "http://pestcontrolaberdeen247.co.uk/",
+      "domain": "pestcontrolaberdeen247.co.uk",
+      "phone": "",
+      "email": "marketing.admin@able-group.co.uk",
+      "all_emails": [
+        "marketing.admin@able-group.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing 24-hour emergency pest control solutions\u2014also a fan of your fully qualified engineers. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that fast response is important to you guys (given your 24-hour working hours). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_069",
+      "company_name": "Automatic Driving School Aberdeen",
+      "website": "https://www.automaticdrivingschoolaberdeen.com/?utm_source=google&utm_medium=wix_google_business_profile&utm_campaign=11566792720048679493",
+      "domain": "automaticdrivingschoolaberdeen.com",
+      "phone": "",
+      "email": "tehminairum@automaticdrivingschoolaberdeen.com",
+      "all_emails": [
+        "tehminairum@automaticdrivingschoolaberdeen.com"
+      ],
+      "first_name": "Tehmina",
+      "icebreaker": "Hey Tehmina,\n\nLove how transparent you are about sourcing directly from single-origin farms\u2014also a fan of your flexible letterbox delivery model. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that building confidence is important to you guys (given learners consistently mention leaving lessons more confident). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_070",
+      "company_name": "Gleaming Group",
+      "website": "https://www.gleamingglass.co.uk/",
+      "domain": "gleamingglass.co.uk",
+      "phone": "",
+      "email": "info@gleamingglass.co.uk",
+      "all_emails": [
+        "info@gleamingglass.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Gleaming Glass provides first-class window and exterior cleaning services\u2014also a fan of your attention to detail. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the emphasis on first-class service and attention to detail). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_071",
+      "company_name": "Bunzl Cleaning & Hygiene Supplies",
+      "website": "https://www.bunzlchs.com/",
+      "domain": "bunzlchs.com",
+      "phone": "",
+      "email": "aberdeen@bunzlchs.co.uk",
+      "all_emails": [
+        "aberdeen@bunzlchs.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on sustainability and innovation in the cleaning industry\u2014also a fan of your wide range of hygiene products. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given your extensive product categories). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_072",
+      "company_name": "Fresh Music Aberdeen",
+      "website": "https://www.freshmusicaberdeen.co.uk/",
+      "domain": "freshmusicaberdeen.co.uk",
+      "phone": "",
+      "email": "connor@freshmusicaberdeen.co.uk",
+      "all_emails": [
+        "connor@freshmusicaberdeen.co.uk"
+      ],
+      "first_name": "Connor",
+      "icebreaker": "Hey Connor,\n\nLove how Fresh Music Aberdeen offers one-to-one lessons in guitar, bass, drums and ukulele\u2014also a fan of your flexible lesson times from 9am to 9pm on weekdays. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that personalisation is important to you guys (given the one-to-one teaching approach). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_073",
+      "company_name": "Aberdeen Angels Limited",
+      "website": "http://www.aberdeenangel.co.uk/",
+      "domain": "aberdeenangel.co.uk",
+      "phone": "",
+      "email": "ari@aberdeenangel.co.uk",
+      "all_emails": [
+        "ari@aberdeenangel.co.uk"
+      ],
+      "first_name": "Ari",
+      "icebreaker": "Hey Ari,\n\nLove how Aberdeen Angels focuses on creating a safer and healthier working environment through your office cleaning services\u2014I was wondering if you'd be interested in offering a similar service for homes as well.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer privacy is important to you guys (given how you respect the privacy of your clients during domestic cleaning). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 2,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_074",
+      "company_name": "Pest Solutions",
+      "website": "https://www.pestsolutions.co.uk/pest-control-aberdeen",
+      "domain": "pestsolutions.co.uk",
+      "phone": "",
+      "email": "info@pestsolutions.co.uk",
+      "all_emails": [
+        "info@pestsolutions.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing comprehensive pest control services\u2014also a fan of your range of bird deterrent systems. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the variety of services offered). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_075",
+      "company_name": "Richardson & Starling Aberdeen | Rot & Damp Proofing Specialists",
+      "website": "http://www.richardsonandstarling.co.uk/",
+      "domain": "richardsonandstarling.co.uk",
+      "phone": "",
+      "email": "Ayr@woodrot.com",
+      "all_emails": [
+        "Ayr@woodrot.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on comprehensive property damp proofing\u2014also a fan of your wide range of services. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer service is important to you guys (given the detailed information provided on each service). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_076",
+      "company_name": "Prestige Decorators (Aberdeen) Ltd",
+      "website": "http://prestigedecorators.com/",
+      "domain": "prestigedecorators.com",
+      "phone": "",
+      "email": "info@prestigedecorators.com",
+      "all_emails": [
+        "info@prestigedecorators.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on delivering first-class residential and commercial painting and decorating services\u2014also a fan of your fully insured team. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that quality materials sourced is important to you guys (given the emphasis on using high-quality materials). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_077",
+      "company_name": "NCL Services",
+      "website": "https://nclcleaningservices.co.uk/",
+      "domain": "nclcleaningservices.co.uk",
+      "phone": "",
+      "email": "Ross@nclcleaningservices.co.uk",
+      "all_emails": [
+        "Ross@nclcleaningservices.co.uk"
+      ],
+      "first_name": "Ross",
+      "icebreaker": "Hey Ross,\n\nLove how you focus on eco and pet-friendly solutions\u2014also a fan of your commitment to outstanding customer service. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that providing peace of mind is important to you guys (given your emphasis on recognized qualifications and local presence). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_078",
+      "company_name": "SpeedyWashes",
+      "website": "https://www.speedywashes.co.uk/",
+      "domain": "speedywashes.co.uk",
+      "phone": "",
+      "email": "info@speedywashes.co.uk",
+      "all_emails": [
+        "info@speedywashes.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how SpeedyWashes offers high-quality, modern and easy-to-use laundry facilities every day\u2014also a fan of your convenient opening hours from 8:00am to 8:00pm. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that affordability is important to you guys (given the competitive pricing for various laundry services). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_079",
+      "company_name": "Easy Clean",
+      "website": "http://www.easycleanaberdeen.uk/",
+      "domain": "easycleanaberdeen.uk",
+      "phone": "",
+      "email": "office@easycleanaberdeen.uk",
+      "all_emails": [
+        "office@easycleanaberdeen.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing professional high quality cleaning services in Aberdeen\u2014also a fan of your commitment to fully insured cleaning. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the free recleaning service within 48 hours). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_080",
+      "company_name": "CDCS :First Glass Choice",
+      "website": "https://martinwatt75.wixsite.com/website",
+      "domain": "martinwatt75.wixsite.com",
+      "phone": "",
+      "email": "SCOTCLEAR@OUTLOOK.COM",
+      "all_emails": [
+        "SCOTCLEAR@OUTLOOK.COM"
+      ],
+      "first_name": "Scott",
+      "icebreaker": "Hey Scott,\n\nLove how you focus on fully functional and professional window cleaning\u2014also a fan of your commitment to customer satisfaction. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given your emphasis on it). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_081",
+      "company_name": "BrewDog Aberdeen Gallowgate",
+      "website": "https://www.brewdog.com/uk/brewdog-aberdeen",
+      "domain": "brewdog.com",
+      "phone": "",
+      "email": "Hello@BrewDog.com",
+      "all_emails": [
+        "Hello@BrewDog.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how transparent you are about sourcing directly from single-origin farms\u2014also a fan of your flexible letterbox delivery model. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer experience is important to you guys (given the variety of shopping options and offers). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_082",
+      "company_name": "Lurch Monster's Tilly Butcher",
+      "website": "https://thetillybutcher.co.uk/",
+      "domain": "thetillybutcher.co.uk",
+      "phone": "",
+      "email": "TheTillyButcher@gmail.com",
+      "all_emails": [
+        "TheTillyButcher@gmail.com"
+      ],
+      "first_name": "Tilly",
+      "icebreaker": "Hey Tilly,\n\nLove how you focus on locally sourced meats from Aberdeenshire farms\u2014also a fan of your legendary Tilly Butcher Pies. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the emphasis on locally sourced meats and traditional recipes). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_083",
+      "company_name": "Spice of Asia (UK) Ltd",
+      "website": "https://velswa.co.uk/",
+      "domain": "velswa.co.uk",
+      "phone": "",
+      "email": "support@velswa.co.uk",
+      "all_emails": [
+        "support@velswa.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing authentic Asian cuisine\u2014also a fan of your extensive menu. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the variety of dishes). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_084",
+      "company_name": "Chattan Quality Meats",
+      "website": "http://www.chattanqualitymeats.co.uk/",
+      "domain": "chattanqualitymeats.co.uk",
+      "phone": "",
+      "email": "enquiries@chattanqualitymeats.co.uk",
+      "all_emails": [
+        "enquiries@chattanqualitymeats.co.uk"
+      ],
+      "first_name": "Phil",
+      "icebreaker": "Hey Phil,\n\nLove how Chattan Quality Meats focuses on providing only the highest quality, locally sourced meats and poultry\u2014also a fan of your traditional family butcher approach. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that supporting local business is important to you guys (given your commitment to using the best local farmers). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 4,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_085",
+      "company_name": "Creo Events",
+      "website": "http://www.creoevents.co.uk/",
+      "domain": "creoevents.co.uk",
+      "phone": "",
+      "email": "events@creoevents.co.uk",
+      "all_emails": [
+        "events@creoevents.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Creo Events focuses on making your special day both stress-free and distinctively yours\u2014also a fan of the wide range of services you offer. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that creating outstanding events is important to you guys (given the variety of services and attention to detail). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 1,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_086",
+      "company_name": "Milne H & S",
+      "website": "https://www.hsmilne.co.uk/contact",
+      "domain": "hsmilne.co.uk",
+      "phone": "",
+      "email": "milne.butcher@googlemail.com",
+      "all_emails": [
+        "milne.butcher@googlemail.com"
+      ],
+      "first_name": "Butcher",
+      "icebreaker": "Hey Butcher,\n\nLove how H &amp; S Milne &amp; Son have been serving Aberdeen for over 25 years\u2014also a fan of your commitment to locally sourced meat. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that quality and local sourcing are important to you guys (given the emphasis on time-honoured techniques and locally sourced produce). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_087",
+      "company_name": "LPPC Environmental Pest Control Aberdeen",
+      "website": "https://www.lppcenvironmental.co.uk/?utm_source=GBP_listing&utm_medium=organic",
+      "domain": "lppcenvironmental.co.uk",
+      "phone": "",
+      "email": "Support@lppcenvironmental.co.uk",
+      "all_emails": [
+        "Support@lppcenvironmental.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on pest prevention and natural techniques\u2014also a fan of how you provide unique solutions for different pests. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer trust is important to you guys (given the emphasis on top-rated services and natural pest control). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_088",
+      "company_name": "Prime Events",
+      "website": "http://www.primeeventmanagement.com/",
+      "domain": "primeeventmanagement.com",
+      "phone": "",
+      "email": "info@primeeventmanagement.com",
+      "all_emails": [
+        "info@primeeventmanagement.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on creating memorable experiences for every event\u2014also a fan of your range of services from corporate events to weddings. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer experience is important to you guys (given the variety of services offered). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 2,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_089",
+      "company_name": "Style In Detail UK",
+      "website": "http://www.styleindetail.co.uk/",
+      "domain": "styleindetail.co.uk",
+      "phone": "",
+      "email": "sid@styleindetail.co.uk",
+      "all_emails": [
+        "sid@styleindetail.co.uk"
+      ],
+      "first_name": "Sid",
+      "icebreaker": "Hey Sid,\n\nLove how you focus on creating unique and exclusive chairs\u2014also a fan of your fresh, effective and exciting designs. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer experience is important to you guys (given the extensive collection of event furniture, tableware, and d\u00e9cor). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_090",
+      "company_name": "Timeless White",
+      "website": "http://www.timelesswhite.co.uk/",
+      "domain": "timelesswhite.co.uk",
+      "phone": "",
+      "email": "enquiries@timelesswhite.co.uk",
+      "all_emails": [
+        "enquiries@timelesswhite.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you guys focus on crafting authentic Scottish weddings\u2014also a fan of the personalized approach to each couple's big day. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the detailed planning services and real-life love stories). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_091",
+      "company_name": "Wild Hearts Elopements",
+      "website": "https://wildheartselopements.com/",
+      "domain": "wildheartselopements.com",
+      "phone": "",
+      "email": "enquiries@wildheartselopements.co.uk",
+      "all_emails": [
+        "enquiries@wildheartselopements.co.uk"
+      ],
+      "first_name": "Scott",
+      "icebreaker": "Hey Scott,\n\nLove how dedicated you are to organising intimate and micro weddings in Scotland\u2019s most epic locations\u2014also a fan of your wide range of planning packages. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer trust is important to you guys (given the detailed information on your services). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_092",
+      "company_name": "ABZ Refurbishment Ltd",
+      "website": "http://www.abzrefurbishment.co.uk/",
+      "domain": "abzrefurbishment.co.uk",
+      "phone": "",
+      "email": "abzrefurbishment@gmail.com",
+      "all_emails": [
+        "abzrefurbishment@gmail.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on craftsmanship and excellence\u2014also a fan of your commitment to quality refurbishments. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the rich history and word-of-mouth referrals). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_093",
+      "company_name": "Adventure Aberdeen Snowsports",
+      "website": "https://www.sportaberdeen.co.uk/activities/snowsports",
+      "domain": "sportaberdeen.co.uk",
+      "phone": "",
+      "email": "snowsports@sportaberdeen.co.uk",
+      "all_emails": [
+        "snowsports@sportaberdeen.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing a wide range of activities\u2014also a fan of your Snowsports offerings. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that user experience is important to you guys (given the detailed timetables and venues). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_094",
+      "company_name": "Herds Butchers - Aberdeen",
+      "website": "http://www.herdbutchers.co.uk/",
+      "domain": "herdbutchers.co.uk",
+      "phone": "",
+      "email": "herdsbutchers@gmail.com",
+      "all_emails": [
+        "herdsbutchers@gmail.com"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how Herds Butchers has been serving Aberdeen since 1947\u2014also a fan of your commitment to using locally sourced Limousin cattle. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the free vegetables with meat purchases over \u00a330). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_095",
+      "company_name": "Live Event Management",
+      "website": "http://www.livemanagement.co.uk/",
+      "domain": "livemanagement.co.uk",
+      "phone": "",
+      "email": "hello@livemanagement.co.uk",
+      "all_emails": [
+        "hello@livemanagement.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on delivering professional, passionate and safety-focused experiences\u2014also a fan of your commitment to helping clients realise their ambitions. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that client partnership is important to you guys (given the close collaboration with suppliers). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_096",
+      "company_name": "Polskiej Szko\u0142y Nauki Jazdy",
+      "website": "http://naukajazdyaberdeen.co.uk/",
+      "domain": "naukajazdyaberdeen.co.uk",
+      "phone": "",
+      "email": "marcin@naukajazdyaberdeen.co.uk",
+      "all_emails": [
+        "marcin@naukajazdyaberdeen.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you focus on providing a wide range of domain options\u2014also a fan of your straightforward pricing. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that user-friendliness is important to you guys (given the clear navigation and pricing information). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_097",
+      "company_name": "Clearperfection",
+      "website": "http://www.clearperfection.co.uk/",
+      "domain": "clearperfection.co.uk",
+      "phone": "",
+      "email": "daviem68@gmail.com",
+      "all_emails": [
+        "daviem68@gmail.com"
+      ],
+      "first_name": "David",
+      "icebreaker": "Hey David,\n\nLove how you focus on precision window cleaning for both residential and commercial clients\u2014also a fan of your dedicated approach to customer satisfaction. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer satisfaction is important to you guys (given the detailed focus on services and testimonials). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    },
+    {
+      "id": "lead_098",
+      "company_name": "Aberdeen Express Glass",
+      "website": "http://abdnglass.co.uk/",
+      "domain": "abdnglass.co.uk",
+      "phone": "",
+      "email": "aberdeenexpress@live.co.uk",
+      "all_emails": [
+        "aberdeenexpress@live.co.uk"
+      ],
+      "first_name": "",
+      "icebreaker": "Hey,\n\nLove how you bring the full range of glass solutions to your customers\u2014also a fan of your commitment to over 50 years of experience. I was wondering if you'd be interested in something.\n\nI hope you'll forgive me, but I checked out your site quite a bit. I can see that customer trust is important to you guys (given the detailed privacy policy and contact information). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
+      "pages_scraped": 5,
+      "stage": "completed"
+    }
+  ]
+}
