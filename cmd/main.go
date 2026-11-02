@@ -143,44 +143,85 @@ func main() {
 	fmt.Printf("Found %d leads to process.\n", len(leads))
 
 
-	// 3. PROCESS THE LEADS CONCURRENTLY
-	var wg sync.WaitGroup
-	var numOfGoroutines = 30
-	client := http.Client{
-		Timeout: 10 * time.Second,
+	// 3. CONCURRENT PRODUCER-CONSUMER PIPELINE
+	// Pre-scraping: 10 background workers scrape websites concurrently into memory.
+	// AI Generation: Single GPU consumer generates cold outreach with Qwen 2.5 7B.
+	type ScrapedJob struct {
+		Lead           utils.Lead
+		MarkdownPages  []string
+		ScrapeDuration time.Duration
+		Err            error
 	}
 
-	var leadChunks = splitLeadsUp(leads, numOfGoroutines)
+	scrapedJobs := make(chan ScrapedJob, len(leads))
 
-	fmt.Println("Starting lead processing...")
-	// Starts a goroutine for each chunk
-	for _, chunk := range leadChunks {
-		wg.Add(1)
+	fmt.Printf("[+] Pre-scraping %d websites concurrently (10 workers)...\n", len(leads))
+	go func() {
+		var wg sync.WaitGroup
+		sem := make(chan struct{}, 10) // 10 concurrent scrapers
+		httpClient := &http.Client{
+			Timeout: 10 * time.Second,
+		}
 
-		go func(c []utils.Lead) {
-			defer wg.Done()
-
-			for _, lead := range c {
-				processedLead, err := processLead(lead, &seenLeadsWebsites, &client)
-				if err != nil {
-					fmt.Printf("Error processing %s: %v\n", lead.CompanyName, err)
-					continue
-				}
-
-				// Add the successfully processed lead to the final list
-				if processedLead.Email != "" {
-					allProcessedLeads.mu.Lock()
-					allProcessedLeads.leads = append(allProcessedLeads.leads, processedLead)
-					allProcessedLeads.mu.Unlock()
-				}
+		for _, lead := range leads {
+			// Deduplication check
+			seenLeadsWebsites.mu.Lock()
+			if slices.Contains(seenLeadsWebsites.websites, lead.Website) {
+				seenLeadsWebsites.mu.Unlock()
+				continue
 			}
-		}(chunk)
-	}
+			seenLeadsWebsites.websites = append(seenLeadsWebsites.websites, lead.Website)
+			seenLeadsWebsites.mu.Unlock()
 
-	wg.Wait() // Wait for all goroutines to finish
+			wg.Add(1)
+			go func(l utils.Lead) {
+				defer wg.Done()
+				sem <- struct{}{}
+				defer func() { <-sem }()
+
+				t0 := time.Now()
+				emails, markdown, err := getEmailsAndMarkdown(l.Website, httpClient)
+				if len(emails) > 0 {
+					l.Email = getBestEmail(emails, l.Website, l.CompanyName)
+				}
+				scrapedJobs <- ScrapedJob{
+					Lead:           l,
+					MarkdownPages:  markdown,
+					ScrapeDuration: time.Since(t0),
+					Err:            err,
+				}
+			}(lead)
+		}
+		wg.Wait()
+		close(scrapedJobs)
+	}()
+
+	fmt.Println("Starting AI lead processing on GPU...")
+	processedCount := 0
+	for job := range scrapedJobs {
+		lead := job.Lead
+		if lead.Email == "" || len(job.MarkdownPages) == 0 {
+			continue
+		}
+		processedCount++
+		fmt.Printf("\n>>> [%d] %s (Scraped in %s)\n", processedCount, lead.CompanyName, job.ScrapeDuration.Round(time.Millisecond))
+		fmt.Printf("    Website: %s | Email: %s\n", lead.Website, lead.Email)
+
+		t0 := time.Now()
+		firstName, icebreaker := utils.GenerateIcebreakerCondensed(job.MarkdownPages, lead.Email, lead.CompanyName)
+		lead.FirstName = firstName
+		lead.Icebreaker = icebreaker
+
+		fmt.Printf("    Extracted Name: '%s' | Inference: %s\n", firstName, time.Since(t0).Round(time.Millisecond))
+		fmt.Printf("    Greeting: %s\n", strings.Split(icebreaker, "\n")[0])
+
+		allProcessedLeads.mu.Lock()
+		allProcessedLeads.leads = append(allProcessedLeads.leads, lead)
+		allProcessedLeads.mu.Unlock()
+	}
 
 	// 4. SAVE FINAL RESULTS
-	fmt.Println("Saving final results to", outputFileName+"...")
+	fmt.Println("\nSaving final results to", outputFileName+"...")
 	saveToCSVFile(allProcessedLeads.leads, outputFileName)
 
 	fmt.Println("Complete!")
@@ -204,8 +245,6 @@ func processLead(lead utils.Lead, seenLeadsWebsites *SafeSeenLeadsWebsites, clie
 	seenLeadsWebsites.mu.Unlock()
 
 	fmt.Println("Getting the emails and markdown for:", lead.CompanyName)
-	// Scrapes the website for emails, and copies the HTML
-
 	emails, markdown, err := getEmailsAndMarkdown(lead.Website, client)
 	if err != nil {
 		fmt.Println("Error getting the emails and markdown. Recieved error:", err)
@@ -219,13 +258,8 @@ func processLead(lead utils.Lead, seenLeadsWebsites *SafeSeenLeadsWebsites, clie
 	fmt.Println("Got the emails and markdown for", lead.CompanyName)
 	lead.Email = getBestEmail(emails, lead.Website, lead.CompanyName)
 
-	// Calls OpenAI to write a summarisation of each of the websites' pages
-	println("Generating abstracts for", lead.CompanyName)
-	var abstracts = utils.GenerateAbstracts(markdown)
-
-	println("Generating an icebreaker for", lead.CompanyName)
-	// Calls OpenAI to write an email icebreaker and extract the first name
-	firstName, icebreaker := utils.GenerateIcebreaker(abstracts, lead.Email, lead.CompanyName)
+	println("Generating icebreaker for", lead.CompanyName)
+	firstName, icebreaker := utils.GenerateIcebreakerCondensed(markdown, lead.Email, lead.CompanyName)
 	lead.FirstName = firstName
 	lead.Icebreaker = icebreaker
 

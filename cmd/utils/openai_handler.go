@@ -5,105 +5,308 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/openai/openai-go"
 	"github.com/openai/openai-go/option"
 )
 
-func GenerateAbstracts(markdownPages []string) []string {
-	var prompt = `
-You're provided a Markdown scrape of a website page. Your task is to provide a two-paragraph abstract of what this page is about.
-
-Return in this JSON format:
-
-{"abstract":"your abstract goes here"}
-
-Rules:
-- Your abstract should be comprehensive—similar level of detail as an academic abstract.
-- Use a straightforward, spartan tone of voice.
-- If the page has no content, return: {"abstract": "no content"}
-`
-
-	var abstracts = []string{}
-
-	for _, markdown := range markdownPages {
-		client := openai.NewClient(
-			option.WithAPIKey(os.Getenv("OPENAI_API_KEY")), // defaults to os.LookupEnv("OPENAI_API_KEY")
-		)
-		chatCompletion, err := client.Chat.Completions.New(context.TODO(), openai.ChatCompletionNewParams{
-			Messages: []openai.ChatCompletionMessageParamUnion{
-				openai.SystemMessage(prompt),
-				openai.UserMessage(markdown),
-			},
-			Model: openai.ChatModelGPT4_1Nano,
-		})
-		if err != nil {
-			panic(err.Error())
-		}
-
-		var response = chatCompletion.Choices[0].Message.Content
-
-		abstracts = append(abstracts, response)
-	}
-
-	return abstracts
+var blockedNames = map[string]bool{
+	"aberdeen": true, "ayr": true, "dundee": true, "glasgow": true, "edinburgh": true,
+	"info": true, "sales": true, "admin": true, "office": true, "contact": true,
+	"support": true, "enquiries": true, "mail": true, "team": true, "help": true,
+	"gold": true, "rand": true, "win": true, "mk": true, "m&k": true,
 }
 
-func GenerateIcebreaker(abstracts []string, email string, companyName string) (string, string) {
-	var combinedAbstracts = strings.Join(abstracts, "\n---\n")
+// Global semaphore ensuring only 1 LLM inference runs on GPU at a time
+var llmSemaphore = make(chan struct{}, 1)
 
-	var prompt = fmt.Sprintf(`
-We just scraped a series of web pages for a business. Your task is two-fold:
-1. Identify the First Name of the most appropriate person to contact using the provided email: %s and Company Name: %s
-2. Use that information to write a personalized cold email icebreaker.
-
-Name Extraction Rules (In order of priority):
-- FIRST: Cross-reference the email prefix (the part before @) with the website summaries to find a full name match.
-- SECOND: If the email is generic (info, office, etc.) but the Company Name contains a recognizable human first name (e.g., "Stuart's Plumbing", "David Wood Heating"), use that name.
-- THIRD: If the email prefix itself is a full name like 'sara@', use 'Sara'.
-- NEVER return a single initial (e.g., 'D').
-- NEVER return system names (e.g., 'Info', 'Admin', 'Office').
-- If no name can be found with high confidence, return "Unknown".
-
-Icebreaker Rules:
-- If name is "Unknown", start with "Hey,". Otherwise, start with "Hey {FirstName},".
-- Use a spartan/laconic tone.
-- Shorten company and location names when possible.
-- Avoid obvious compliments. Focus on small, unique details from the summaries.
-- Talk in first and second person only ("I" and "you").
-
-Return your response in this JSON format:
-{"firstName": "Name or Unknown", "icebreaker": "Your personalized message here"}
-`, email, companyName)
-	
-	client := openai.NewClient(
-		option.WithAPIKey(os.Getenv("OPENAI_API_KEY")),
-	)
-	chatCompletion, err := client.Chat.Completions.New(context.TODO(), openai.ChatCompletionNewParams{
-		Messages: []openai.ChatCompletionMessageParamUnion{
-			openai.SystemMessage(prompt),
-			openai.UserMessage(combinedAbstracts),
-		},
-		Model: openai.ChatModelGPT4_1Nano,
-	})
-	if err != nil {
-		panic(err.Error())
+// GetLLMClient returns an OpenAI-compatible client and model name.
+// Defaults to local Ollama (http://localhost:11434/v1/, qwen2.5:7b).
+// Set USE_OPENAI=true in environment or .env to route to OpenAI Cloud.
+func GetLLMClient() (openai.Client, string) {
+	if strings.EqualFold(os.Getenv("USE_OPENAI"), "true") {
+		client := openai.NewClient(
+			option.WithAPIKey(os.Getenv("OPENAI_API_KEY")),
+		)
+		return client, string(openai.ChatModelGPT4_1Nano)
 	}
 
-	var jsonStr = chatCompletion.Choices[0].Message.Content
-	
-	var data map[string]string
-	err = json.Unmarshal([]byte(jsonStr), &data)
+	baseURL := os.Getenv("OLLAMA_BASE_URL")
+	if baseURL == "" {
+		baseURL = "http://localhost:11434/v1/"
+	}
+	model := os.Getenv("OLLAMA_MODEL")
+	if model == "" {
+		model = "qwen2.5:7b"
+	}
+
+	client := openai.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("ollama"),
+	)
+	return client, model
+}
+
+// GenerateIcebreakerCondensed performs single-call condensed inference with Qwen 2.5 7B.
+// It extracts the contact first name and generates a strictly template-locked 2-paragraph outreach email.
+func GenerateIcebreakerCondensed(markdownPages []string, email string, companyName string) (string, string) {
+	llmSemaphore <- struct{}{}
+	defer func() { <-llmSemaphore }()
+
+	var sb strings.Builder
+	for idx, page := range markdownPages {
+		if idx >= 3 {
+			break
+		}
+		sb.WriteString(fmt.Sprintf("\n--- Page %d ---\n", idx+1))
+		sb.WriteString(CleanMarkdown(page, 1500))
+	}
+	combinedContent := sb.String()
+
+	prompt := fmt.Sprintf(`We scraped the website for a business. Your task is two-fold:
+1. Identify the First Name of the owner/contact using email: %s and Company Name: %s
+2. Complete the two paragraphs of the outreach icebreaker following the template below.
+
+Template format:
+Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.
+Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.
+
+CRITICAL TONE & HUMAN FLOW RULES:
+- Write like a down-to-earth human having a casual 1-on-1 chat, NOT a corporate marketer.
+- NEVER copy SEO taglines, awards, or marketing slogans verbatim (e.g. NEVER write "Love Aberdeen's best rated cleaning service" or "Love award-winning solutions").
+- Frame praise naturally: Use "Love how you focus on...", "Love that you guys offer...", "Love how you handle...", or "Noticed your focus on...".
+- After "also a fan of", praise an actual operational practice or standout feature (e.g. how you source your materials, a specific turnaround guarantee, how transparent your pricing is), NEVER an awkward adjective list.
+- Paragraph 2 MUST strictly end at: "...turning some visitors into customers." Do NOT add critique specifics, sign-offs, or phone numbers.
+
+EXAMPLES OF WHAT WE ARE AFTER (Contrast):
+Example 1 (Artisan Bakery):
+- BAD (Stiff / Marketing copy): "Love London's best rated artisan bakery—also a fan of fresh, organic, handcrafted pastries."
+- GOOD (Natural / Human): "Love that you guys mill your own heritage grains on-site—also a fan of how straightforward your weekend collection orders are."
+
+Example 2 (Mobile Pet Care):
+- BAD (Stiff / Marketing copy): "Love top-rated mobile pet care services—also a fan of certified, gentle and experienced groomers."
+- GOOD (Natural / Human): "Love how you bring the full grooming van right to the client's driveway—also a fan of your calm handling approach with nervous rescues."
+
+Example 3 (Bespoke Bicycle Workshop):
+- BAD (Stiff / Marketing copy): "Love Manchester's leading cycle repair shop—also a fan of qualified, fast and certified mechanics."
+- GOOD (Natural / Human): "Noticed your focus on precision bike fitting for endurance riders—also a fan of your guaranteed 48-hour workshop turnaround."
+
+Example 4 (Specialty Coffee Roaster):
+- BAD (Stiff / Marketing copy): "Love award-winning ethical coffee roasters—also a fan of premium, delicious, sustainable coffee beans."
+- GOOD (Natural / Human): "Love how transparent you are about sourcing directly from single-origin farms—also a fan of your flexible letterbox delivery model."
+
+Name Extraction Rules:
+- First, cross-reference email prefix with website bio/owner names.
+- If email is generic but company contains a human name (e.g. "Stuart's Plumbing", "David Wood Heating"), use that name.
+- If email prefix itself is a human name (e.g. 'sara@'), use 'Sara'.
+- Never return system words (Info, Sales, Admin) or town names (Aberdeen, Ayr). If unknown, return "Unknown".
+
+Return your response strictly in JSON format:
+{
+  "firstName": "Name or Unknown",
+  "paragraph1": "Love/Noticed ... I was wondering if you'd be interested in something.",
+  "paragraph2": "I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority} is important to you guys (given {evidence}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers."
+}`, email, companyName)
+
+	client, model := GetLLMClient()
+	chatCompletion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
+		Messages: []openai.ChatCompletionMessageParamUnion{
+			openai.SystemMessage(prompt),
+			openai.UserMessage(combinedContent),
+		},
+		Model:       openai.ChatModel(model),
+		Temperature: openai.Float(0.3),
+	})
 	if err != nil {
-		fmt.Println("Couldn't parse the JSON. Received error:", err)
+		fmt.Printf("        [!] Error generating icebreaker: %v\n", err)
 		return "", ""
 	}
 
-	name := data["firstName"]
-	if name == "Unknown" || name == "unknown" {
-		name = ""
+	content := chatCompletion.Choices[0].Message.Content
+	data := parseJSON(content)
+	return AssembleIcebreaker(data["firstName"], data["paragraph1"], data["paragraph2"], data["icebreaker"])
+}
+
+// AssembleIcebreaker stitches salutation and paragraphs deterministically with safety nets
+func AssembleIcebreaker(name string, p1 string, p2 string, legacy string) (string, string) {
+	cleanName := strings.TrimSpace(name)
+	if strings.EqualFold(cleanName, "Unknown") || strings.EqualFold(cleanName, "Name or Unknown") || blockedNames[strings.ToLower(cleanName)] {
+		cleanName = ""
 	}
 
-	return name, data["icebreaker"]
+	p1Clean := SanitizeIcebreaker(p1)
+	p2Clean := SanitizeIcebreaker(p2)
+
+	// Clean out any accidental greeting line from paragraph1 if the model included it
+	lines1 := strings.Split(p1Clean, "\n")
+	var keptLines []string
+	for _, l := range lines1 {
+		tl := strings.ToLower(strings.TrimSpace(l))
+		if strings.HasPrefix(tl, "hey") || strings.HasPrefix(tl, "hi") || strings.HasPrefix(tl, "hello") {
+			continue
+		}
+		keptLines = append(keptLines, l)
+	}
+	p1Clean = strings.TrimSpace(strings.Join(keptLines, "\n"))
+
+	// Ensure pitch transition is present in paragraph 1
+	if p1Clean != "" &&
+		!strings.Contains(strings.ToLower(p1Clean), "wondering if you'd be interested") &&
+		!strings.Contains(strings.ToLower(p1Clean), "wondering if you would be interested") {
+		p1Clean = strings.TrimRight(p1Clean, " .!?,") + ". I was wondering if you'd be interested in something."
+	}
+
+	// Ensure paragraph 2 strictly terminates at canonical sentence
+	targetEnd := "stopping it from turning some visitors into customers."
+	if idx := strings.Index(strings.ToLower(p2Clean), targetEnd); idx != -1 {
+		p2Clean = p2Clean[:idx+len(targetEnd)]
+	} else if p2Clean != "" {
+		p2Clean = strings.TrimSuffix(p2Clean, " into customers.")
+		p2Clean = strings.TrimSuffix(p2Clean, "into customers.")
+		p2Clean = strings.TrimRight(p2Clean, " .!?,") + ". While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers."
+	}
+
+	// Fallback to legacy single-string if paragraph1 is missing
+	if p1Clean == "" && legacy != "" {
+		return cleanName, SanitizeIcebreaker(legacy)
+	}
+
+	var greeting string
+	if cleanName != "" {
+		greeting = "Hey " + cleanName + ","
+	} else {
+		greeting = "Hey,"
+	}
+
+	if p2Clean != "" {
+		return cleanName, greeting + "\n\n" + p1Clean + "\n\n" + p2Clean
+	}
+	return cleanName, greeting + "\n\n" + p1Clean
+}
+
+// SanitizeIcebreaker strips unwanted sign-offs and closing CTAs
+func SanitizeIcebreaker(raw string) string {
+	cleaned := strings.TrimSpace(raw)
+	lines := strings.Split(cleaned, "\n")
+	var kept []string
+	for _, line := range lines {
+		l := strings.TrimSpace(strings.ToLower(line))
+		if strings.HasPrefix(l, "best regards") || strings.HasPrefix(l, "kind regards") ||
+			strings.HasPrefix(l, "best,") || strings.HasPrefix(l, "regards,") ||
+			strings.HasPrefix(l, "[your name]") || strings.HasPrefix(l, "looking forward to") ||
+			strings.HasPrefix(l, "thanks for considering") || strings.HasPrefix(l, "feel free to") ||
+			strings.HasPrefix(l, "would love the chance") {
+			continue
+		}
+		kept = append(kept, line)
+	}
+	return strings.TrimSpace(strings.Join(kept, "\n"))
+}
+
+// CleanMarkdown strips URLs, images, and excessive whitespace
+func CleanMarkdown(md string, maxChars int) string {
+	spaceRe := regexp.MustCompile(`\n{3,}`)
+	cleaned := spaceRe.ReplaceAllString(md, "\n\n")
+
+	linkRe := regexp.MustCompile(`\[([^\]]+)\]\([^)]+\)`)
+	cleaned = linkRe.ReplaceAllString(cleaned, "$1")
+
+	imgRe := regexp.MustCompile(`!\[([^\]]*)\]\([^)]+\)`)
+	cleaned = imgRe.ReplaceAllString(cleaned, "")
+
+	cleaned = strings.TrimSpace(cleaned)
+	if maxChars > 0 && len(cleaned) > maxChars {
+		return cleaned[:maxChars]
+	}
+	return cleaned
+}
+
+// Robust JSON extraction supporting raw JSON, markdown fences, and regex fallbacks
+func parseJSON(raw string) map[string]string {
+	data := make(map[string]string)
+	trimmed := strings.TrimSpace(raw)
+
+	// Direct attempt
+	if err := json.Unmarshal([]byte(trimmed), &data); err == nil && len(data) > 0 {
+		return data
+	}
+
+	// Substring between first { and last }
+	first := strings.Index(trimmed, "{")
+	last := strings.LastIndex(trimmed, "}")
+	if first != -1 && last != -1 && last > first {
+		sub := trimmed[first : last+1]
+		if err := json.Unmarshal([]byte(sub), &data); err == nil && len(data) > 0 {
+			return data
+		}
+	}
+
+	// Regex fallbacks
+	nameRe := regexp.MustCompile(`(?s)"(?:firstName|first_name)"\s*:\s*"([^"]+)"`)
+	if m := nameRe.FindStringSubmatch(trimmed); len(m) > 1 {
+		data["firstName"] = m[1]
+	}
+
+	p1Re := regexp.MustCompile(`(?s)"(?:paragraph1|paragraph_1)"\s*:\s*"((?:[^"\\]|\\.)*)"`)
+	if m := p1Re.FindStringSubmatch(trimmed); len(m) > 1 {
+		var unescaped string
+		if err := json.Unmarshal([]byte(`"`+m[1]+`"`), &unescaped); err == nil {
+			data["paragraph1"] = unescaped
+		} else {
+			data["paragraph1"] = m[1]
+		}
+	}
+
+	p2Re := regexp.MustCompile(`(?s)"(?:paragraph2|paragraph_2)"\s*:\s*"((?:[^"\\]|\\.)*)"`)
+	if m := p2Re.FindStringSubmatch(trimmed); len(m) > 1 {
+		var unescaped string
+		if err := json.Unmarshal([]byte(`"`+m[1]+`"`), &unescaped); err == nil {
+			data["paragraph2"] = unescaped
+		} else {
+			data["paragraph2"] = m[1]
+		}
+	}
+
+	iceRe := regexp.MustCompile(`(?s)"icebreaker"\s*:\s*"((?:[^"\\]|\\.)*)"`)
+	if m := iceRe.FindStringSubmatch(trimmed); len(m) > 1 {
+		var unescaped string
+		if err := json.Unmarshal([]byte(`"`+m[1]+`"`), &unescaped); err == nil {
+			data["icebreaker"] = unescaped
+		} else {
+			data["icebreaker"] = m[1]
+		}
+	}
+
+	return data
+}
+
+// GenerateAbstracts provides backwards compatibility if needed
+func GenerateAbstracts(markdownPages []string) []string {
+	var abstracts []string
+	prompt := `You are provided a Markdown scrape of a website page. Provide a two-paragraph abstract of what this page is about.
+Return in JSON format: {"abstract":"your abstract goes here"}`
+
+	client, model := GetLLMClient()
+	for _, markdown := range markdownPages {
+		chatCompletion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
+			Messages: []openai.ChatCompletionMessageParamUnion{
+				openai.SystemMessage(prompt),
+				openai.UserMessage(CleanMarkdown(markdown, 2000)),
+			},
+			Model: openai.ChatModel(model),
+		})
+		if err != nil {
+			fmt.Printf("Abstract generation error: %v\n", err)
+			continue
+		}
+		abstracts = append(abstracts, chatCompletion.Choices[0].Message.Content)
+	}
+	return abstracts
+}
+
+// GenerateIcebreaker provides backwards compatibility if needed
+func GenerateIcebreaker(abstracts []string, email string, companyName string) (string, string) {
+	return GenerateIcebreakerCondensed(abstracts, email, companyName)
 }
