@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Lead Pipeline Studio</title>
     <style>
         :root {
@@ -23,6 +23,7 @@
             --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: var(--font-sans);
@@ -39,16 +40,17 @@
         header {
             background: var(--bg-surface);
             border-bottom: 1px solid var(--border-dim);
-            padding: 10px 20px;
+            padding: 10px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-shrink: 0;
+            z-index: 10;
         }
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
         .brand-badge {
             background: #0369a1;
@@ -68,7 +70,7 @@
         .header-status {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 14px;
             font-size: 12px;
             color: var(--text-muted);
         }
@@ -76,25 +78,59 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            background: var(--bg-input);
+            padding: 4px 10px;
+            border-radius: 14px;
+            border: 1px solid var(--border-dim);
         }
         .dot {
-            width: 7px;
-            height: 7px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             background: var(--accent-emerald);
+            flex-shrink: 0;
         }
         .dot.warning { background: var(--accent-amber); }
+
+        /* Mobile Segmented Navigation Tab Bar */
+        .mobile-tabs {
+            display: none;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-dim);
+            padding: 6px 12px;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .mobile-tab-btn {
+            flex: 1;
+            padding: 8px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-dim);
+            color: var(--text-muted);
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+        .mobile-tab-btn.active {
+            background: var(--bg-elevated);
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
 
         /* Main Workspace: Split Panels */
         .workspace {
             display: flex;
             flex-grow: 1;
             overflow: hidden;
+            position: relative;
         }
 
         /* Left Sidebar: Job Explorer */
         .sidebar {
-            width: 380px;
+            width: 360px;
             background: var(--bg-surface);
             border-right: 1px solid var(--border-dim);
             display: flex;
@@ -102,7 +138,7 @@
             flex-shrink: 0;
         }
         .sidebar-header {
-            padding: 14px 16px;
+            padding: 12px 16px;
             border-bottom: 1px solid var(--border-dim);
             display: flex;
             justify-content: space-between;
@@ -110,7 +146,7 @@
             gap: 8px;
         }
         .sidebar-title {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -120,19 +156,22 @@
             background: var(--accent-blue);
             color: #0b0f19;
             border: none;
-            padding: 6px 12px;
+            padding: 7px 12px;
             border-radius: 5px;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
         .btn-action:hover { background: #7dd3fc; }
         .btn-secondary {
             background: var(--bg-elevated);
             color: var(--text-main);
             border: 1px solid var(--border-dim);
-            padding: 6px 12px;
+            padding: 7px 12px;
             border-radius: 5px;
             font-size: 12px;
             font-weight: 600;
@@ -149,6 +188,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+            -webkit-overflow-scrolling: touch;
         }
         .job-card {
             background: var(--bg-base);
@@ -169,6 +209,7 @@
             align-items: center;
             justify-content: space-between;
             margin-bottom: 6px;
+            gap: 8px;
         }
         .job-name {
             font-size: 14px;
@@ -176,7 +217,14 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 220px;
+            max-width: 200px;
+        }
+        .job-select-check {
+            margin-right: 8px;
+            cursor: pointer;
+            accent-color: var(--accent-blue);
+            width: 16px;
+            height: 16px;
         }
         .job-meta {
             display: flex;
@@ -184,6 +232,7 @@
             gap: 8px;
             font-size: 11px;
             color: var(--text-sub);
+            flex-wrap: wrap;
         }
         .stage-pill {
             font-size: 10px;
@@ -192,6 +241,7 @@
             border-radius: 3px;
             text-transform: uppercase;
             letter-spacing: 0.03em;
+            white-space: nowrap;
         }
         .pill-maps { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
         .pill-web { background: #1e1b4b; color: #a5b4fc; border: 1px solid #3730a3; }
@@ -207,47 +257,80 @@
             overflow: hidden;
             background: var(--bg-base);
         }
+        .mobile-back-row {
+            display: none;
+            padding: 8px 16px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-dim);
+        }
+        .btn-back {
+            background: transparent;
+            border: 1px solid var(--border-dim);
+            color: var(--accent-blue);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
         .detail-header {
             background: var(--bg-surface);
             border-bottom: 1px solid var(--border-dim);
-            padding: 16px 24px;
+            padding: 16px 20px;
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             flex-shrink: 0;
+            gap: 16px;
+            flex-wrap: wrap;
         }
         .detail-title-group h2 {
             font-size: 18px;
             font-weight: 700;
             letter-spacing: -0.02em;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .detail-meta-row {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
             font-size: 12px;
             color: var(--text-muted);
+            flex-wrap: wrap;
         }
         .detail-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .query-badge {
+            background: var(--bg-input);
+            border: 1px solid var(--border-dim);
+            color: var(--text-muted);
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
         }
 
         /* Stepper Navigation */
         .stepper-bar {
             background: var(--bg-elevated);
             border-bottom: 1px solid var(--border-dim);
-            padding: 10px 24px;
+            padding: 10px 20px;
             display: flex;
             align-items: center;
-            gap: 24px;
+            gap: 16px;
             font-size: 12px;
             flex-shrink: 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
         .step-item {
             display: flex;
@@ -255,6 +338,7 @@
             gap: 8px;
             color: var(--text-sub);
             font-weight: 600;
+            white-space: nowrap;
         }
         .step-item.active { color: var(--accent-blue); }
         .step-item.done { color: var(--accent-emerald); }
@@ -268,27 +352,82 @@
             font-size: 11px;
             background: var(--bg-base);
             border: 1px solid var(--border-bright);
+            flex-shrink: 0;
         }
         .step-item.done .step-num { background: var(--accent-emerald); color: #0b0f19; border: none; }
         .step-item.active .step-num { background: var(--accent-blue); color: #0b0f19; border: none; }
-        .step-divider { flex-grow: 1; height: 1px; background: var(--border-dim); max-width: 60px; }
+        .step-divider { flex-grow: 1; height: 1px; background: var(--border-dim); min-width: 20px; max-width: 60px; }
+
+        /* Machine Allocation & Offload Split Card */
+        .stage-split-card {
+            background: #0d1424;
+            border-bottom: 1px solid var(--border-dim);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            gap: 12px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+        .split-stages-grid {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .split-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-surface);
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border-dim);
+            font-size: 11px;
+        }
+        .split-toggle-group {
+            display: inline-flex;
+            background: var(--bg-input);
+            border: 1px solid var(--border-dim);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .split-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .split-btn.active {
+            background: var(--accent-blue);
+            color: #0b0f19;
+            font-weight: 700;
+        }
 
         /* Filter & Search Bar */
         .filter-bar {
-            padding: 12px 24px;
+            padding: 10px 20px;
             background: var(--bg-surface);
             border-bottom: 1px solid var(--border-dim);
             display: flex;
-            gap: 14px;
+            gap: 10px;
             align-items: center;
             flex-shrink: 0;
+            flex-wrap: wrap;
         }
         .search-input {
             flex-grow: 1;
+            min-width: 180px;
             background: var(--bg-input);
             border: 1px solid var(--border-dim);
             color: var(--text-main);
-            padding: 8px 14px;
+            padding: 8px 12px;
             border-radius: 5px;
             font-size: 13px;
         }
@@ -297,11 +436,12 @@
             background: transparent;
             border: 1px solid var(--border-dim);
             color: var(--text-muted);
-            padding: 6px 12px;
+            padding: 6px 10px;
             border-radius: 5px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             cursor: pointer;
+            white-space: nowrap;
         }
         .filter-btn:hover, .filter-btn.active {
             background: var(--bg-elevated);
@@ -313,32 +453,36 @@
         .leads-container {
             flex-grow: 1;
             overflow-y: auto;
-            padding: 20px 24px;
+            padding: 16px 20px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
+            -webkit-overflow-scrolling: touch;
         }
 
-        .lead-row {
+        .lead-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-dim);
             border-radius: 6px;
             overflow: hidden;
             transition: all 0.15s;
         }
-        .lead-row:hover { border-color: var(--border-bright); }
-        .lead-main {
-            padding: 14px 18px;
+        .lead-card:hover { border-color: var(--border-bright); }
+        
+        /* Desktop Grid / Mobile Stacked */
+        .lead-card-main {
+            padding: 12px 16px;
             display: grid;
-            grid-template-columns: 2fr 1.5fr 1.2fr 1.2fr 100px;
+            grid-template-columns: 2fr 1.4fr 1.4fr 1.2fr auto;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
             cursor: pointer;
         }
         .lead-company-name {
             font-size: 14px;
             font-weight: 600;
             color: #fff;
+            word-break: break-word;
         }
         .lead-domain {
             font-family: var(--font-mono);
@@ -348,6 +492,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+            display: inline-block;
         }
         .lead-domain:hover { text-decoration: underline; }
         .lead-email {
@@ -361,87 +506,95 @@
         .lead-phone {
             font-size: 12px;
             color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .lead-name-badge {
+            background: #065f46;
+            color: #a7f3d0;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 3px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
-        /* Lead Drawer / Expanded Details */
+        /* Lead Expandable Drawer */
         .lead-drawer {
-            background: #0d1320;
-            border-top: 1px solid var(--border-dim);
-            padding: 16px 20px;
             display: none;
+            background: var(--bg-input);
+            border-top: 1px solid var(--border-dim);
+            padding: 14px 16px;
         }
         .lead-drawer.open { display: block; }
         .icebreaker-preview {
-            background: var(--bg-input);
+            background: var(--bg-base);
             border: 1px solid var(--border-dim);
-            border-left: 3px solid var(--accent-blue);
-            border-radius: 4px;
-            padding: 14px;
-            font-size: 13px;
+            border-radius: 5px;
+            padding: 12px;
+            font-size: 12px;
             line-height: 1.6;
             color: #e2e8f0;
-            white-space: pre-wrap;
-            margin-top: 10px;
             position: relative;
+            white-space: pre-line;
+            margin-top: 6px;
         }
         .copy-btn {
             position: absolute;
             top: 8px;
             right: 8px;
             background: var(--bg-elevated);
-            border: 1px solid var(--border-dim);
-            color: var(--text-muted);
-            padding: 4px 10px;
+            border: 1px solid var(--border-bright);
+            color: var(--text-main);
+            padding: 4px 8px;
             border-radius: 4px;
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
         }
-        .copy-btn:hover { color: #fff; border-color: var(--accent-blue); }
+        .copy-btn:hover { background: var(--accent-blue); color: #0b0f19; }
 
-        /* Terminal Logs Tray */
+        /* Terminal Tray */
         .terminal-tray {
-            height: 160px;
-            background: #080b12;
+            background: #050811;
             border-top: 1px solid var(--border-dim);
+            padding: 10px 18px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            flex-shrink: 0;
+            max-height: 120px;
             display: flex;
             flex-direction: column;
-            flex-shrink: 0;
         }
         .terminal-header {
-            padding: 6px 16px;
-            background: #0e1422;
-            border-bottom: 1px solid var(--border-dim);
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            font-size: 11px;
-            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-size: 10px;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: var(--text-sub);
         }
         .terminal-logs {
-            flex-grow: 1;
-            padding: 10px 16px;
-            font-family: var(--font-mono);
-            font-size: 11.5px;
-            line-height: 1.5;
-            color: #94a3b8;
             overflow-y: auto;
+            color: #38bdf8;
             white-space: pre-wrap;
+            line-height: 1.4;
+            max-height: 80px;
         }
 
-        /* Modal Dialogs */
+        /* Modals */
         .modal-overlay {
             position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 100;
-            backdrop-filter: blur(2px);
+            padding: 16px;
         }
         .modal-overlay.open { display: flex; }
         .modal {
@@ -450,26 +603,35 @@
             border-radius: 8px;
             width: 540px;
             max-width: 95vw;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            -webkit-overflow-scrolling: touch;
         }
         .modal-header {
-            padding: 16px 20px;
+            padding: 14px 18px;
             border-bottom: 1px solid var(--border-dim);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        .modal-title { font-size: 15px; font-weight: 700; color: #fff; }
+        .modal-title { font-size: 15px; font-weight: 700; }
         .modal-body {
-            padding: 20px;
+            padding: 16px 18px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            max-height: 70vh;
+            gap: 14px;
             overflow-y: auto;
+        }
+        .modal-footer {
+            padding: 12px 18px;
+            border-top: 1px solid var(--border-dim);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: var(--bg-base);
         }
         .form-group {
             display: flex;
@@ -484,67 +646,205 @@
         .form-input, .form-textarea, .form-select {
             background: var(--bg-input);
             border: 1px solid var(--border-dim);
-            color: #fff;
-            padding: 8px 12px;
+            color: var(--text-main);
+            padding: 9px 12px;
             border-radius: 5px;
-            font-size: 13px;
+            font-size: 14px;
+            font-family: inherit;
         }
+        .form-textarea { height: 100px; resize: vertical; }
         .form-input:focus, .form-textarea:focus, .form-select:focus {
             outline: none;
             border-color: var(--accent-blue);
         }
-        .form-textarea {
-            font-family: var(--font-mono);
-            min-height: 120px;
-            resize: vertical;
-        }
-        .modal-footer {
-            padding: 14px 20px;
-            border-top: 1px solid var(--border-dim);
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            background: var(--bg-elevated);
-        }
 
-        /* Checkbox styling */
-        .job-select-check {
-            margin-right: 8px;
-            cursor: pointer;
-        }
-        .query-badge {
-            background: #1e293b;
-            color: #cbd5e1;
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 4px;
-            border: 1px solid var(--border-dim);
+        /* ======================================================== */
+        /* MOBILE RESPONSIVE MEDIA QUERIES (Phone & Tablet)        */
+        /* ======================================================== */
+        @media (max-width: 768px) {
+            header {
+                padding: 10px 14px;
+            }
+            .brand-title {
+                font-size: 15px;
+            }
+            .header-status .status-pill:not(.status-mobile-keep) {
+                display: none;
+            }
+            .mobile-tabs {
+                display: flex;
+            }
+
+            /* Stacked views controlled by mobile tabs */
+            .workspace {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                flex-grow: 1;
+            }
+            .main-stage {
+                width: 100%;
+                flex-grow: 1;
+            }
+            body.mobile-view-scans .sidebar {
+                display: flex;
+            }
+            body.mobile-view-scans .main-stage {
+                display: none;
+            }
+            body.mobile-view-detail .sidebar {
+                display: none;
+            }
+            body.mobile-view-detail .main-stage {
+                display: flex;
+            }
+            .mobile-back-row {
+                display: block;
+            }
+
+            /* Detail Header on Mobile */
+            .detail-header {
+                padding: 12px 14px;
+                gap: 12px;
+            }
+            .detail-actions {
+                width: 100%;
+                display: flex;
+                gap: 6px;
+            }
+            .detail-actions .btn-action,
+            .detail-actions .btn-secondary {
+                flex: 1;
+                text-align: center;
+                justify-content: center;
+                min-height: 40px;
+            }
+
+            /* Stepper on Mobile */
+            .stepper-bar {
+                padding: 10px 14px;
+                gap: 10px;
+            }
+            .step-divider {
+                min-width: 12px;
+            }
+
+            /* Stage Split Card on Mobile */
+            .stage-split-card {
+                padding: 10px 14px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .split-stages-grid {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            /* Filter toolbar on Mobile */
+            .filter-bar {
+                padding: 10px 14px;
+                gap: 8px;
+            }
+            .search-input {
+                width: 100%;
+                font-size: 16px; /* Prevents auto-zoom in iOS Safari */
+            }
+
+            /* Leads Card layout on Mobile */
+            .leads-container {
+                padding: 12px 14px;
+            }
+            .lead-card-main {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+                padding: 12px 14px;
+            }
+            .lead-mobile-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                width: 100%;
+                gap: 8px;
+            }
+            .lead-mobile-mid {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 12px;
+                align-items: center;
+                width: 100%;
+            }
+            .lead-mobile-bottom {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+                font-size: 11px;
+                color: var(--text-sub);
+                margin-top: 4px;
+                border-top: 1px solid #161f30;
+                padding-top: 6px;
+            }
+
+            /* Modals on Mobile */
+            .modal {
+                width: 100%;
+                max-width: 100%;
+                border-radius: 8px;
+                max-height: 92vh;
+            }
+            .form-input, .form-textarea, .form-select {
+                font-size: 16px; /* Prevents iOS Safari zoom */
+            }
+            .modal-footer {
+                flex-direction: column;
+            }
+            .modal-footer button {
+                width: 100%;
+                min-height: 42px;
+            }
         }
     </style>
 </head>
-<body>
+<body class="mobile-view-scans">
 
-    <!-- Header -->
+    <!-- Top App Header -->
     <header>
         <div class="brand">
-            <span class="brand-badge">Pipeline 2.0</span>
-            <span class="brand-title">Lead Automation Studio</span>
+            <span class="brand-badge">PRO</span>
+            <span class="brand-title">Lead Pipeline Studio</span>
         </div>
         <div class="header-status">
-            <div class="status-pill">
+            <div class="status-pill status-mobile-keep" onclick="openStatusModal()" style="cursor: pointer;" title="Click for Homeserver & GPU diagnostics">
                 <span class="dot" id="serverDot"></span>
-                <span id="serverStatusText">Homeserver: Checking...</span>
+                <span id="serverStatusText">System Status</span>
             </div>
             <div class="status-pill">
-                <span class="dot"></span>
-                <span>Ollama GPU: Qwen 2.5 7B</span>
+                <span>GPU: Qwen 2.5 7B</span>
             </div>
-            <div class="status-pill">
+            <div class="status-pill status-mobile-keep">
                 <span style="color: var(--accent-blue); font-weight:700;" id="totalLeadsCount">0</span>
                 <span>Total Leads</span>
             </div>
+            <button class="filter-btn" onclick="openTerminalModal()" title="View full terminal execution log">
+                &gt;_ Terminal
+            </button>
         </div>
     </header>
+
+    <!-- Mobile Segmented Navigation Tabs -->
+    <div class="mobile-tabs" id="mobileTabs">
+        <button class="mobile-tab-btn active" id="tabBtnScans" onclick="setMobileView('scans')">
+            📋 Scans (<span id="mobileJobCount">0</span>)
+        </button>
+        <button class="mobile-tab-btn" id="tabBtnDetail" onclick="setMobileView('detail')">
+            🎯 Lead Details
+        </button>
+    </div>
 
     <!-- Workspace -->
     <div class="workspace">
@@ -565,7 +865,12 @@
 
         <!-- Main Stage: Active Job Details -->
         <main class="main-stage" id="mainStage">
-            <!-- Populated dynamically by renderActiveJob() -->
+            <div class="mobile-back-row">
+                <button class="btn-back" onclick="setMobileView('scans')">← Back to All Scans</button>
+            </div>
+            <div id="mainStageContent" style="display:flex; flex-direction:column; flex-grow:1; overflow:hidden;">
+                <!-- Populated dynamically by renderActiveJob() -->
+            </div>
         </main>
     </div>
 
@@ -587,7 +892,7 @@
                     <span style="font-size: 11px; color: var(--text-sub);">Enter multiple keywords to scrape all of them in a single batch.</span>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Target Stage (How far to run)</label>
+                    <label class="form-label">Target Stage (How far to execute)</label>
                     <select id="newJobStage" class="form-select">
                         <option value="completed">⚡ Full Pipeline (Stage 1 Maps → Stage 2 Web → Stage 3 AI Outreach)</option>
                         <option value="web_scraped">🌐 Stop after Stage 2 (Maps + Website Emails Scraped)</option>
@@ -595,16 +900,17 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Execution Strategy</label>
+                    <label class="form-label">Execution Strategy & Homeserver Split</label>
                     <select id="newJobOffload" class="form-select">
                         <option value="none">💻 100% Local PC (Standard)</option>
-                        <option value="maps">🏠 Offload Maps to Homeserver Docker (192.168.1.124)</option>
+                        <option value="maps">🏠 Split: Stage 1 on Homeserver Docker, Stages 2 &amp; 3 on Local PC</option>
                     </select>
+                    <span style="font-size: 11px; color: var(--text-sub);">Homeserver runs in isolated Docker container (gosom/google-maps-scraper) with 4s healthcheck and automatic local fallback.</span>
                 </div>
             </div>
             <div class="modal-footer">
                 <button class="btn-secondary" onclick="closeModal('newJobModal')">Cancel</button>
-                <button class="btn-action" onclick="submitNewJob()">Create & Launch Scan</button>
+                <button class="btn-action" onclick="submitNewJob()">Create &amp; Launch Scan</button>
             </div>
         </div>
     </div>
@@ -613,7 +919,7 @@
     <div class="modal-overlay" id="combineModal">
         <div class="modal">
             <div class="modal-header">
-                <span class="modal-title">Merge & Deduplicate Scans</span>
+                <span class="modal-title">Merge &amp; Deduplicate Scans</span>
                 <button class="filter-btn" onclick="closeModal('combineModal')">✕</button>
             </div>
             <div class="modal-body">
@@ -627,7 +933,23 @@
             </div>
             <div class="modal-footer">
                 <button class="btn-secondary" onclick="closeModal('combineModal')">Cancel</button>
-                <button class="btn-action" onclick="submitCombineJobs()">Merge & Deduplicate</button>
+                <button class="btn-action" onclick="submitCombineJobs()">Merge &amp; Deduplicate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: System Diagnostics / Homeserver & Local GPU -->
+    <div class="modal-overlay" id="statusModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">🖥️ System &amp; Machine Diagnostics</span>
+                <button class="filter-btn" onclick="closeModal('statusModal')">✕</button>
+            </div>
+            <div class="modal-body" id="statusModalContent" style="font-size: 13px; line-height: 1.6;">
+                Loading system status...
+            </div>
+            <div class="modal-footer">
+                <button class="btn-action" onclick="closeModal('statusModal')">Close</button>
             </div>
         </div>
     </div>
@@ -639,6 +961,22 @@
         let currentLeadFilter = 'all';
         let searchQuery = '';
         let pollTimer = null;
+        let systemStatusCache = null;
+
+        // Mobile View Switching
+        function setMobileView(view) {
+            if (view === 'detail') {
+                document.body.classList.remove('mobile-view-scans');
+                document.body.classList.add('mobile-view-detail');
+                document.getElementById('tabBtnScans').classList.remove('active');
+                document.getElementById('tabBtnDetail').classList.add('active');
+            } else {
+                document.body.classList.remove('mobile-view-detail');
+                document.body.classList.add('mobile-view-scans');
+                document.getElementById('tabBtnScans').classList.add('active');
+                document.getElementById('tabBtnDetail').classList.remove('active');
+            }
+        }
 
         // Initialize App
         async function init() {
@@ -651,19 +989,54 @@
             try {
                 const res = await fetch('/api/system/status');
                 const data = await res.json();
+                systemStatusCache = data;
                 document.getElementById('totalLeadsCount').innerText = data.total_unique_leads || 0;
                 const dot = document.getElementById('serverDot');
                 const text = document.getElementById('serverStatusText');
-                if (data.homeserver_status.startsWith('Available')) {
+                if (data.homeserver_status && data.homeserver_status.startsWith('Available')) {
                     dot.className = 'dot';
                     text.innerText = 'Homeserver: Docker Ready (' + data.homeserver_host + ')';
                 } else {
                     dot.className = 'dot warning';
-                    text.innerText = 'Homeserver: Offline (Local PC Fallback Active)';
+                    text.innerText = 'Homeserver: Local Fallback Active';
                 }
             } catch (e) {
-                console.error("Status check failed", e);
+                console.error("Failed to load system status", e);
             }
+        }
+
+        function openStatusModal() {
+            const container = document.getElementById('statusModalContent');
+            const s = systemStatusCache || {};
+            const isReady = s.homeserver_status && s.homeserver_status.startsWith('Available');
+            
+            container.innerHTML = `
+                <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-dim); margin-bottom:12px;">
+                    <div style="font-weight:700; color:var(--accent-blue); margin-bottom:6px;">🏠 Homeserver Docker Offloading</div>
+                    <div><strong>Target:</strong> ${escapeHtml(s.homeserver_user || 'daniel')}@${escapeHtml(s.homeserver_host || '192.168.1.124')}</div>
+                    <div><strong>SSH Key:</strong> ~/.ssh/*antigravity* (no password needed)</div>
+                    <div><strong>Docker Image:</strong> gosom/google-maps-scraper:latest</div>
+                    <div style="margin-top:6px;"><strong>Status:</strong> ${isReady 
+                        ? '<span style="color:var(--accent-emerald); font-weight:700;">✅ Connected &amp; Docker Ready</span>' 
+                        : '<span style="color:var(--accent-amber); font-weight:700;">⚠️ Offline / cgroup check failed (Zero-crash local PC fallback is active)</span>'}
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-dim); margin-bottom:12px;">
+                    <div style="font-weight:700; color:var(--accent-blue); margin-bottom:6px;">🎮 Local PC AI Inference</div>
+                    <div><strong>Ollama Engine:</strong> ${escapeHtml(s.local_model || 'qwen2.5:7b on GTX 1660 SUPER 6GB')}</div>
+                    <div><strong>Features:</strong> 100% strict template adherence, zero AI hallucinations, automated first-name contact extraction.</div>
+                </div>
+
+                <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-dim);">
+                    <div style="font-weight:700; color:var(--accent-blue); margin-bottom:6px;">📊 Master Pipeline Metrics</div>
+                    <div><strong>Total Saved Scans:</strong> ${s.total_jobs || 0}</div>
+                    <div><strong>Total Unique Leads:</strong> ${s.total_unique_leads || 0}</div>
+                    <div><strong>Total Discovered Emails:</strong> ${s.total_emails_found || 0}</div>
+                    <div><strong>Total AI Icebreakers Generated:</strong> ${s.total_icebreakers || 0}</div>
+                </div>
+            `;
+            document.getElementById('statusModal').classList.add('open');
         }
 
         async function loadJobs() {
@@ -671,16 +1044,16 @@
                 const res = await fetch('/api/jobs');
                 allJobs = await res.json();
                 document.getElementById('jobCount').innerText = allJobs.length;
+                document.getElementById('mobileJobCount').innerText = allJobs.length;
                 renderJobList();
 
                 if (!activeJobId && allJobs.length > 0) {
-                    selectJob(allJobs[0].ID);
+                    await selectJob(allJobs[0].ID);
                 } else if (activeJobId) {
-                    // Refresh active job data
                     await refreshActiveJob();
                 }
             } catch (e) {
-                console.error("Failed to load jobs", e);
+                console.error("Failed to fetch jobs", e);
             }
         }
 
@@ -697,12 +1070,16 @@
                 let stagePill = '<span class="stage-pill pill-maps">Stage 1: Maps</span>';
                 if (job.CurrentStage === 'web_scraped') stagePill = '<span class="stage-pill pill-web">Stage 2: Web</span>';
                 if (job.CurrentStage === 'completed') stagePill = '<span class="stage-pill pill-ai">Stage 3: Gold</span>';
-                if (job.Status === 'running') stagePill = '<span class="stage-pill pill-running">⏳ ' + (job.ProgressMsg || 'Running') + '</span>';
+                if (job.Status === 'running') stagePill = '<span class="stage-pill pill-running">⏳ ' + escapeHtml(job.ProgressMsg || 'Running') + '</span>';
+
+                const offloadTag = job.Offload === 'maps' 
+                    ? '<span style="font-size:10px; color:#93c5fd; background:#1e3a8a; padding:1px 5px; border-radius:3px;">🏠 Homeserver</span>'
+                    : '<span style="font-size:10px; color:var(--text-sub);">💻 PC</span>';
 
                 return `
                 <div class="job-card ${isActive}" onclick="selectJob('${job.ID}')">
                     <div class="job-card-top">
-                        <div style="display:flex; align-items:center;">
+                        <div style="display:flex; align-items:center; overflow:hidden;">
                             <input type="checkbox" class="job-select-check" ${isChecked} onclick="toggleJobSelect(event, '${job.ID}')">
                             <span class="job-name" title="${escapeHtml(job.Name)}">${escapeHtml(job.Name)}</span>
                         </div>
@@ -712,6 +1089,8 @@
                         <span><strong>${job.LeadCount}</strong> leads</span>
                         <span>•</span>
                         <span>${job.EmailCount} emails</span>
+                        <span>•</span>
+                        ${offloadTag}
                         <span>•</span>
                         <span>${formatDate(job.CreatedAt)}</span>
                     </div>
@@ -734,23 +1113,31 @@
             activeJobId = id;
             renderJobList();
             await refreshActiveJob();
+            if (window.innerWidth <= 768) {
+                setMobileView('detail');
+            }
         }
 
         async function refreshActiveJob() {
             if (!activeJobId) return;
             try {
                 const res = await fetch('/api/jobs/' + activeJobId);
+                if (res.status === 404) {
+                    activeJobId = null;
+                    renderActiveJob(null);
+                    return;
+                }
                 const job = await res.json();
                 renderActiveJob(job);
             } catch (e) {
-                console.error("Failed to load active job", e);
+                console.error("Failed to load active job details", e);
             }
         }
 
         function renderActiveJob(job) {
-            const stage = document.getElementById('mainStage');
+            const container = document.getElementById('mainStageContent');
             if (!job) {
-                stage.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--text-sub);">Select a scan from the sidebar to inspect results.</div>';
+                container.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--text-sub);">Select a scan from the sidebar to inspect results.</div>';
                 return;
             }
 
@@ -768,17 +1155,23 @@
             // Advance button options
             let advanceBtn = '';
             if (job.Status !== 'running') {
-                if (job.CurrentStage === 'maps_scraped') {
+                if (job.CurrentStage === 'created' || job.CurrentStage === '') {
+                    advanceBtn = '<button class="btn-action" onclick="advanceJobStage(\'completed\')">▶ Run Pipeline</button>';
+                } else if (job.CurrentStage === 'maps_scraped') {
                     advanceBtn = '<button class="btn-action" onclick="advanceJobStage(\'web_scraped\')">▶ Advance to Stage 2 (Web)</button> ' +
                                  '<button class="btn-action" style="background:#10b981;" onclick="advanceJobStage(\'completed\')">⚡ Run Full AI (Stage 3)</button>';
                 } else if (job.CurrentStage === 'web_scraped') {
                     advanceBtn = '<button class="btn-action" style="background:#10b981;" onclick="advanceJobStage(\'completed\')">⚡ Advance to Stage 3 (AI Icebreakers)</button>';
+                } else if (job.CurrentStage === 'completed') {
+                    advanceBtn = '<button class="btn-secondary" onclick="advanceJobStage(\'completed\')">🔄 Re-run AI Outreach</button>';
                 }
             } else {
-                advanceBtn = '<span style="font-size:12px; color:var(--accent-amber); font-weight:600;">⏳ Job is running in background...</span>';
+                advanceBtn = '<span style="font-size:12px; color:var(--accent-amber); font-weight:600;">⏳ Running in background...</span>';
             }
 
-            stage.innerHTML = `
+            const isOffloadMaps = job.Offload === 'maps' || job.Offload === 'server';
+
+            container.innerHTML = `
                 <!-- Job Header -->
                 <div class="detail-header">
                     <div class="detail-title-group">
@@ -787,7 +1180,7 @@
                             <span style="font-size:12px; font-weight:400; color:var(--text-sub);">(ID: ${job.ID})</span>
                         </h2>
                         <div class="detail-meta-row">
-                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:2px;">
                                 ${queryTags}
                             </div>
                         </div>
@@ -800,30 +1193,56 @@
                     </div>
                 </div>
 
+                <!-- Stage Machine Allocation Split Bar -->
+                <div class="stage-split-card">
+                    <div class="split-stages-grid">
+                        <div class="split-tag">
+                            <strong>Stage 1 (Maps):</strong>
+                            <div class="split-toggle-group">
+                                <button class="split-btn ${!isOffloadMaps ? 'active' : ''}" onclick="updateJobOffload('${job.ID}', 'none')">💻 Local PC</button>
+                                <button class="split-btn ${isOffloadMaps ? 'active' : ''}" onclick="updateJobOffload('${job.ID}', 'maps')">🏠 Homeserver Docker</button>
+                            </div>
+                        </div>
+                        <div class="split-tag">
+                            <strong>Stage 2 (Web):</strong>
+                            <span style="color:var(--text-main);">💻 Local PC Crawler</span>
+                        </div>
+                        <div class="split-tag">
+                            <strong>Stage 3 (AI):</strong>
+                            <span style="color:var(--accent-blue);">🎮 Local GPU Ollama (Qwen 7B)</span>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <button class="filter-btn" style="font-size:10px;" onclick="reRunStage1('${job.ID}')" title="Re-execute Stage 1 with current machine choice">
+                            🔄 Re-scrape Maps
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Stepper Bar -->
                 <div class="stepper-bar">
                     <div class="step-item ${isMapsDone ? 'done' : 'active'}">
                         <span class="step-num">${isMapsDone ? '✓' : '1'}</span>
-                        <span>Stage 1: Google Maps Scraped</span>
+                        <span>Stage 1: Google Maps (${isOffloadMaps ? 'Homeserver' : 'PC'})</span>
                     </div>
                     <div class="step-divider"></div>
                     <div class="step-item ${isWebDone ? 'done' : (job.CurrentStage === 'maps_scraped' && job.Status === 'running' ? 'active' : '')}">
                         <span class="step-num">${isWebDone ? '✓' : '2'}</span>
-                        <span>Stage 2: Web & Emails Crawled</span>
+                        <span>Stage 2: Web &amp; Emails (PC)</span>
                     </div>
                     <div class="step-divider"></div>
                     <div class="step-item ${isAIDone ? 'done' : (job.CurrentStage === 'web_scraped' && job.Status === 'running' ? 'active' : '')}">
                         <span class="step-num">${isAIDone ? '✓' : '3'}</span>
-                        <span>Stage 3: AI Icebreakers (Qwen 7B)</span>
+                        <span>Stage 3: AI Icebreakers (GPU)</span>
                     </div>
                 </div>
 
                 <!-- Filter & Search Toolbar -->
                 <div class="filter-bar">
                     <input type="text" class="search-input" id="leadSearchInput" placeholder="🔍 Search company, domain, email, contact name..." value="${escapeHtml(searchQuery)}" oninput="handleSearch(this.value)">
-                    <button class="filter-btn ${currentLeadFilter === 'all' ? 'active' : ''}" onclick="setFilter('all')">All Leads (${leads.length})</button>
+                    <button class="filter-btn ${currentLeadFilter === 'all' ? 'active' : ''}" onclick="setFilter('all')">All (${leads.length})</button>
                     <button class="filter-btn ${currentLeadFilter === 'emails' ? 'active' : ''}" onclick="setFilter('emails')">With Emails</button>
-                    <button class="filter-btn ${currentLeadFilter === 'names' ? 'active' : ''}" onclick="setFilter('names')">With Contact Name</button>
+                    <button class="filter-btn ${currentLeadFilter === 'names' ? 'active' : ''}" onclick="setFilter('names')">With Name</button>
                     <button class="filter-btn ${currentLeadFilter === 'icebreakers' ? 'active' : ''}" onclick="setFilter('icebreakers')">With AI Copy</button>
                 </div>
 
@@ -832,11 +1251,11 @@
                     ${renderLeadsList(filteredLeads)}
                 </div>
 
-                <!-- Real-time Logs Tray -->
+                <!-- Real-time Terminal Log Tray -->
                 <div class="terminal-tray">
                     <div class="terminal-header">
                         <span>Terminal Execution Log</span>
-                        <span style="color:var(--text-sub);">${job.Status.toUpperCase()} • ${job.ProgressMsg || 'Idle'}</span>
+                        <span style="color:var(--text-sub);">${job.Status.toUpperCase()} • ${escapeHtml(job.ProgressMsg || 'Idle')}</span>
                     </div>
                     <div class="terminal-logs" id="terminalLogs">${(job.Logs || []).join('\n')}</div>
                 </div>
@@ -873,25 +1292,40 @@
 
             return leads.map((l, i) => {
                 const nameTag = l.first_name ?
-                    '<span style="background:#065f46; color:#a7f3d0; font-size:11px; font-weight:700; padding:2px 6px; border-radius:3px;">👤 ' + escapeHtml(l.first_name) + '</span>' :
-                    '<span style="color:var(--text-sub); font-size:11px;">Generic</span>';
+                    '<span class="lead-name-badge">👤 ' + escapeHtml(l.first_name) + '</span>' :
+                    '<span style="color:var(--text-sub); font-size:11px;">Generic "Hey,"</span>';
 
                 const icebreakerSection = l.icebreaker ? `
                     <div style="font-weight:700; font-size:12px; color:var(--accent-blue); margin-bottom:4px;">Custom Cold Outreach Icebreaker:</div>
                     <div class="icebreaker-preview">
-                        <button class="copy-btn" onclick="copyText(event, ${JSON.stringify(l.icebreaker)})">Copy</button>
+                        <button class="copy-btn" onclick="copyText(event, ${JSON.stringify(l.icebreaker)})">Copy Text</button>
                         ${escapeHtml(l.icebreaker)}
                     </div>
                 ` : '<div style="font-size:12px; color:var(--text-sub); font-style:italic;">No AI outreach generated yet for this lead. Advance to Stage 3 to generate.</div>';
 
                 return `
-                <div class="lead-row">
-                    <div class="lead-main" onclick="toggleLeadDrawer('drawer_${l.id}')">
-                        <div class="lead-company-name">#${i+1}. ${escapeHtml(l.company_name)}</div>
-                        <a href="${escapeHtml(l.website)}" target="_blank" rel="noopener" class="lead-domain" onclick="event.stopPropagation()">${escapeHtml(l.domain || l.website)} ↗</a>
-                        <div class="lead-email">${l.email ? '✉️ ' + escapeHtml(l.email) : '<span style="color:var(--text-sub); font-size:11px;">No email</span>'}</div>
-                        <div class="lead-phone">${l.phone || '<span style="color:var(--text-sub); font-size:11px;">No phone</span>'}</div>
-                        <div>${nameTag}</div>
+                <div class="lead-card">
+                    <div class="lead-card-main" onclick="toggleLeadDrawer('drawer_${l.id}')">
+                        <!-- Desktop / Mobile Adaptive Header -->
+                        <div class="lead-mobile-top">
+                            <span class="lead-company-name">#${i+1}. ${escapeHtml(l.company_name)}</span>
+                            <div>${nameTag}</div>
+                        </div>
+
+                        <!-- Details (Domain & Email) -->
+                        <div class="lead-mobile-mid">
+                            <a href="${escapeHtml(l.website)}" target="_blank" rel="noopener" class="lead-domain" onclick="event.stopPropagation()">
+                                ${escapeHtml(l.domain || l.website)} ↗
+                            </a>
+                            <div class="lead-email">${l.email ? '✉️ ' + escapeHtml(l.email) : '<span style="color:var(--text-sub); font-size:11px;">No email</span>'}</div>
+                            <div class="lead-phone">${l.phone ? '📞 ' + escapeHtml(l.phone) : ''}</div>
+                        </div>
+
+                        <!-- Mobile Footer / Action Hint -->
+                        <div class="lead-mobile-bottom">
+                            <span>${l.pages_scraped || 1} pages crawled</span>
+                            <span style="color:var(--accent-blue); cursor:pointer;">${l.icebreaker ? '✨ AI Copy Ready ▼' : 'Details ▼'}</span>
+                        </div>
                     </div>
                     <div class="lead-drawer" id="drawer_${l.id}">
                         ${icebreakerSection}
@@ -925,6 +1359,40 @@
             setTimeout(() => { btn.innerText = original; }, 1500);
         }
 
+        // Action: Update Job Offload Split Setting
+        async function updateJobOffload(jobId, offload) {
+            try {
+                await fetch('/api/jobs/' + jobId + '/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ offload: offload })
+                });
+                await refreshActiveJob();
+                await loadJobs();
+            } catch (e) {
+                alert("Failed to update machine split: " + e.message);
+            }
+        }
+
+        // Action: Re-run Stage 1 from scratch
+        async function reRunStage1(jobId) {
+            if (!confirm("Are you sure you want to re-run Google Maps scraping from scratch for this job?")) return;
+            try {
+                await fetch('/api/jobs/' + jobId + '/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        target_stage: 'maps_scraped',
+                        reset_stage: 'created'
+                    })
+                });
+                await refreshActiveJob();
+                await loadJobs();
+            } catch (e) {
+                alert("Failed to restart Stage 1: " + e.message);
+            }
+        }
+
         // Action: Advance Stage
         async function advanceJobStage(targetStage) {
             if (!activeJobId) return;
@@ -935,6 +1403,7 @@
                     body: JSON.stringify({ target_stage: targetStage })
                 });
                 await refreshActiveJob();
+                await loadJobs();
             } catch (e) {
                 alert("Failed to advance stage: " + e.message);
             }
@@ -952,6 +1421,9 @@
             await fetch('/api/jobs/' + id, { method: 'DELETE' });
             activeJobId = null;
             await loadJobs();
+            if (window.innerWidth <= 768) {
+                setMobileView('scans');
+            }
         }
 
         // Modal Management
@@ -991,7 +1463,7 @@
                 document.getElementById('newJobName').value = '';
                 document.getElementById('newJobQueries').value = '';
                 await loadJobs();
-                selectJob(job.ID);
+                await selectJob(job.id || job.ID);
             } catch (e) {
                 alert("Error launching job: " + e.message);
             }
@@ -1008,47 +1480,53 @@
             document.getElementById('combineSummaryBox').innerHTML = `
                 <div><strong>Selected Scans:</strong> ${selected.length}</div>
                 <div><strong>Total Raw Leads:</strong> ${totalRawLeads}</div>
-                <div style="margin-top:6px; color:var(--accent-emerald);">All leads will be deduplicated by root domain, retaining the best contact emails and AI icebreaker copy.</div>
+                <div style="margin-top:6px; color:var(--text-sub);">Deduplication will automatically run across all unique root domains using cmd/utils/dedup.go.</div>
             `;
             document.getElementById('combineModal').classList.add('open');
         }
 
         async function submitCombineJobs() {
-            const name = document.getElementById('combineJobName').value;
-            const selected = Array.from(selectedJobIds);
+            const newName = document.getElementById('combineJobName').value.trim();
+            const jobIds = Array.from(selectedJobIds);
 
             try {
                 const res = await fetch('/api/jobs/combine', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        job_ids: selected,
-                        new_name: name
+                        job_ids: jobIds,
+                        new_name: newName
                     })
                 });
-                const merged = await res.json();
+                const combined = await res.json();
                 closeModal('combineModal');
                 selectedJobIds.clear();
                 document.getElementById('combineBtn').disabled = true;
                 await loadJobs();
-                selectJob(merged.id);
+                await selectJob(combined.id || combined.ID);
             } catch (e) {
                 alert("Failed to merge jobs: " + e.message);
             }
         }
 
-        // Live Polling during background runs
+        function openTerminalModal() {
+            const term = document.getElementById('terminalLogs');
+            if (term) {
+                alert("Terminal execution logs are visible at the bottom of the active scan stage.");
+            }
+        }
+
+        // Live Polling for Background Job Progress
         function startPolling() {
             if (pollTimer) clearInterval(pollTimer);
             pollTimer = setInterval(async () => {
-                const hasRunning = allJobs.some(j => j.Status === 'running');
-                if (hasRunning || activeJobId) {
+                const hasRunningJob = allJobs.some(j => j.Status === 'running');
+                if (hasRunningJob) {
                     await loadJobs();
                 }
-            }, 2000);
+            }, 2500);
         }
 
-        // Helper utilities
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)

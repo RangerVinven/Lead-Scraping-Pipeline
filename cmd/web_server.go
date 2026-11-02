@@ -379,6 +379,7 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			TargetStage string `json:"target_stage"`
 			Offload     string `json:"offload"`
+			ResetStage  string `json:"reset_stage"` // e.g. "created" to re-scrape from scratch
 		}
 		_ = json.NewDecoder(r.Body).Decode(&req)
 
@@ -389,11 +390,43 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		if req.Offload != "" {
 			job.Offload = req.Offload
 		}
+		if req.ResetStage == "created" {
+			job.CurrentStage = StageCreated
+			job.Leads = nil
+			job.AppendLog("Job reset to Stage 1 per user request")
+		}
+		job.UpdatedAt = time.Now()
+		_ = globalStore.Save(job)
 
 		go executeJob(job, job.TargetStage)
 
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{"status": "started", "job_id": job.ID})
+		return
+	}
+
+	// Action: Update Config (Offload, TargetStage, Name)
+	if r.Method == http.MethodPatch || (r.Method == http.MethodPost && len(parts) >= 2 && parts[1] == "config") {
+		var req struct {
+			TargetStage string `json:"target_stage"`
+			Offload     string `json:"offload"`
+			Name        string `json:"name"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err == nil {
+			if req.TargetStage != "" {
+				job.TargetStage = JobStage(req.TargetStage)
+			}
+			if req.Offload != "" {
+				job.Offload = req.Offload
+			}
+			if req.Name != "" {
+				job.Name = req.Name
+			}
+			job.UpdatedAt = time.Now()
+			_ = globalStore.Save(job)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(job)
 		return
 	}
 
