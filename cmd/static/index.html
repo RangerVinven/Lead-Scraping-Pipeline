@@ -1310,6 +1310,34 @@ textarea.input.code { font: 12.5px/1.6 var(--mono); }
     </div>
 </div>
 
+<!-- Whisper Conflict Confirmation Modal -->
+<div class="backdrop" id="whisperConfirmDialog" style="z-index:70">
+    <div class="sheet" style="max-width:480px">
+        <div class="sheet-head">
+            <div class="sheet-title" style="display:flex;align-items:center;gap:8px">
+                <span style="display:inline-flex;padding:4px;border-radius:6px;background:var(--warning-soft);color:var(--warning)">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+                <span>Whisper Dictation is Active</span>
+            </div>
+            <button class="close-x" onclick="closeDialog('whisperConfirmDialog')" aria-label="Close">&times;</button>
+        </div>
+        <div class="sheet-body">
+            <p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--text-primary)">
+                You are about to <strong id="whisperConfirmActionDesc">generate AI copy</strong>, but <strong>Whisper GPU Voice Dictation</strong> is currently running and holding <strong id="whisperConfirmVram">~1.8 GB VRAM</strong>.
+            </p>
+            <div style="padding:12px 14px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border);font-size:13px;line-height:1.5;color:var(--text-secondary)">
+                Running Qwen 2.5 7B simultaneously on your 6 GB GPU may slow down generation or risk out-of-memory errors. We recommend pausing Whisper until generation finishes.
+            </div>
+        </div>
+        <div class="sheet-foot" style="justify-content:flex-end;gap:8px">
+            <button class="btn quiet" onclick="closeDialog('whisperConfirmDialog')">Cancel</button>
+            <button class="btn" id="btnWhisperProceedAnyway" style="color:var(--text-secondary)">Run Anyway</button>
+            <button class="btn primary" id="btnWhisperPauseAndProceed">Pause Whisper &amp; Continue</button>
+        </div>
+    </div>
+</div>
+
 <script>
 let allJobs = [], allTemplates = [];
 let activeJobId = null, selectedJobIds = new Set();
@@ -1451,6 +1479,39 @@ async function toggleWhisper(e) {
         alert('Could not toggle Whisper dictation: ' + err.message);
         await loadWhisperStatus();
     }
+}
+function confirmWhisperIfRunning(actionDesc, onProceed) {
+    if (!whisperCache || !whisperCache.running) {
+        onProceed();
+        return;
+    }
+
+    $('whisperConfirmActionDesc').textContent = actionDesc || 'generate AI copy';
+    const vramText = whisperCache.memory_mb ? (whisperCache.memory_mb + ' MB VRAM') : '~1.8 GB VRAM';
+    $('whisperConfirmVram').textContent = vramText;
+
+    const btnPause = $('btnWhisperPauseAndProceed');
+    const btnAnyway = $('btnWhisperProceedAnyway');
+
+    btnPause.onclick = async () => {
+        closeDialog('whisperConfirmDialog');
+        try {
+            await fetch('/api/whisper/stop', { method: 'POST' });
+            whisperPausedInSession = true;
+            await loadWhisperStatus();
+            if (activeJobId) await refreshActiveJob();
+        } catch (e) {
+            console.error('Could not stop whisper:', e);
+        }
+        onProceed();
+    };
+
+    btnAnyway.onclick = () => {
+        closeDialog('whisperConfirmDialog');
+        onProceed();
+    };
+
+    $('whisperConfirmDialog').classList.add('open');
 }
 function openSystemModal() {
     const s = systemCache || {}, w = whisperCache || {};
@@ -1772,6 +1833,14 @@ async function updateOffload(id, offload) {
 }
 async function advanceStage(stage) {
     if (!activeJobId) return;
+    if (stage === 'completed' || stage === 'ai') {
+        const desc = stage === 'completed' ? 'generate outreach copy for this campaign' : 'start Stage 3 AI copywriting';
+        confirmWhisperIfRunning(desc, () => executeAdvanceStage(stage));
+    } else {
+        executeAdvanceStage(stage);
+    }
+}
+async function executeAdvanceStage(stage) {
     try {
         await fetch('/api/jobs/' + activeJobId + '/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target_stage: stage }) });
         await refreshActiveJob(); await loadJobs();
@@ -1925,12 +1994,15 @@ function openTemplateEditor(id) {
     showEditor('Edit template', t.name, t.description || '', t.content, t.examples || '');
 }
 function closeTemplateEditor() { editingTemplateId = null; $('templateEditorCard').style.display = 'none'; }
-async function generateExamplesForEditor() {
+function generateExamplesForEditor() {
     const content = $('tplEditContent').value.trim();
     if (!content) {
         alert('Please enter a prompt structure first so the AI can generate matching few-shot examples.');
         return;
     }
+    confirmWhisperIfRunning('generate template examples with Qwen 2.5', () => executeGenerateExamplesForEditor(content));
+}
+async function executeGenerateExamplesForEditor(content) {
     const btn = $('btnGenerateExamples');
     const origHTML = btn.innerHTML;
     btn.disabled = true;
@@ -2072,7 +2144,11 @@ function populateTestSourceDropdown() {
     sel.appendChild(optDemo);
 }
 
-async function runPromptTest(advanceOffset) {
+function runPromptTest(advanceOffset) {
+    confirmWhisperIfRunning('test this prompt on sample leads', () => executeRunPromptTest(advanceOffset));
+}
+
+async function executeRunPromptTest(advanceOffset) {
     const btnRun = $('btnRunPromptTest');
     const btnNext = $('btnTestNextLeads');
     const resultsList = $('testResultsList');
@@ -2205,6 +2281,15 @@ function toggleNewScanVariant(id) { newScanSelectedVariantIds.has(id) ? newScanS
 async function submitNewScan() {
     const queries = $('dlgQueries').value;
     if (!queries.trim()) { alert('Enter at least one Google Maps search query.'); return; }
+    const stage = $('dlgStage').value;
+    if (stage === 'ai' || stage === 'completed') {
+        confirmWhisperIfRunning('launch campaign with AI copywriting', () => executeSubmitNewScan(queries));
+    } else {
+        executeSubmitNewScan(queries);
+    }
+}
+
+async function executeSubmitNewScan(queries) {
     let customTemplate = '', customExamples = '', variants = [];
     const customised = $('newScanTemplateSection').style.display !== 'none';
     if (customised && newScanTemplateMode === 'split') {
