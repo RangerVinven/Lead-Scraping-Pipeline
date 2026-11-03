@@ -1388,8 +1388,11 @@ async function loadJobs() {
 function stateOf(job) {
     if (job.status === 'running') return ['Active', 'live'];
     if (job.status === 'failed') return ['Error', 'live'];
-    if (job.current_stage === 'completed') return ['Completed', 'done'];
-    if (job.current_stage === 'web_scraped') return ['Emails Ready', ''];
+    if (job.current_stage === 'completed' || (job.lead_count > 0 && job.ai_count >= job.lead_count)) return ['Completed', 'done'];
+    if (job.current_stage === 'web_scraped') {
+        if (job.ai_count > 0 && job.ai_count < job.lead_count) return ['Partial (' + job.ai_count + '/' + job.lead_count + ')', ''];
+        return ['Emails Ready', ''];
+    }
     if (job.current_stage === 'maps_scraped') return ['Maps Scraped', ''];
     return ['Draft', ''];
 }
@@ -1460,7 +1463,16 @@ function renderStage(job) {
     let primary;
     if (running) primary = '<button class="btn primary" disabled><span class="spinner"></span> Running sequence</button>';
     else if (stage === 'maps_scraped') primary = `<button class="btn primary" onclick="advanceStage('web_scraped')"><svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Crawl Emails</span></button><button class="btn" onclick="advanceStage('completed')">Crawl &amp; Write Copy</button>`;
-    else if (stage === 'web_scraped') primary = `<button class="btn primary" onclick="advanceStage('completed')"><svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Generate AI Sequences</span></button>`;
+    else if (stage === 'web_scraped') {
+        const remaining = Math.max(0, job.lead_count - job.ai_count);
+        if (job.ai_count > 0 && remaining > 0) {
+            primary = `<button class="btn primary" onclick="advanceStage('completed')"><svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Resume AI Sequences (${remaining} left)</span></button>`;
+        } else if (remaining === 0 && job.lead_count > 0) {
+            primary = `<button class="btn quiet" style="color:var(--success-text);background:var(--success-soft);border:1px solid var(--success-border);cursor:default;pointer-events:none"><svg class="ico" style="stroke:var(--success)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>All Sequences Complete</span></button>`;
+        } else {
+            primary = `<button class="btn primary" onclick="advanceStage('completed')"><svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Generate AI Sequences</span></button>`;
+        }
+    }
     else if (stage === 'completed') {
         const missingCount = Math.max(0, job.lead_count - job.ai_count);
         if (missingCount > 0) {
