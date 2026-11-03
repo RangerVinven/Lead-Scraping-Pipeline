@@ -7,18 +7,36 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
 const (
 	DefaultHomeserverHost = "192.168.1.124"
 	DefaultHomeserverUser = "daniel"
+	SpeechToTextDir       = "/home/daniel/Documents/Projects/Speech-To-Text"
+	SpeechToTextPython    = "/home/daniel/Documents/Projects/Speech-To-Text/venv/bin/python"
+	SpeechToTextScript    = "main.py"
 )
+
+type WhisperStatus struct {
+	Running       bool   `json:"running"`
+	PID           int    `json:"pid,omitempty"`
+	Command       string `json:"command,omitempty"`
+	MemoryMB      int    `json:"memory_mb,omitempty"`
+	GPUActive     bool   `json:"gpu_active"`
+	VRAMTotalMB   int    `json:"vram_total_mb,omitempty"`
+	VRAMUsedMB    int    `json:"vram_used_mb,omitempty"`
+	VRAMFreeMB    int    `json:"vram_free_mb,omitempty"`
+	VRAMWarning   bool   `json:"vram_warning"`
+	LastCheckedAt string `json:"last_checked_at"`
+}
 
 type JobStage string
 
@@ -370,6 +388,10 @@ func StartWebServer(port int) {
 	mux.HandleFunc("/api/templates", handleTemplates)
 	mux.HandleFunc("/api/templates/", handleTemplateDetails)
 	mux.HandleFunc("/api/system/status", handleSystemStatus)
+	mux.HandleFunc("/api/whisper/status", handleWhisperStatus)
+	mux.HandleFunc("/api/whisper/start", handleWhisperStart)
+	mux.HandleFunc("/api/whisper/stop", handleWhisperStop)
+	mux.HandleFunc("/api/whisper/toggle", handleWhisperToggle)
 
 	// Single Page App UI
 	mux.HandleFunc("/", handleIndexHTML)
@@ -924,11 +946,14 @@ func handleSystemStatus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	whisperInfo := DetectWhisperProcess()
+
 	status := map[string]interface{}{
 		"homeserver_host":    DefaultHomeserverHost,
 		"homeserver_user":    DefaultHomeserverUser,
 		"homeserver_status":  serverHealth,
 		"local_model":        "qwen2.5:7b (GTX 1660 SUPER 6GB)",
+		"whisper":            whisperInfo,
 		"active_jobs":        activeCount,
 		"total_jobs":         len(jobs),
 		"total_unique_leads": totalLeads,
@@ -937,6 +962,212 @@ func handleSystemStatus(w http.ResponseWriter, r *http.Request) {
 	}
 
 	_ = json.NewEncoder(w).Encode(status)
+}
+
+func queryNvidiaSMI(status *WhisperStatus) {
+	cmd := exec.Command("nvidia-smi", "--query-gpu=memory.total,memory.used,memory.free", "--format=csv,noheader,nounits")
+	out, err := cmd.Output()
+	if err != nil {
+		return
+	}
+	parts := strings.Split(strings.TrimSpace(string(out)), ",")
+	if len(parts) >= 3 {
+		status.VRAMTotalMB, _ = strconv.Atoi(strings.TrimSpace(parts[0]))
+		status.VRAMUsedMB, _ = strconv.Atoi(strings.TrimSpace(parts[1]))
+		status.VRAMFreeMB, _ = strconv.Atoi(strings.TrimSpace(parts[2]))
+	}
+}
+
+func DetectWhisperProcess() *WhisperStatus {
+	status := &WhisperStatus{
+		LastCheckedAt: time.Now().Format("15:04:05"),
+	}
+
+	queryNvidiaSMI(status)
+
+	entries, err := os.ReadDir("/proc")
+	if err != nil {
+		return status
+	}
+
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+		pid, err := strconv.Atoi(entry.Name())
+		if err != nil {
+			continue
+		}
+
+		cmdlineBytes, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid))
+		if err != nil {
+			continue
+		}
+		cmdline := string(cmdlineBytes)
+		if strings.Contains(cmdline, "Speech-To-Text") && strings.Contains(cmdline, "main.py") {
+			status.Running = true
+			status.PID = pid
+			cleanCmd := strings.ReplaceAll(cmdline, "\x00", " ")
+			status.Command = strings.TrimSpace(cleanCmd)
+
+			statusData, err := os.ReadFile(fmt.Sprintf("/proc/%d/status", pid))
+			if err == nil {
+				for _, line := range strings.Split(string(statusData), "\n") {
+					if strings.HasPrefix(line, "VmRSS:") {
+						fields := strings.Fields(line)
+						if len(fields) >= 2 {
+							if kb, err := strconv.Atoi(fields[1]); err == nil {
+								status.MemoryMB = kb / 1024
+							}
+						}
+						break
+					}
+				}
+			}
+			break
+		}
+	}
+
+	if status.Running && status.VRAMTotalMB > 0 {
+		status.GPUActive = true
+		if status.VRAMFreeMB < 4500 {
+			status.VRAMWarning = true
+		}
+	}
+
+	return status
+}
+
+func StopWhisperProcess() (bool, error) {
+	wStatus := DetectWhisperProcess()
+	if !wStatus.Running || wStatus.PID <= 0 {
+		return true, nil
+	}
+
+	proc, err := os.FindProcess(wStatus.PID)
+	if err != nil {
+		return false, err
+	}
+
+	_ = proc.Signal(syscall.SIGTERM)
+
+	for i := 0; i < 15; i++ {
+		time.Sleep(100 * time.Millisecond)
+		check := DetectWhisperProcess()
+		if !check.Running {
+			return true, nil
+		}
+	}
+
+	_ = proc.Signal(syscall.SIGKILL)
+	time.Sleep(200 * time.Millisecond)
+	check := DetectWhisperProcess()
+	return !check.Running, nil
+}
+
+func StartWhisperProcess() (*WhisperStatus, error) {
+	wStatus := DetectWhisperProcess()
+	if wStatus.Running {
+		return wStatus, nil
+	}
+
+	if _, err := os.Stat(SpeechToTextPython); err != nil {
+		return nil, fmt.Errorf("python interpreter not found at %s", SpeechToTextPython)
+	}
+
+	cmd := exec.Command(SpeechToTextPython, "-u", SpeechToTextScript)
+	cmd.Dir = SpeechToTextDir
+
+	display := os.Getenv("DISPLAY")
+	if display == "" {
+		display = ":0"
+	}
+	xauth := os.Getenv("XAUTHORITY")
+	if xauth == "" {
+		xauth = "/run/user/1000/gdm/Xauthority"
+	}
+
+	cmd.Env = append(os.Environ(),
+		"PYTHONUNBUFFERED=1",
+		"DISPLAY="+display,
+		"XAUTHORITY="+xauth,
+	)
+
+	logFile, err := os.OpenFile(filepath.Join(SpeechToTextDir, "whisper.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	if err == nil {
+		cmd.Stdout = logFile
+		cmd.Stderr = logFile
+	}
+
+	if err := cmd.Start(); err != nil {
+		return nil, fmt.Errorf("failed to start whisper process: %w", err)
+	}
+
+	_ = cmd.Process.Release()
+	time.Sleep(400 * time.Millisecond)
+
+	return DetectWhisperProcess(), nil
+}
+
+func handleWhisperStatus(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	status := DetectWhisperProcess()
+	_ = json.NewEncoder(w).Encode(status)
+}
+
+func handleWhisperStart(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	status, err := StartWhisperProcess()
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"error": err.Error(), "running": false})
+		return
+	}
+	_ = json.NewEncoder(w).Encode(status)
+}
+
+func handleWhisperStop(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	stopped, err := StopWhisperProcess()
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"error": err.Error(), "running": !stopped})
+		return
+	}
+	status := DetectWhisperProcess()
+	_ = json.NewEncoder(w).Encode(status)
+}
+
+func handleWhisperToggle(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	current := DetectWhisperProcess()
+	if current.Running {
+		_, err := StopWhisperProcess()
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+	} else {
+		_, err := StartWhisperProcess()
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+	}
+	updated := DetectWhisperProcess()
+	_ = json.NewEncoder(w).Encode(updated)
 }
 
 // Background Job Execution Engine with Stage Gates
@@ -1087,6 +1318,11 @@ func executeJob(job *Job, targetStage JobStage) {
 	// STAGE 3: AI OUTREACH GENERATION (Qwen 2.5 7B GPU)
 	// ----------------------------------------------------
 	if job.CurrentStage == StageWeb || targetStage == StageAI {
+		wStatus := DetectWhisperProcess()
+		if wStatus.Running {
+			job.AppendLog(fmt.Sprintf("⚠️ Notice: Whisper Dictation is running on GPU (PID %d, %dMB RAM). If GPU memory runs low, turn it off via the website header.", wStatus.PID, wStatus.MemoryMB))
+		}
+
 		splitCount := len(job.TemplateVariants)
 		if splitCount > 1 {
 			job.AppendLog(fmt.Sprintf("▶ Starting Stage 3: Multivariate Split Testing across %d templates on local GPU...", splitCount))

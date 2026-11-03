@@ -100,6 +100,36 @@
             background: rgba(255, 255, 255, 0.06);
             color: var(--text-primary);
         }
+        .whisper-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+        .whisper-pill:hover {
+            border-color: var(--border-default);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+        }
+        .whisper-pill.running {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.08);
+            color: var(--success-text);
+        }
+        .whisper-pill.warning {
+            border-color: rgba(245, 158, 11, 0.4);
+            background: rgba(245, 158, 11, 0.08);
+            color: var(--warning-text);
+        }
         .pulse-dot {
             width: 6px;
             height: 6px;
@@ -881,6 +911,8 @@
         @media (max-width: 768px) {
             .system-pill span#systemText { display: none; }
             .system-pill { padding: 6px; border-radius: 50%; }
+            .whisper-pill span#whisperHeaderLabel { display: none; }
+            .whisper-pill { padding: 6px; border-radius: 50%; }
             .header-right { gap: 6px; }
             .mobile-view-nav { display: flex; }
             .sidebar { width: 100%; border-right: none; }
@@ -925,6 +957,10 @@
                 <span class="pulse-dot" id="systemDot"></span>
                 <span id="systemText">PC &amp; Homeserver Ready</span>
             </div>
+            <button class="whisper-pill stopped" id="whisperHeaderPill" onclick="toggleWhisper(event)" title="Whisper Push-To-Talk (Speech-to-Text). Click to toggle ON/OFF.">
+                <span class="pulse-dot" id="whisperDot" style="background:#71717a;"></span>
+                <span id="whisperHeaderLabel">🎙️ Whisper OFF</span>
+            </button>
             <button class="btn btn-secondary btn-sm" onclick="openTemplateModal('library')" title="Manage outreach templates and multivariate split testing">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 📑 Templates
@@ -1220,6 +1256,7 @@
         let isTerminalOpen = false;
         let pollTimer = null;
         let systemCache = null;
+        let whisperCache = null;
         let openDrawerIds = new Set();
         let isUserTouching = false;
         let pendingJobUpdate = null;
@@ -1312,9 +1349,63 @@
         // Init App
         async function init() {
             await loadSystemDiagnostics();
+            await loadWhisperStatus();
             await loadTemplates();
             await loadJobs();
             startPolling();
+        }
+
+        async function loadWhisperStatus() {
+            try {
+                const res = await fetch('/api/whisper/status');
+                whisperCache = await res.json();
+                updateWhisperUI();
+            } catch (e) {
+                console.error("Whisper status error", e);
+            }
+        }
+
+        function updateWhisperUI() {
+            if (!whisperCache) return;
+            const pill = document.getElementById('whisperHeaderPill');
+            const dot = document.getElementById('whisperDot');
+            const lbl = document.getElementById('whisperHeaderLabel');
+            if (!pill) return;
+
+            if (whisperCache.running) {
+                pill.className = 'whisper-pill running';
+                if (dot) dot.style.background = '#10b981';
+                if (lbl) lbl.innerText = '🎙️ Whisper ON';
+                pill.title = `Whisper Dictation is RUNNING on GPU (PID ${whisperCache.pid}). Click to turn OFF and free VRAM.`;
+            } else {
+                pill.className = 'whisper-pill stopped';
+                if (dot) dot.style.background = '#71717a';
+                if (lbl) lbl.innerText = '🎙️ Whisper OFF';
+                pill.title = 'Whisper Dictation is STOPPED. Click to turn ON.';
+            }
+        }
+
+        async function toggleWhisper(e) {
+            if (e) e.stopPropagation();
+            const lbl = document.getElementById('whisperHeaderLabel');
+            if (lbl) lbl.innerText = '⏳ Switching...';
+
+            try {
+                const res = await fetch('/api/whisper/toggle', { method: 'POST' });
+                whisperCache = await res.json();
+                updateWhisperUI();
+                await loadSystemDiagnostics();
+                if (activeJobId) {
+                    await refreshActiveJob();
+                }
+                const sysDialog = document.getElementById('systemDialog');
+                if (sysDialog && sysDialog.classList.contains('open')) {
+                    openSystemModal();
+                }
+            } catch (e) {
+                alert("Whisper toggle error: " + e.message);
+                await loadWhisperStatus();
+            }
         }
 
         async function loadSystemDiagnostics() {
@@ -1338,6 +1429,7 @@
         function openSystemModal() {
             const body = document.getElementById('systemDetails');
             const s = systemCache || {};
+            const w = (s.whisper) || whisperCache || {};
             body.innerHTML = `
                 <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); line-height:1.6;">
                     <div style="font-weight:600; color:var(--accent-text); margin-bottom:4px;">🏠 Homeserver Docker Engine</div>
@@ -1349,6 +1441,20 @@
                     <div style="font-weight:600; color:var(--accent-text); margin-bottom:4px;">🎮 Local GPU AI Engine</div>
                     <div><strong>Model:</strong> ${escapeHtml(s.local_model || 'qwen2.5:7b on GTX 1660 SUPER 6GB')}</div>
                     <div>Strict prompt enforcement, zero hallucinations, automatic first-name contact extraction.</div>
+                </div>
+                <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); line-height:1.6;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <div style="font-weight:600; color:var(--accent-text);">🎙️ Whisper Dictation (Push-To-Talk F9)</div>
+                        <button class="btn btn-sm ${w.running ? 'btn-danger' : 'btn-primary'}" onclick="toggleWhisper(event)">
+                            ${w.running ? '🛑 Turn Off Whisper' : '▶ Turn On Whisper'}
+                        </button>
+                    </div>
+                    <div><strong>Status:</strong> ${w.running ? '<span style="color:var(--success-text); font-weight:600;">Active (PID ' + w.pid + (w.memory_mb ? ', ' + w.memory_mb + 'MB RAM' : '') + ')</span>' : '<span style="color:var(--text-tertiary);">Stopped / Inactive</span>'}</div>
+                    <div><strong>Model:</strong> faster-whisper large-v3-turbo (CUDA: int8_float16)</div>
+                    <div><strong>VRAM Stats:</strong> Total ${w.vram_total_mb || 6144}MB • Used ${w.vram_used_mb || 0}MB • Free <strong>${w.vram_free_mb || 0}MB</strong></div>
+                    <div style="font-size:11px; color:var(--text-tertiary); margin-top:4px;">
+                        ${w.running ? '⚠️ Whisper reserves ~1.8GB VRAM when running on CUDA. Turning it off frees VRAM so Qwen 2.5 7B runs at maximum GPU speed.' : '✅ Whisper is stopped. Full 6GB GPU VRAM is available for Qwen 2.5 7B.'}
+                    </div>
                 </div>
                 <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); line-height:1.6;">
                     <div style="font-weight:600; color:var(--accent-text); margin-bottom:4px;">📊 Database Totals</div>
@@ -1554,6 +1660,21 @@
                             <span class="badge badge-variant">🔀 Split Test Active</span>
                             <span style="color:var(--text-secondary);">${job.template_variants.length} Variants (~${(100/job.template_variants.length).toFixed(0)}% split):</span>
                             <span style="color:var(--accent-text); font-weight:500;">${job.template_variants.map(v => escapeHtml(v.name)).join(' • ')}</span>
+                        </div>
+                    ` : ''}
+
+                    ${(whisperCache && whisperCache.running) ? `
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding:8px 12px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); border-radius:6px; font-size:11px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-size:14px;">⚠️</span>
+                                <div>
+                                    <strong style="color:var(--warning-text);">Whisper Dictation is active on GPU</strong> (PID ${whisperCache.pid}).
+                                    <span style="color:var(--text-secondary);">Turn it off to free ~1.8GB VRAM for peak Qwen 2.5 7B generation speed:</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" onclick="toggleWhisper(event)" style="border-color:rgba(245,158,11,0.4); color:var(--warning-text);">
+                                🛑 Turn Off Whisper
+                            </button>
                         </div>
                     ` : ''}
                 </div>
@@ -2452,7 +2573,8 @@
                 if (hasRunning) {
                     await loadJobs();
                 }
-            }, 2500);
+                await loadWhisperStatus();
+            }, 3000);
         }
 
         function escapeHtml(str) {
