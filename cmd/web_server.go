@@ -390,6 +390,7 @@ func StartWebServer(port int) {
 	mux.HandleFunc("/api/jobs/combine", handleCombineJobs)
 	mux.HandleFunc("/api/active_job", handleActiveJob)
 	mux.HandleFunc("/api/templates/generate-examples", handleGenerateTemplateExamples)
+	mux.HandleFunc("/api/templates/test", handleTestTemplatePrompt)
 	mux.HandleFunc("/api/templates", handleTemplates)
 	mux.HandleFunc("/api/templates/", handleTemplateDetails)
 	mux.HandleFunc("/api/system/status", handleSystemStatus)
@@ -435,6 +436,215 @@ func handleGenerateTemplateExamples(w http.ResponseWriter, r *http.Request) {
 	}
 
 	_ = json.NewEncoder(w).Encode(map[string]string{"examples": examples})
+}
+
+type TestTemplateRequest struct {
+	Template   string `json:"template"`
+	Examples   string `json:"examples"`
+	JobID      string `json:"job_id,omitempty"`
+	SampleSize int    `json:"sample_size,omitempty"`
+	Offset     int    `json:"offset,omitempty"`
+}
+
+type TestLeadResult struct {
+	CompanyName string `json:"company_name"`
+	Website     string `json:"website"`
+	Email       string `json:"email"`
+	FirstName   string `json:"first_name"`
+	Icebreaker  string `json:"icebreaker"`
+	DurationMs  int64  `json:"duration_ms"`
+}
+
+type TestTemplateResponse struct {
+	Success       bool             `json:"success"`
+	Results       []TestLeadResult `json:"results"`
+	TotalFound    int              `json:"total_found"`
+	NextOffset    int              `json:"next_offset"`
+	SourceJob     string           `json:"source_job"`
+	SourceJobName string           `json:"source_job_name"`
+	Error         string           `json:"error,omitempty"`
+}
+
+var demoTestLeads = []WebLead{
+	{
+		CompanyName: "Grampian Roofing Specialists",
+		Website:     "https://grampianroofing.co.uk",
+		Email:       "callum@grampianroofing.co.uk",
+		MarkdownPages: []string{
+			"# Grampian Roofing Specialists Aberdeen\nHigh-quality slate roofing, chimney repairs, and flat roof rubber membrane installations across Aberdeen and Aberdeenshire.\n- 15-year insurance-backed guarantee on all re-roofs.\n- Free 4K drone roof inspection surveys before every quote.\n- 24/7 emergency storm damage and leak repair response.",
+			"# About Us - Grampian Roofing\nFounded by Master Slater Callum Fraser, Grampian Roofing has served North East Scotland for over 18 years. We are an NFRC heritage-approved contractor dedicated to preserving traditional granite properties. We never charge callout fees.",
+		},
+	},
+	{
+		CompanyName: "Aberdeen Premier Driving Academy",
+		Website:     "https://aberdeenpremierdriving.co.uk",
+		Email:       "stuart@aberdeenpremierdriving.co.uk",
+		MarkdownPages: []string{
+			"# Aberdeen Premier Driving Academy\nPatient and professional driving instruction in Aberdeen City and suburbs.\n- Dual-controlled hybrid training vehicles with built-in telemetry.\n- Calm teaching methods for nervous or first-time pupils.\n- 84% first-time practical test pass rate.",
+			"# Meet Your Instructor\nHead instructor Stuart Reid has been DVSA certified for 12 years. We provide free access to Theory Test Pro for all registered students.",
+		},
+	},
+	{
+		CompanyName: "Silver City Chartered Accountants",
+		Website:     "https://silvercityaccountants.co.uk",
+		Email:       "fiona@silvercityaccountants.co.uk",
+		MarkdownPages: []string{
+			"# Silver City Accountants Aberdeen\nProactive tax planning, payroll, and cloud bookkeeping for independent Scottish businesses.\n- Fixed monthly transparent fee structure with zero surprise bills.\n- Platinum certified Xero and QuickBooks advisors.\n- Same-day response guarantee for client queries.",
+			"# Leadership\nManaging partner Fiona MacLeod leads a dedicated team of 8 CPAs supporting local trade and engineering contractors.",
+		},
+	},
+}
+
+func handleTestTemplatePrompt(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var req TestTemplateRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(TestTemplateResponse{Error: "Invalid JSON request body"})
+		return
+	}
+
+	templateToUse := strings.TrimSpace(req.Template)
+	if templateToUse == "" {
+		templateToUse = utils.DefaultIcebreakerTemplate
+	}
+	examplesToUse := strings.TrimSpace(req.Examples)
+
+	sampleSize := req.SampleSize
+	if sampleSize <= 0 {
+		sampleSize = 2
+	}
+	if sampleSize > 5 {
+		sampleSize = 5
+	}
+
+	type candidateLead struct {
+		Lead    WebLead
+		JobId   string
+		JobName string
+	}
+	var candidates []candidateLead
+
+	// 1. Check if user explicitly asked for built-in demo leads
+	if req.JobID == "demo" {
+		for _, dl := range demoTestLeads {
+			candidates = append(candidates, candidateLead{Lead: dl, JobId: "demo", JobName: "Built-in Demo Leads"})
+		}
+	}
+
+	// 2. Try requested JobID if provided and not "auto" or "demo"
+	if len(candidates) == 0 && req.JobID != "" && req.JobID != "auto" {
+		if j := globalStore.Get(req.JobID); j != nil {
+			j.mu.Lock()
+			for _, l := range j.Leads {
+				if len(l.MarkdownPages) > 0 {
+					candidates = append(candidates, candidateLead{Lead: l, JobId: j.ID, JobName: j.Name})
+				}
+			}
+			j.mu.Unlock()
+		}
+	}
+
+	// 3. Try active job if candidates empty
+	if len(candidates) == 0 {
+		activeData, _ := os.ReadFile("webdata/last_active_job.txt")
+		activeId := strings.TrimSpace(string(activeData))
+		if activeId != "" {
+			if j := globalStore.Get(activeId); j != nil {
+				j.mu.Lock()
+				for _, l := range j.Leads {
+					if len(l.MarkdownPages) > 0 {
+						candidates = append(candidates, candidateLead{Lead: l, JobId: j.ID, JobName: j.Name})
+					}
+				}
+				j.mu.Unlock()
+			}
+		}
+	}
+
+	// 4. Try scanning all jobs for any scraped leads
+	if len(candidates) == 0 {
+		for _, j := range globalStore.List() {
+			j.mu.Lock()
+			for _, l := range j.Leads {
+				if len(l.MarkdownPages) > 0 {
+					candidates = append(candidates, candidateLead{Lead: l, JobId: j.ID, JobName: j.Name})
+				}
+			}
+			j.mu.Unlock()
+			if len(candidates) >= 30 {
+				break
+			}
+		}
+	}
+
+	// 5. Fallback: Use demo leads if no jobs have markdown pages
+	if len(candidates) == 0 {
+		for _, dl := range demoTestLeads {
+			candidates = append(candidates, candidateLead{Lead: dl, JobId: "demo", JobName: "Built-in Demo Leads"})
+		}
+	}
+
+	totalFound := len(candidates)
+	offset := req.Offset
+	if offset < 0 || offset >= totalFound {
+		offset = 0
+	}
+
+	end := offset + sampleSize
+	if end > totalFound {
+		end = totalFound
+	}
+
+	selected := candidates[offset:end]
+	nextOffset := end
+	if nextOffset >= totalFound {
+		nextOffset = 0
+	}
+
+	var results []TestLeadResult
+	sourceJob := ""
+	sourceJobName := ""
+	if len(selected) > 0 {
+		sourceJob = selected[0].JobId
+		sourceJobName = selected[0].JobName
+	}
+
+	for _, c := range selected {
+		start := time.Now()
+		firstName, icebreaker := utils.GenerateIcebreakerCondensedWithTemplateAndExamples(
+			c.Lead.MarkdownPages,
+			c.Lead.Email,
+			c.Lead.CompanyName,
+			templateToUse,
+			examplesToUse,
+		)
+		duration := time.Since(start).Milliseconds()
+
+		results = append(results, TestLeadResult{
+			CompanyName: c.Lead.CompanyName,
+			Website:     c.Lead.Website,
+			Email:       c.Lead.Email,
+			FirstName:   firstName,
+			Icebreaker:  icebreaker,
+			DurationMs:  duration,
+		})
+	}
+
+	resp := TestTemplateResponse{
+		Success:       true,
+		Results:       results,
+		TotalFound:    totalFound,
+		NextOffset:    nextOffset,
+		SourceJob:     sourceJob,
+		SourceJobName: sourceJobName,
+	}
+	_ = json.NewEncoder(w).Encode(resp)
 }
 
 func handleTemplates(w http.ResponseWriter, r *http.Request) {
