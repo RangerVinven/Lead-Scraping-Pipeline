@@ -847,6 +847,7 @@ func handleCombineJobs(w http.ResponseWriter, r *http.Request) {
 				}
 				if existing.Icebreaker == "" && l.Icebreaker != "" {
 					existing.Icebreaker = l.Icebreaker
+					existing.TemplateVariant = l.TemplateVariant
 				}
 				if len(existing.MarkdownPages) == 0 && len(l.MarkdownPages) > 0 {
 					existing.MarkdownPages = l.MarkdownPages
@@ -889,18 +890,31 @@ func handleCombineJobs(w http.ResponseWriter, r *http.Request) {
 		overallStage = StageWeb
 	}
 
+	// Combine template variants across source jobs
+	var combinedVariants []TemplateVariantItem
+	variantSet := make(map[string]bool)
+	for _, j := range sourceJobs {
+		for _, v := range j.TemplateVariants {
+			if !variantSet[v.Name] {
+				variantSet[v.Name] = true
+				combinedVariants = append(combinedVariants, v)
+			}
+		}
+	}
+
 	newJobID := fmt.Sprintf("%d", time.Now().UnixNano()/1e6)
 	combinedJob := &Job{
-		ID:           newJobID,
-		Name:         name,
-		CreatedAt:    time.Now(),
-		UpdatedAt:    time.Now(),
-		Queries:      allQueries,
-		TargetStage:  overallStage,
-		CurrentStage: overallStage,
-		Status:       StatusCompleted,
-		Offload:      "none",
-		ProgressMsg:  fmt.Sprintf("Combined %d leads from %d jobs with deduplication", len(mergedLeads), len(sourceJobs)),
+		ID:               newJobID,
+		Name:             name,
+		CreatedAt:        time.Now(),
+		UpdatedAt:        time.Now(),
+		Queries:          allQueries,
+		TargetStage:      overallStage,
+		CurrentStage:     overallStage,
+		Status:           StatusCompleted,
+		Offload:          "none",
+		TemplateVariants: combinedVariants,
+		ProgressMsg:      fmt.Sprintf("Combined %d leads from %d jobs with deduplication", len(mergedLeads), len(sourceJobs)),
 		Logs: []string{
 			fmt.Sprintf("[%s] Merged %d jobs into unified dataset. Unique leads: %d", time.Now().Format("15:04:05"), len(sourceJobs), len(mergedLeads)),
 		},
