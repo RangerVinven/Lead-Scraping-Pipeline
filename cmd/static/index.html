@@ -1,451 +1,1204 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Lead Pipeline</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b4361b'/%3E%3Crect x='8' y='9' width='16' height='3' fill='%23fff'/%3E%3Crect x='8' y='15' width='11' height='3' fill='%23fff'/%3E%3Crect x='8' y='21' width='14' height='3' fill='%23fff'/%3E%3C/svg%3E">
-<style>
-:root {
-    --paper: #f3f0e8;
-    --surface: #fbfaf6;
-    --sunken: #ebe7dc;
-    --ink: #1d1c1a;
-    --ink-2: #57534b;
-    --ink-3: #8a857a;
-    --rule: #d9d3c5;
-    --rule-strong: #1d1c1a;
-    --accent: #b4361b;
-    --accent-ink: #ffffff;
-    --accent-soft: #f1ddd6;
-    --ok: #2f6b3f;
-    --warn: #8a5f00;
-    --warn-soft: #f3e6c4;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, "Liberation Sans", "DejaVu Sans", sans-serif;
-    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-    :root {
-        --paper: #161513;
-        --surface: #1d1c19;
-        --sunken: #11100f;
-        --ink: #ece7da;
-        --ink-2: #b0aa9b;
-        --ink-3: #7d786b;
-        --rule: #35332e;
-        --rule-strong: #ece7da;
-        --accent: #e0674a;
-        --accent-ink: #1a0d08;
-        --accent-soft: #3a211a;
-        --ok: #7fbf8f;
-        --warn: #e0b54d;
-        --warn-soft: #3a2f13;
+<title>Outreach — Lead Pipeline</title>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M18.5 7L10 17.5h6L13.5 25L22 14.5h-6L18.5 7z' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+(function() {
+    var saved = localStorage.getItem('outreach_theme');
+    if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+    } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
     }
+})();
+</script>
+<style>
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/inter.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
 }
+
+:root, [data-theme="light"] {
+    --bg-app: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F1F5F9;
+    --bg-hover: #F1F5F9;
+    --bg-active: #EFF6FF;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --text-faint: #94A3B8;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --primary-fg: #FFFFFF;
+    --primary-soft: #EFF6FF;
+    --primary-border: #BFDBFE;
+    --success: #10B981;
+    --success-text: #047857;
+    --success-soft: #ECFDF5;
+    --success-border: #A7F3D0;
+    --warn: #F59E0B;
+    --warn-text: #B45309;
+    --warn-soft: #FFFBEB;
+    --warn-border: #FDE68A;
+    --danger: #EF4444;
+    --danger-soft: #FEF2F2;
+    --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+    --shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+    --backdrop: rgba(15, 23, 42, 0.45);
+}
+
+[data-theme="dark"] {
+    --bg-app: #0B0F17;
+    --bg-surface: #111827;
+    --bg-subtle: #161F30;
+    --bg-hover: #1E293B;
+    --bg-active: rgba(59, 130, 246, 0.12);
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --text-faint: #64748B;
+    --border: #1E293B;
+    --border-strong: #334155;
+    --primary: #3B82F6;
+    --primary-hover: #2563EB;
+    --primary-fg: #FFFFFF;
+    --primary-soft: rgba(59, 130, 246, 0.14);
+    --primary-border: rgba(59, 130, 246, 0.32);
+    --success: #10B981;
+    --success-text: #34D399;
+    --success-soft: rgba(16, 185, 129, 0.12);
+    --success-border: rgba(16, 185, 129, 0.28);
+    --warn: #F59E0B;
+    --warn-text: #FBBF24;
+    --warn-soft: rgba(245, 158, 11, 0.12);
+    --warn-border: rgba(245, 158, 11, 0.3);
+    --danger: #F87171;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+    --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+    --backdrop: rgba(3, 7, 18, 0.72);
+}
+
+:root {
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
-    background: var(--paper);
-    color: var(--ink);
-    font: 14px/1.5 var(--sans);
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     display: flex;
     flex-direction: column;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+::selection { background: var(--primary); color: #fff; }
 
-/* ---------- Header ---------- */
+svg.ico { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.85; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* ---------- Top Navigation Bar ---------- */
 .topbar {
-    height: 52px;
+    height: 56px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 20px;
-    border-bottom: 1px solid var(--rule-strong);
-    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+    z-index: 10;
 }
-.wordmark { font: 600 19px/1 var(--serif); letter-spacing: -0.01em; }
-.wordmark i { font-style: italic; font-weight: 400; color: var(--accent); }
-.topbar-actions { display: flex; align-items: center; gap: 6px; }
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+}
+.brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
+}
+.brand-mark svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+.brand-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: 999px;
+    letter-spacing: 0;
+}
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
 
 /* ---------- Buttons ---------- */
 .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 7px 14px;
-    border: 1px solid var(--ink);
-    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
     font-weight: 500;
     font-size: 13px;
     white-space: nowrap;
-    transition: background .12s, color .12s;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.06s ease;
 }
-.btn:hover { background: var(--ink); color: var(--paper); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.primary:hover { filter: brightness(.9); background: var(--accent); color: var(--accent-ink); }
-.btn.quiet { border-color: transparent; padding: 7px 10px; }
-.btn.quiet:hover { background: var(--sunken); color: var(--ink); }
-.btn.danger { color: var(--accent); border-color: transparent; }
-.btn.danger:hover { background: var(--accent-soft); color: var(--accent); }
-.btn.small { padding: 4px 10px; font-size: 12px; }
-.btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+.btn:hover { background: var(--bg-hover); border-color: var(--text-faint); }
+.btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-fg);
+    font-weight: 550;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+}
+.btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn.quiet {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--text-secondary);
+    padding: 0 10px;
+}
+.btn.quiet:hover { background: var(--bg-hover); color: var(--text-primary); border-color: transparent; }
+.btn.danger {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--danger);
+}
+.btn.danger:hover { background: var(--danger-soft); border-color: transparent; }
+.btn.small { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+.btn.icon-btn { width: 34px; padding: 0; }
+.btn:disabled { opacity: 0.45; cursor: default; pointer-events: none; }
+
 .spinner {
-    width: 12px; height: 12px; border-radius: 50%;
+    width: 13px; height: 13px; border-radius: 50%;
     border: 2px solid currentColor; border-right-color: transparent;
-    animation: spin .7s linear infinite; display: inline-block; flex-shrink: 0;
+    animation: spin 0.65s linear infinite; display: inline-block; flex-shrink: 0;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---------- Layout ---------- */
+/* ---------- Workspace Layout ---------- */
 .workspace { flex: 1; min-height: 0; display: flex; }
 .sidebar {
-    width: 292px; flex-shrink: 0;
-    border-right: 1px solid var(--rule);
-    display: flex; flex-direction: column;
-    background: var(--paper);
+    width: 288px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
 }
 .sidebar-head {
-    display: flex; align-items: baseline; justify-content: space-between;
-    padding: 18px 20px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
 }
-.eyebrow { font: 600 11px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
-.scan-list { flex: 1; overflow-y: auto; }
+.eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.count-pill {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.scan-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
 .scan {
     position: relative;
-    display: block; width: 100%; text-align: left;
-    padding: 12px 20px 12px 20px;
-    border-top: 1px solid var(--rule);
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: background 0.12s ease, border-color 0.12s ease;
+    cursor: pointer;
 }
-.scan:last-child { border-bottom: 1px solid var(--rule); }
-.scan:hover { background: var(--sunken); }
-.scan.active { background: var(--surface); }
-.scan.active::before { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: 3px; background: var(--accent); }
-.scan-top { display: flex; gap: 10px; align-items: flex-start; }
-.scan-top input { margin-top: 4px; accent-color: var(--accent); flex-shrink: 0; }
-.scan-name { font: 600 15px/1.3 var(--serif); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scan-meta { margin: 3px 0 0 24px; font-size: 12px; color: var(--ink-3); display: flex; flex-wrap: wrap; }
-.scan-meta span + span::before { content: "\00b7"; margin: 0 7px; }
-.scan-state { margin: 3px 0 0 24px; font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
-.scan-state.done { color: var(--ok); }
-.scan-state.live { color: var(--accent); }
+.scan:hover { background: var(--bg-hover); }
+.scan.active {
+    background: var(--bg-active);
+    border-color: var(--primary-border);
+}
+.scan-top { display: flex; gap: 9px; align-items: center; }
+.scan-top input[type="checkbox"] {
+    width: 14px; height: 14px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+    cursor: pointer;
+    border-radius: 4px;
+}
+.scan-name {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.scan.active .scan-name { color: var(--primary); }
+.scan-bottom {
+    margin: 6px 0 0 23px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.scan-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.scan-meta span + span::before { content: "·"; margin-right: 5px; color: var(--text-faint); }
 
-.stage { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--surface); }
-.stage-scroll-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* Status Pills */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+}
+.status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-faint);
+}
+.status-pill.done {
+    background: var(--success-soft);
+    color: var(--success-text);
+    border-color: var(--success-border);
+}
+.status-pill.done::before { background: var(--success); }
+.status-pill.live {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary-border);
+}
+.status-pill.live::before { display: none; }
 
-/* ---------- Scan header ---------- */
-.scan-head { padding: 24px 32px 0; flex-shrink: 0; }
-.scan-title { font: 600 30px/1.15 var(--serif); letter-spacing: -0.015em; }
-.scan-sub { margin-top: 6px; color: var(--ink-3); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-.scan-sub code { font-family: var(--mono); }
-.scan-sub select { background: transparent; border: 0; border-bottom: 1px dotted var(--ink-3); padding: 0 2px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+/* ---------- Main Stage ---------- */
+.stage { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-app); }
 
-.steps { display: flex; list-style: none; margin: 22px 0 0; border-top: 1px solid var(--rule-strong); }
-.steps li { flex: 1; padding: 12px 16px 12px 0; display: flex; flex-direction: column; gap: 2px; border-top: 3px solid transparent; margin-top: -2px; }
-.steps li.done { border-top-color: var(--ink); }
-.steps li.live { border-top-color: var(--accent); }
-.steps .k { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-.steps li.done .k { color: var(--ink-2); }
-.steps li.live .k { color: var(--accent); }
-.steps .v { font: 600 22px/1.2 var(--serif); font-variant-numeric: tabular-nums; }
-.steps .l { font-size: 12px; color: var(--ink-3); }
+/* Campaign Header */
+.scan-head {
+    padding: 20px 28px 18px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.scan-head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.scan-title-group { min-width: 0; }
+.scan-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.scan-title {
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.022em;
+    color: var(--text-primary);
+}
+.scan-sub {
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.scan-sub code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--bg-subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+.scan-sub select {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
 
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 14px 32px 14px; border-bottom: 1px solid var(--rule); }
-.actions .grow { flex: 1; }
+/* KPI Metric Cards (Instantly Analytics style) */
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    list-style: none;
+    margin-top: 16px;
+}
+.steps li {
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    position: relative;
+    overflow: hidden;
+}
+.steps li.done { border-color: var(--border-strong); }
+.steps li.live { border-color: var(--primary); background: var(--primary-soft); }
+.steps .step-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.steps .k {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.steps li.live .k { color: var(--primary); }
+.steps .step-pct {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+.steps .v {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+.steps .l { font-size: 12px; color: var(--text-muted); }
 
-.note { margin: 14px 32px 0; padding: 10px 14px; border-left: 3px solid var(--ink); background: var(--sunken); font-size: 13px; color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-.note strong { color: var(--ink); }
-.note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
-.note.warn strong { color: var(--warn); }
+/* Banner Notes */
+.note {
+    margin: 12px 28px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--primary-border);
+    background: var(--primary-soft);
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.note strong { color: var(--text-primary); font-weight: 600; }
+.note.warn {
+    border-color: var(--warn-border);
+    background: var(--warn-soft);
+}
+.note.warn strong { color: var(--warn-text); }
 
-/* ---------- Toolbar & table ---------- */
-.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px 0; flex-shrink: 0; flex-wrap: wrap; }
-.search-box { flex: 1; min-width: 180px; max-width: 340px; }
-.search-box input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--ink-3); padding: 6px 0; outline: none; }
-.search-box input:focus { border-bottom-color: var(--accent); }
-.search-box input::placeholder { color: var(--ink-3); }
-.filters { display: flex; gap: 18px; }
-.filters button { padding: 6px 0; color: var(--ink-3); font-size: 13px; border-bottom: 2px solid transparent; }
-.filters button:hover { color: var(--ink); }
-.filters button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+/* ---------- Filter Bar & Leads Table ---------- */
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 28px 12px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+.search-box {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 360px;
+}
+.search-box svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-faint);
+    pointer-events: none;
+}
+.search-box input {
+    width: 100%;
+    height: 34px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 0 12px 0 33px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.12s, box-shadow 0.12s;
+}
+.search-box input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.search-box input::placeholder { color: var(--text-faint); }
 
-.table-area { flex: 1; min-height: 0; overflow: auto; padding: 8px 32px 32px; -webkit-overflow-scrolling: touch; }
+.filters {
+    display: inline-flex;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+}
+.filters button {
+    padding: 4px 11px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: background 0.12s, color 0.12s;
+}
+.filters button:hover { color: var(--text-primary); }
+.filters button.on {
+    background: var(--primary);
+    color: var(--primary-fg);
+    font-weight: 600;
+}
+
+.table-area {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 28px 28px;
+    -webkit-overflow-scrolling: touch;
+}
+.table-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
 table.leads { width: 100%; border-collapse: collapse; table-layout: fixed; }
-table.leads th { text-align: left; font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 12px 10px 10px 0; border-bottom: 1px solid var(--rule-strong); position: sticky; top: 0; background: var(--surface); z-index: 1; }
-table.leads td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; overflow: hidden; text-overflow: ellipsis; }
-.col-n { width: 36px; } .col-co { width: 24%; } .col-web { width: 20%; } .col-em { width: 22%; } .col-ph { width: 12%; } .col-ct { width: 9%; } .col-ac { width: 84px; }
-tr.row { cursor: pointer; }
-tr.row:hover td { background: var(--sunken); }
-.n { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 12px; }
-.co { font: 600 15px/1.3 var(--serif); }
-.mono { font-family: var(--mono); font-size: 12px; }
-.muted { color: var(--ink-3); }
-.web a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
-.web a:hover { color: var(--accent); text-decoration-color: var(--accent); }
-.tag { display: inline-block; margin-top: 4px; padding: 1px 6px; border: 1px solid var(--ink-3); border-radius: 2px; font: 600 10px/1.5 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.act { text-align: right; padding-right: 0 !important; }
-.act button { font-size: 12px; font-weight: 600; color: var(--accent); }
-.act button:hover { text-decoration: underline; }
+table.leads th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+table.leads td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+table.leads tbody tr:last-child td { border-bottom: 0; }
+.col-n { width: 46px; }
+.col-co { width: 25%; }
+.col-web { width: 19%; }
+.col-em { width: 22%; }
+.col-ph { width: 13%; }
+.col-ct { width: 10%; }
+.col-ac { width: 106px; }
+
+tr.row { cursor: pointer; transition: background 0.08s ease; }
+tr.row:hover td { background: var(--bg-hover); }
+.n { color: var(--text-faint); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; }
+.co-wrap { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.co { font-weight: 600; font-size: 13.5px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; }
+.mono { font-family: var(--mono); font-size: 12px; color: var(--text-secondary); letter-spacing: -0.02em; }
+.muted { color: var(--text-faint); }
+.web a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.web a:hover { color: var(--primary); text-decoration: underline; }
+.tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.contact-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+}
+.act { text-align: right; }
+.act button {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    transition: background 0.12s;
+}
+.act button:hover { background: var(--primary); color: var(--primary-fg); }
+.act button.muted-btn {
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.act button.muted-btn:hover { background: var(--border); color: var(--text-primary); }
+
 tr.drawer { display: none; }
 tr.drawer.open { display: table-row; }
-tr.drawer td { background: var(--sunken); padding: 18px 20px 20px; white-space: normal; }
-.letter { max-width: 66ch; }
-.letter-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-.letter-body { font: 16px/1.7 var(--serif); white-space: pre-wrap; }
-.empty { padding: 60px 24px; color: var(--ink-3); text-align: center; font: italic 16px/1.5 var(--serif); }
-.empty.row-empty { padding: 40px 0; }
+tr.drawer td {
+    background: var(--bg-subtle);
+    padding: 16px 20px 18px 46px;
+    white-space: normal;
+}
+.letter {
+    max-width: 72ch;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    box-shadow: var(--shadow-sm);
+}
+.letter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+.letter-head-left { display: flex; align-items: center; gap: 8px; }
+.letter-body {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+}
+.empty {
+    padding: 64px 24px;
+    color: var(--text-muted);
+    text-align: center;
+    font-size: 13.5px;
+}
+.empty.row-empty { padding: 36px 16px; }
 
-/* ---------- Footer status bar + log ---------- */
-.log-panel { display: none; height: 190px; overflow: auto; background: var(--sunken); border-top: 1px solid var(--rule); padding: 10px 20px; font: 12px/1.6 var(--mono); white-space: pre-wrap; color: var(--ink-2); flex-shrink: 0; }
+/* ---------- Footer Status Bar & Console ---------- */
+.log-panel {
+    display: none;
+    height: 185px;
+    overflow: auto;
+    background: #090D16;
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    font: 12px/1.6 var(--mono);
+    white-space: pre-wrap;
+    color: #94A3B8;
+    flex-shrink: 0;
+}
 .log-panel.open { display: block; }
-.statusbar { height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px; border-top: 1px solid var(--rule-strong); background: var(--paper); font-size: 12px; color: var(--ink-2); }
+.statusbar {
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-surface);
+    font-size: 12px;
+    color: var(--text-muted);
+}
 .statusbar .left, .statusbar .right { display: flex; align-items: center; gap: 18px; min-width: 0; }
-.log-toggle { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink-2); }
+.log-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    color: var(--text-muted);
+    font-weight: 500;
+}
 .log-toggle span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.log-toggle:hover { color: var(--ink); }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); display: inline-block; margin-right: 6px; }
-.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
-.switch-wrap { display: flex; align-items: center; gap: 8px; }
-.switch { position: relative; width: 30px; height: 16px; border-radius: 8px; border: 1px solid var(--ink-2); background: transparent; transition: background .15s, border-color .15s; flex-shrink: 0; }
-.switch span { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); transition: transform .15s, background .15s; }
-.switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
-.switch[aria-checked="true"] span { transform: translateX(14px); background: var(--accent-ink); }
-.switch.busy { opacity: .5; pointer-events: none; }
+.log-toggle:hover { color: var(--text-primary); }
+.log-badge {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); display: inline-block; flex-shrink: 0; }
+.dot.ok { background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
+.dot.warn { background: var(--warn); }
 
-/* ---------- Dialogs ---------- */
-.backdrop { position: fixed; inset: 0; background: rgba(20, 18, 14, .55); display: none; align-items: flex-start; justify-content: center; padding: 6vh 16px 16px; z-index: 50; overflow-y: auto; }
+.switch-wrap { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--text-secondary); }
+.switch {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    transition: background 0.15s;
+    flex-shrink: 0;
+}
+.switch span {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease;
+}
+.switch[aria-checked="true"] { background: var(--primary); }
+.switch[aria-checked="true"] span { transform: translateX(14px); }
+.switch.busy { opacity: 0.5; pointer-events: none; }
+
+/* ---------- Modal Dialogs ---------- */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 6vh 16px 16px;
+    z-index: 50;
+    overflow-y: auto;
+}
 .backdrop.open { display: flex; }
-.sheet { width: 100%; max-width: 540px; background: var(--surface); border: 1px solid var(--ink); border-radius: 3px; box-shadow: 6px 6px 0 rgba(0,0,0,.25); display: flex; flex-direction: column; max-height: 88vh; }
-.sheet.wide { max-width: 760px; }
-.sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 24px 14px; border-bottom: 1px solid var(--rule); }
-.sheet-title { font: 600 22px/1.2 var(--serif); letter-spacing: -.01em; }
-.sheet-title small { font: 400 13px var(--sans); color: var(--ink-3); margin-left: 8px; letter-spacing: 0; }
-.sheet-body { padding: 18px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-.sheet-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--rule); background: var(--paper); }
-.close-x { font-size: 22px; line-height: 1; color: var(--ink-3); padding: 0 4px; }
-.close-x:hover { color: var(--ink); }
-.field label, .label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
-.field .hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
-.input { width: 100%; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; outline: none; }
-.input:focus { border-color: var(--ink); }
-textarea.input { resize: vertical; min-height: 90px; line-height: 1.5; }
-textarea.input.code { font: 12px/1.55 var(--mono); }
-.tabs { display: flex; gap: 22px; padding: 0 24px; border-bottom: 1px solid var(--rule); }
-.tabs button { padding: 11px 0; color: var(--ink-3); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.tabs button:hover { color: var(--ink); }
-.tabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
-.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; }
-.seg button { padding: 5px 12px; font-size: 12px; font-weight: 500; }
-.seg button + button { border-left: 1px solid var(--ink); }
-.seg button.on { background: var(--ink); color: var(--paper); }
+.sheet {
+    width: 100%;
+    max-width: 540px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-modal);
+    display: flex;
+    flex-direction: column;
+    max-height: 88vh;
+    overflow: hidden;
+}
+.sheet.wide { max-width: 780px; }
+.sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+}
+.sheet-title { font-weight: 650; font-size: 16px; letter-spacing: -0.015em; color: var(--text-primary); }
+.sheet-title small { font-weight: 450; font-size: 13px; color: var(--text-muted); margin-left: 8px; }
+.sheet-body { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+.sheet-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 13px 22px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+}
+.close-x {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--text-muted);
+}
+.close-x:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.field label, .label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+.field .hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+.input {
+    width: 100%;
+    background: var(--bg-app);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.12s, box-shadow 0.12s;
+}
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+textarea.input { resize: vertical; min-height: 92px; line-height: 1.55; }
+textarea.input.code { font: 12.5px/1.6 var(--mono); }
+
+.tabs { display: flex; gap: 20px; padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); }
+.tabs button {
+    padding: 11px 2px;
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 13px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+}
+.tabs button:hover { color: var(--text-primary); }
+.tabs button.on { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+
+.seg {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+}
+.seg button { padding: 4px 12px; font-size: 12.5px; font-weight: 500; color: var(--text-muted); border-radius: 6px; }
+.seg button.on { background: var(--primary); color: var(--primary-fg); font-weight: 600; }
+
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.pick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
-.pick input { margin-top: 4px; accent-color: var(--accent); }
-.pick .t { font-weight: 600; }
-.pick .d { font-size: 12px; color: var(--ink-3); }
-.pick .p { font: 11px/1.4 var(--mono); color: var(--ink-3); margin-top: 3px; }
-.pick .pct { margin-left: auto; font: 600 12px var(--sans); color: var(--accent); white-space: nowrap; }
-.pick.sel .t { color: var(--accent); }
-.bar { display: flex; height: 6px; background: var(--sunken); margin-top: 8px; }
+.pick {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+}
+.pick:hover { background: var(--bg-hover); }
+.pick.sel { border-color: var(--primary); background: var(--primary-soft); }
+.pick input { margin-top: 3px; accent-color: var(--primary); }
+.pick .t { font-weight: 600; font-size: 13.5px; color: var(--text-primary); }
+.pick .d { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.pick .p { font: 11.5px/1.45 var(--mono); color: var(--text-muted); margin-top: 5px; }
+.pick .pct {
+    margin-left: auto;
+    font-weight: 650;
+    font-size: 12px;
+    color: var(--primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--primary-border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.bar { display: flex; height: 8px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; margin-top: 4px; }
 .bar div { height: 100%; }
-.tpl { padding: 14px 0; border-bottom: 1px solid var(--rule); }
-.tpl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.tpl-name { font: 600 16px/1.3 var(--serif); }
-.tpl-desc { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
-.tpl-prev { margin-top: 8px; font: 11px/1.5 var(--mono); color: var(--ink-3); max-height: 3.1em; overflow: hidden; }
-.tpl-tools { display: flex; gap: 2px; flex-wrap: wrap; }
-.stat-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+
+.tpl {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-bottom: 8px;
+    background: var(--bg-app);
+}
+.tpl-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tpl-name { font-weight: 600; font-size: 14px; color: var(--text-primary); }
+.tpl-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+.tpl-prev {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    font: 11.5px/1.5 var(--mono);
+    color: var(--text-secondary);
+    max-height: 4.5em;
+    overflow: hidden;
+}
+.tpl-tools { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
 .stat-row:last-child { border-bottom: 0; }
-.stat-row span:first-child { color: var(--ink-3); }
-.section-title { font: 600 16px/1.2 var(--serif); margin-bottom: 4px; }
+.stat-row span:first-child { color: var(--text-muted); }
+.section-title { font-weight: 650; font-size: 14px; color: var(--text-primary); margin-bottom: 4px; }
 
 .mobile-nav { display: none; }
 
-/* ---------- Mobile ---------- */
-@media (max-width: 800px) {
+/* ---------- Mobile Responsive ---------- */
+@media (max-width: 820px) {
     .topbar { padding: 0 14px; }
-    .topbar .btn.quiet { padding: 7px 8px; }
-    .mobile-nav { display: flex; border-bottom: 1px solid var(--rule); background: var(--paper); flex-shrink: 0; }
-    .mobile-nav button { flex: 1; padding: 11px 0; font-weight: 500; color: var(--ink-3); border-bottom: 2px solid transparent; }
-    .mobile-nav button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+    .brand-badge { display: none; }
+    .mobile-nav {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-surface);
+        flex-shrink: 0;
+    }
+    .mobile-nav button {
+        flex: 1;
+        padding: 11px 0;
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--text-muted);
+        border-bottom: 2px solid transparent;
+    }
+    .mobile-nav button.on {
+        color: var(--primary);
+        font-weight: 600;
+        border-bottom-color: var(--primary);
+    }
     .sidebar { width: 100%; border-right: 0; }
     body.view-scans .stage { display: none; }
     body.view-detail .sidebar { display: none; }
-    .scan-head { padding: 18px 16px 0; }
-    .scan-title { font-size: 24px; }
-    .steps .v { font-size: 18px; }
-    .steps li { padding-right: 8px; }
-    .actions { padding: 12px 16px; }
+    .scan-head { padding: 16px; }
+    .scan-title { font-size: 18px; }
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .steps li { padding: 10px; }
+    .steps .v { font-size: 17px; }
+    .steps .l { display: none; }
     .note { margin: 12px 16px 0; }
-    .toolbar { padding: 12px 16px 0; }
-    .filters { gap: 14px; overflow-x: auto; }
+    .toolbar { padding: 12px 16px; }
+    .filters { width: 100%; overflow-x: auto; }
     .table-area { padding: 0 16px 24px; }
     table.leads, table.leads tbody, table.leads tr, table.leads td { display: block; width: 100%; }
     table.leads thead { display: none; }
-    tr.row { padding: 12px 0 10px; border-bottom: 1px solid var(--rule); position: relative; }
-    table.leads td { border: 0; padding: 1px 0; }
+    tr.row { padding: 12px 14px; border-bottom: 1px solid var(--border); position: relative; }
+    table.leads td { border: 0; padding: 2px 0; white-space: normal; }
     td.n { display: none; }
-    td.act { text-align: left; padding-top: 4px !important; }
-    tr.drawer td { padding: 14px 14px 16px; }
-    .letter-body { font-size: 15px; }
+    td.act { text-align: left; padding-top: 6px !important; }
+    tr.drawer td { padding: 12px 14px; }
     .statusbar { padding: 0 14px; }
     .statusbar .hide-m { display: none; }
     .sheet-body, .sheet-head, .sheet-foot { padding-left: 16px; padding-right: 16px; }
     .tabs { padding: 0 16px; }
-    .backdrop { padding-top: 3vh; }
+    .backdrop { padding-top: 2vh; }
 }
 </style>
 </head>
 <body class="view-detail">
 
 <header class="topbar">
-    <div class="wordmark">Lead <i>Pipeline</i></div>
+    <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <span>Outreach</span>
+        <span class="brand-badge">Pipeline</span>
+    </div>
     <div class="topbar-actions">
-        <button class="btn quiet" onclick="openTemplateModal('library')">Templates</button>
-        <button class="btn primary" onclick="openNewScanDialog()">New scan</button>
+        <button class="btn quiet" onclick="toggleTheme()" id="themeToggleBtn" title="Switch between Dark and Light mode">
+            <svg class="ico" id="themeIcon" viewBox="0 0 24 24"></svg>
+            <span id="themeLabel">Light</span>
+        </button>
+        <button class="btn" onclick="openTemplateModal('library')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Templates</span>
+        </button>
+        <button class="btn primary" onclick="openNewScanDialog()">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Campaign</span>
+        </button>
     </div>
 </header>
 
 <nav class="mobile-nav">
-    <button id="mBtnScans" onclick="setMobileTab('scans')">Scans (<span id="mCount">0</span>)</button>
+    <button id="mBtnScans" onclick="setMobileTab('scans')">Campaigns (<span id="mCount">0</span>)</button>
     <button id="mBtnDetail" class="on" onclick="setMobileTab('detail')">Leads</button>
 </nav>
 
 <div class="workspace">
     <aside class="sidebar">
         <div class="sidebar-head">
-            <span class="eyebrow">Scans <span id="jobTotalCount">0</span></span>
+            <span class="eyebrow">Campaigns <span class="count-pill" id="jobTotalCount">0</span></span>
             <button class="btn small quiet" id="mergeBtn" onclick="openMergeDialog()" disabled>Merge selected</button>
         </div>
         <div class="scan-list" id="sidebarJobList">
             <div class="empty row-empty"><span class="spinner"></span></div>
         </div>
     </aside>
-    <main class="stage" id="stageMain"><div class="empty"><span class="spinner"></span> Loading</div></main>
+    <main class="stage" id="stageMain"><div class="empty"><span class="spinner"></span> Loading workspace</div></main>
 </div>
 
 <div class="log-panel" id="terminalPanel"></div>
 <footer class="statusbar">
     <div class="left">
-        <button class="log-toggle" onclick="toggleTerminal()" title="Show or hide the activity log">
+        <button class="log-toggle" onclick="toggleTerminal()" title="Show or hide live pipeline logs">
             <span id="terminalStatusText">Activity log: idle</span>
-            <span id="terminalChevron">Show</span>
+            <span class="log-badge" id="terminalChevron">Console</span>
         </button>
     </div>
     <div class="right">
-        <span class="hide-m" id="gpuText">GPU memory: --</span>
-        <button class="log-toggle hide-m" onclick="openSystemModal()"><span class="dot" id="systemDot"></span><span id="systemText">Checking homeserver</span></button>
-        <span class="switch-wrap" title="Voice dictation (Whisper) shares the GPU with the AI writer. Turn it off while generating copy.">
-            <span>Dictation</span>
-            <button class="switch" id="whisperSwitch" role="switch" aria-checked="false" aria-label="Voice dictation" onclick="toggleWhisper(event)"><span></span></button>
+        <span class="hide-m" id="gpuText">VRAM: --</span>
+        <button class="log-toggle hide-m" onclick="openSystemModal()">
+            <span class="dot" id="systemDot"></span>
+            <span id="systemText">Checking homeserver</span>
+        </button>
+        <span class="switch-wrap" title="Voice dictation (Whisper) shares VRAM with the local Qwen 2.5 AI writer.">
+            <span>Whisper GPU</span>
+            <button class="switch" id="whisperSwitch" role="switch" aria-checked="false" aria-label="Whisper GPU voice dictation" onclick="toggleWhisper(event)"><span></span></button>
         </span>
     </div>
 </footer>
 
-<!-- New scan -->
+<!-- New Campaign Modal -->
 <div class="backdrop" id="newScanDialog">
     <div class="sheet">
-        <div class="sheet-head"><div class="sheet-title">New scan</div><button class="close-x" onclick="closeDialog('newScanDialog')" aria-label="Close">&times;</button></div>
+        <div class="sheet-head">
+            <div class="sheet-title">New Campaign</div>
+            <button class="close-x" onclick="closeDialog('newScanDialog')" aria-label="Close">&times;</button>
+        </div>
         <div class="sheet-body">
-            <div class="field"><label for="dlgName">Name <span class="muted" style="font-weight:400">(optional)</span></label><input class="input" id="dlgName" placeholder="Aberdeen driving schools"></div>
-            <div class="field"><label for="dlgQueries">Google Maps searches, one per line</label><textarea class="input" id="dlgQueries" placeholder="driving schools in aberdeen&#10;driving instructors in aberdeen"></textarea></div>
-            <div class="field"><label for="dlgStage">How far to run</label>
-                <select class="input" id="dlgStage">
-                    <option value="completed">Everything: places, emails, then outreach copy</option>
-                    <option value="web_scraped">Places and emails only</option>
-                    <option value="maps_scraped">Places only</option>
-                </select></div>
-            <div class="field"><label for="dlgOffload">Where Google Maps runs</label>
-                <select class="input" id="dlgOffload">
-                    <option value="none">This computer</option>
-                    <option value="maps">Homeserver (Docker); emails and copy stay local</option>
-                </select></div>
             <div class="field">
-                <div class="row-between"><span class="label" style="margin:0">Outreach template</span>
-                    <button type="button" class="btn small quiet" onclick="toggleNewScanTemplate()" id="newScanTemplateToggleText">Change</button></div>
+                <label for="dlgName">Campaign name <span class="muted" style="font-weight:400">(optional)</span></label>
+                <input class="input" id="dlgName" placeholder="e.g. Aberdeen Roofers — Q2 Giveaway">
+            </div>
+            <div class="field">
+                <label for="dlgQueries">Google Maps search queries <span class="muted" style="font-weight:400">(one per line)</span></label>
+                <textarea class="input" id="dlgQueries" placeholder="roofers in aberdeen&#10;roofing contractors aberdeenshire"></textarea>
+            </div>
+            <div class="field">
+                <label for="dlgStage">Pipeline target stage</label>
+                <select class="input" id="dlgStage">
+                    <option value="completed">Full sequence: Scrape Maps → Verify Emails → Write AI Copy</option>
+                    <option value="web_scraped">Places &amp; Verified Emails only (skip AI copy)</option>
+                    <option value="maps_scraped">Google Maps Places only</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="dlgOffload">Maps scraper runtime</label>
+                <select class="input" id="dlgOffload">
+                    <option value="none">Local workstation</option>
+                    <option value="maps">Homeserver Docker node (emails &amp; GPU copy stay local)</option>
+                </select>
+            </div>
+            <div class="field">
+                <div class="row-between">
+                    <span class="label" style="margin:0">Sequence template &amp; A/B split</span>
+                    <button type="button" class="btn small quiet" onclick="toggleNewScanTemplate()" id="newScanTemplateToggleText">Configure</button>
+                </div>
                 <div id="newScanTemplateSection" style="display:none; margin-top:10px">
                     <div class="seg" style="margin-bottom:10px">
-                        <button type="button" class="on" id="btnNewScanSingle" onclick="setNewScanMode('single')">One template</button>
-                        <button type="button" id="btnNewScanSplit" onclick="setNewScanMode('split')">Split test</button>
+                        <button type="button" class="on" id="btnNewScanSingle" onclick="setNewScanMode('single')">Single template</button>
+                        <button type="button" id="btnNewScanSplit" onclick="setNewScanMode('split')">A/B Split test</button>
                     </div>
                     <div id="newScanSingleContainer">
                         <select class="input" id="dlgTemplatePresetSelect" onchange="onNewScanPresetChange(this.value)"></select>
                         <textarea class="input code" id="dlgCustomTemplate" style="margin-top:8px"></textarea>
                     </div>
                     <div id="newScanSplitContainer" style="display:none">
-                        <div class="hint" id="newScanSplitSummary" style="margin-bottom:4px"></div>
+                        <div class="hint" id="newScanSplitSummary" style="margin-bottom:6px"></div>
                         <div id="newScanSplitList" style="max-height:200px; overflow-y:auto"></div>
                     </div>
                 </div>
-                <div class="hint" id="newScanDefaultHint">Uses the default conversion audit unless you change it.</div>
+                <div class="hint" id="newScanDefaultHint">Defaults to Conversion Audit unless configured above.</div>
             </div>
         </div>
-        <div class="sheet-foot"><button class="btn quiet" onclick="closeDialog('newScanDialog')">Cancel</button><button class="btn primary" onclick="submitNewScan()">Start scan</button></div>
+        <div class="sheet-foot">
+            <button class="btn quiet" onclick="closeDialog('newScanDialog')">Cancel</button>
+            <button class="btn primary" onclick="submitNewScan()">Launch campaign</button>
+        </div>
     </div>
 </div>
 
-<!-- Templates -->
+<!-- Templates & Split Test Modal -->
 <div class="backdrop" id="templateDialog">
     <div class="sheet wide">
-        <div class="sheet-head"><div class="sheet-title">Templates <small id="templateDialogJobBadge"></small></div><button class="close-x" onclick="closeDialog('templateDialog')" aria-label="Close">&times;</button></div>
+        <div class="sheet-head">
+            <div class="sheet-title">Templates &amp; A/B Split Testing <small id="templateDialogJobBadge"></small></div>
+            <button class="close-x" onclick="closeDialog('templateDialog')" aria-label="Close">&times;</button>
+        </div>
         <div class="tabs">
-            <button id="tabBtnActiveScan" class="on" onclick="switchTemplateTab('scan')">This scan</button>
-            <button id="tabBtnLibrary" onclick="switchTemplateTab('library')">Library (<span id="tplCount">0</span>)</button>
+            <button id="tabBtnActiveScan" class="on" onclick="switchTemplateTab('scan')">Active Campaign</button>
+            <button id="tabBtnLibrary" onclick="switchTemplateTab('library')">Template Library (<span id="tplCount">0</span>)</button>
         </div>
         <div class="sheet-body" id="tabActiveScan">
-            <div class="row-between"><span class="hint" style="font-size:13px;color:var(--ink-2)">How should this scan's outreach be written?</span>
-                <div class="seg"><button class="on" id="btnActiveScanSingle" onclick="setActiveScanMode('single')">One template</button><button id="btnActiveScanSplit" onclick="setActiveScanMode('split')">Split test</button></div></div>
+            <div class="row-between">
+                <span class="hint" style="font-size:13px;color:var(--text-secondary)">Select how outreach copy is generated for this campaign</span>
+                <div class="seg">
+                    <button class="on" id="btnActiveScanSingle" onclick="setActiveScanMode('single')">Single template</button>
+                    <button id="btnActiveScanSplit" onclick="setActiveScanMode('split')">A/B Split test</button>
+                </div>
+            </div>
             <div id="singleModeContainer">
-                <div class="field" style="margin-bottom:12px"><label>Start from a saved template</label><select class="input" id="singleTemplateSelect" onchange="onSelectSingleTemplate(this.value)"></select></div>
-                <div class="field"><label>Prompt structure</label><textarea class="input code" id="templateTextarea" style="min-height:150px"></textarea>
-                    <div class="hint">Placeholders in curly braces tell the AI what to fill in, e.g. {specific detail}. Options like {Love/Noticed} pick one.</div></div>
+                <div class="field" style="margin-bottom:12px">
+                    <label>Load from saved template</label>
+                    <select class="input" id="singleTemplateSelect" onchange="onSelectSingleTemplate(this.value)"></select>
+                </div>
+                <div class="field">
+                    <label>Prompt &amp; sequence structure</label>
+                    <textarea class="input code" id="templateTextarea" style="min-height:155px"></textarea>
+                    <div class="hint">Curly braces like <code>{specific detail}</code> instruct the AI what to personalize from the prospect's website.</div>
+                </div>
             </div>
             <div id="splitModeContainer" style="display:none">
-                <div class="section-title" id="splitSummaryText">Pick two or more templates</div>
-                <div class="hint" style="margin-bottom:2px">Leads are dealt out to the chosen templates in turn, and each lead is tagged with its variant in the table and the CSV export.</div>
+                <div class="section-title" id="splitSummaryText">Select 2 or more templates</div>
+                <div class="hint" style="margin-bottom:6px">Prospects are distributed evenly in round-robin order and tagged with their assigned variant in the table and CSV export.</div>
                 <div class="bar" id="splitVisualBar"></div>
-                <div id="splitVariantList" style="max-height:300px; overflow-y:auto; margin-top:6px"></div>
+                <div id="splitVariantList" style="max-height:310px; overflow-y:auto; margin-top:10px"></div>
             </div>
         </div>
         <div class="sheet-body" id="tabLibrary" style="display:none">
-            <div id="templateEditorCard" style="display:none; padding:16px; border:1px solid var(--ink); background:var(--paper)">
+            <div id="templateEditorCard" style="display:none; padding:16px; border:1px solid var(--primary-border); border-radius:10px; background:var(--bg-subtle)">
                 <div class="section-title" id="tplEditorTitle">New template</div>
                 <div style="display:flex; flex-direction:column; gap:12px; margin-top:10px">
-                    <div class="field"><label>Name</label><input class="input" id="tplEditName"></div>
-                    <div class="field"><label>Angle <span class="muted" style="font-weight:400">(a short note to yourself)</span></label><input class="input" id="tplEditDesc"></div>
+                    <div class="field"><label>Template name</label><input class="input" id="tplEditName" placeholder="e.g. Giveaway — Reputation Angle"></div>
+                    <div class="field"><label>Angle / Notes</label><input class="input" id="tplEditDesc" placeholder="Short description of the offer or hook"></div>
                     <div class="field"><label>Prompt structure</label><textarea class="input code" id="tplEditContent" style="min-height:130px"></textarea></div>
-                    <div style="display:flex; justify-content:flex-end; gap:8px"><button class="btn quiet" onclick="closeTemplateEditor()">Cancel</button><button class="btn primary" onclick="submitTemplateEditor()">Save template</button></div>
+                    <div style="display:flex; justify-content:flex-end; gap:8px">
+                        <button class="btn quiet" onclick="closeTemplateEditor()">Cancel</button>
+                        <button class="btn primary" onclick="submitTemplateEditor()">Save template</button>
+                    </div>
                 </div>
             </div>
-            <div class="row-between"><input class="input" style="max-width:260px" id="tplLibrarySearch" placeholder="Search templates" oninput="filterTemplateLibrary(this.value)"><button class="btn" onclick="openNewTemplateEditor()">New template</button></div>
+            <div class="row-between">
+                <input class="input" style="max-width:280px" id="tplLibrarySearch" placeholder="Filter templates..." oninput="filterTemplateLibrary(this.value)">
+                <button class="btn primary small" onclick="openNewTemplateEditor()">+ New template</button>
+            </div>
             <div id="templateCardList"></div>
         </div>
-        <div class="sheet-foot" id="templateModalFooter"><button class="btn quiet" onclick="closeDialog('templateDialog')">Close</button><button class="btn primary" id="btnSaveActiveScanConfig" onclick="saveActiveScanTemplateConfig()">Apply to this scan</button></div>
+        <div class="sheet-foot" id="templateModalFooter">
+            <button class="btn quiet" onclick="closeDialog('templateDialog')">Close</button>
+            <button class="btn primary" id="btnSaveActiveScanConfig" onclick="saveActiveScanTemplateConfig()">Save campaign configuration</button>
+        </div>
     </div>
 </div>
 
-<!-- Merge -->
+<!-- Merge Modal -->
 <div class="backdrop" id="mergeDialog">
     <div class="sheet">
-        <div class="sheet-head"><div class="sheet-title">Merge scans</div><button class="close-x" onclick="closeDialog('mergeDialog')" aria-label="Close">&times;</button></div>
-        <div class="sheet-body">
-            <div class="field"><label for="mergeName">Name for the combined scan</label><input class="input" id="mergeName"></div>
-            <div id="mergeSummary" style="font-size:13px;color:var(--ink-2)"></div>
+        <div class="sheet-head">
+            <div class="sheet-title">Merge Campaigns</div>
+            <button class="close-x" onclick="closeDialog('mergeDialog')" aria-label="Close">&times;</button>
         </div>
-        <div class="sheet-foot"><button class="btn quiet" onclick="closeDialog('mergeDialog')">Cancel</button><button class="btn primary" onclick="submitMerge()">Merge</button></div>
+        <div class="sheet-body">
+            <div class="field">
+                <label for="mergeName">Combined campaign name</label>
+                <input class="input" id="mergeName">
+            </div>
+            <div id="mergeSummary" style="font-size:13px;color:var(--text-secondary)"></div>
+        </div>
+        <div class="sheet-foot">
+            <button class="btn quiet" onclick="closeDialog('mergeDialog')">Cancel</button>
+            <button class="btn primary" onclick="submitMerge()">Merge &amp; deduplicate</button>
+        </div>
     </div>
 </div>
 
-<!-- System -->
+<!-- System Modal -->
 <div class="backdrop" id="systemDialog">
     <div class="sheet">
-        <div class="sheet-head"><div class="sheet-title">System</div><button class="close-x" onclick="closeDialog('systemDialog')" aria-label="Close">&times;</button></div>
+        <div class="sheet-head">
+            <div class="sheet-title">System &amp; GPU Diagnostics</div>
+            <button class="close-x" onclick="closeDialog('systemDialog')" aria-label="Close">&times;</button>
+        </div>
         <div class="sheet-body" id="systemDetails"></div>
-        <div class="sheet-foot"><button class="btn quiet" onclick="closeDialog('systemDialog')">Close</button></div>
+        <div class="sheet-foot">
+            <button class="btn quiet" onclick="closeDialog('systemDialog')">Close</button>
+        </div>
     </div>
 </div>
 
@@ -461,10 +1214,31 @@ let isUserTouching = false, pendingJobUpdate = null;
 let activeScanTemplateMode = 'single', activeScanSelectedVariantIds = new Set();
 let newScanTemplateMode = 'single', newScanSelectedVariantIds = new Set();
 let editingTemplateId = null, templateSearchFilter = '';
-const SPLIT_COLORS = ['#b4361b', '#2f6b3f', '#8a5f00', '#3b5b8c', '#6b4c8a', '#1f6f78'];
+const SPLIT_COLORS = ['#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4'];
 const $ = id => document.getElementById(id);
 
-/* Never re-render under a finger: this is what fixes the mobile scroll snap-back. */
+/* Theme Switcher */
+function syncThemeUI() {
+    const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+    const isDark = theme === 'dark';
+    const icon = $('themeIcon'), label = $('themeLabel');
+    if (icon) {
+        icon.innerHTML = isDark
+            ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+    if (label) label.textContent = isDark ? 'Light' : 'Dark';
+}
+function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('outreach_theme', next);
+    syncThemeUI();
+}
+syncThemeUI();
+
+/* Never re-render under a finger on mobile */
 window.addEventListener('touchstart', () => { isUserTouching = true; }, { passive: true });
 window.addEventListener('touchend', () => {
     isUserTouching = false;
@@ -497,7 +1271,7 @@ function normalizeJob(j) {
     const pick = (a, b, d) => j[a] !== undefined ? j[a] : (j[b] !== undefined ? j[b] : d);
     return {
         id: String(j.id || j.ID || ''),
-        name: j.name || j.Name || 'Untitled scan',
+        name: j.name || j.Name || 'Untitled campaign',
         created_at: j.created_at || j.CreatedAt || '',
         queries: j.queries || j.Queries || [],
         target_stage: j.target_stage || j.TargetStage || 'completed',
@@ -523,19 +1297,19 @@ function setMobileTab(tab) {
 }
 
 async function init() {
-    loadSystemDiagnostics();           // slow SSH health check: never block the UI on it
+    loadSystemDiagnostics();
     loadWhisperStatus();
     await Promise.all([loadTemplates(), loadJobs()]);
     startPolling();
 }
 
-/* ---------- System & dictation ---------- */
+/* ---------- System & Whisper Dictation ---------- */
 async function loadSystemDiagnostics() {
     try {
         systemCache = await (await fetch('/api/system/status')).json();
         const up = systemCache.homeserver_status && systemCache.homeserver_status.startsWith('Available');
         $('systemDot').className = 'dot ' + (up ? 'ok' : 'warn');
-        $('systemText').textContent = up ? 'Homeserver online' : 'Homeserver offline, running locally';
+        $('systemText').textContent = up ? 'Homeserver online' : 'Local mode (Homeserver offline)';
         if (systemCache.whisper) { whisperCache = systemCache.whisper; updateWhisperUI(); }
     } catch (e) { console.error(e); }
 }
@@ -547,9 +1321,9 @@ function updateWhisperUI() {
     const sw = $('whisperSwitch');
     sw.setAttribute('aria-checked', whisperCache.running ? 'true' : 'false');
     sw.classList.remove('busy');
-    sw.title = whisperCache.running ? 'Dictation is on (PID ' + whisperCache.pid + '). Click to turn off.' : 'Dictation is off. Click to turn on.';
+    sw.title = whisperCache.running ? 'Whisper Dictation is ON (PID ' + whisperCache.pid + '). Click to stop.' : 'Whisper Dictation is OFF. Click to start.';
     if (whisperCache.vram_total_mb) {
-        $('gpuText').textContent = 'GPU memory: ' + (whisperCache.vram_free_mb / 1024).toFixed(1) + ' GB free of ' + (whisperCache.vram_total_mb / 1024).toFixed(0);
+        $('gpuText').textContent = 'VRAM: ' + (whisperCache.vram_free_mb / 1024).toFixed(1) + ' / ' + (whisperCache.vram_total_mb / 1024).toFixed(0) + ' GB free';
     }
 }
 async function toggleWhisper(e) {
@@ -561,7 +1335,7 @@ async function toggleWhisper(e) {
         if (activeJobId) await refreshActiveJob();
         if ($('systemDialog').classList.contains('open')) openSystemModal();
     } catch (err) {
-        alert('Could not switch dictation: ' + err.message);
+        alert('Could not toggle Whisper dictation: ' + err.message);
         await loadWhisperStatus();
     }
 }
@@ -570,31 +1344,31 @@ function openSystemModal() {
     const up = s.homeserver_status && s.homeserver_status.startsWith('Available');
     $('systemDetails').innerHTML = `
         <div>
-            <div class="section-title">Homeserver</div>
-            <div class="stat-row"><span>Address</span><span class="mono">${escapeHtml(s.homeserver_user || 'daniel')}@${escapeHtml(s.homeserver_host || '')}</span></div>
-            <div class="stat-row"><span>Status</span><span>${up ? 'Online' : 'Offline. Maps scraping falls back to this computer'}</span></div>
+            <div class="section-title">Homeserver Node</div>
+            <div class="stat-row"><span>SSH Endpoint</span><span class="mono">${escapeHtml(s.homeserver_user || 'daniel')}@${escapeHtml(s.homeserver_host || '')}</span></div>
+            <div class="stat-row"><span>Status</span><span>${up ? 'Online' : 'Offline — Maps scraping runs locally'}</span></div>
         </div>
         <div>
-            <div class="section-title">AI writer</div>
-            <div class="stat-row"><span>Model</span><span>${escapeHtml(s.local_model || 'qwen2.5:7b')}</span></div>
-            <div class="stat-row"><span>GPU memory</span><span>${w.vram_free_mb ? (w.vram_free_mb / 1024).toFixed(1) + ' GB free of ' + (w.vram_total_mb / 1024).toFixed(0) + ' GB' : 'Unknown'}</span></div>
+            <div class="section-title">Local AI Engine</div>
+            <div class="stat-row"><span>Model</span><span class="mono">${escapeHtml(s.local_model || 'qwen2.5:7b')}</span></div>
+            <div class="stat-row"><span>GPU Memory</span><span>${w.vram_free_mb ? (w.vram_free_mb / 1024).toFixed(1) + ' GB free of ' + (w.vram_total_mb / 1024).toFixed(0) + ' GB' : 'Unknown'}</span></div>
         </div>
         <div>
-            <div class="row-between"><div class="section-title">Voice dictation</div>
-                <button class="btn small ${w.running ? '' : 'primary'}" onclick="toggleWhisper(event)">${w.running ? 'Turn off' : 'Turn on'}</button></div>
-            <div class="stat-row"><span>Status</span><span>${w.running ? 'Running, PID ' + w.pid + (w.memory_mb ? ', ' + w.memory_mb + ' MB' : '') : 'Off'}</span></div>
-            <div class="hint" style="font-size:12px;color:var(--ink-3)">Whisper holds roughly 1.8 GB of GPU memory while running. Turn it off before writing copy for the best speed.</div>
+            <div class="row-between"><div class="section-title">Whisper GPU Voice Dictation</div>
+                <button class="btn small ${w.running ? '' : 'primary'}" onclick="toggleWhisper(event)">${w.running ? 'Stop Whisper' : 'Start Whisper'}</button></div>
+            <div class="stat-row"><span>Process</span><span>${w.running ? 'Running (PID ' + w.pid + (w.memory_mb ? ', ' + w.memory_mb + ' MB VRAM' : '') + ')' : 'Stopped'}</span></div>
+            <div class="hint" style="font-size:12px;color:var(--text-muted)">Whisper reserves ~1.8 GB VRAM while active. Pause it during Stage 3 AI generation for maximum throughput.</div>
         </div>
         <div>
-            <div class="section-title">Totals</div>
-            <div class="stat-row"><span>Leads</span><span>${s.total_unique_leads || 0}</span></div>
-            <div class="stat-row"><span>Emails found</span><span>${s.total_emails_found || 0}</span></div>
-            <div class="stat-row"><span>Outreach written</span><span>${s.total_icebreakers || 0}</span></div>
+            <div class="section-title">Workspace Totals</div>
+            <div class="stat-row"><span>Total Unique Leads</span><span>${s.total_unique_leads || 0}</span></div>
+            <div class="stat-row"><span>Verified Emails</span><span>${s.total_emails_found || 0}</span></div>
+            <div class="stat-row"><span>Sequences Written</span><span>${s.total_icebreakers || 0}</span></div>
         </div>`;
     $('systemDialog').classList.add('open');
 }
 
-/* ---------- Scans ---------- */
+/* ---------- Campaigns ---------- */
 async function loadJobs() {
     try {
         allJobs = ((await (await fetch('/api/jobs')).json()) || []).map(normalizeJob);
@@ -607,26 +1381,28 @@ async function loadJobs() {
     } catch (e) { console.error(e); }
 }
 function stateOf(job) {
-    if (job.status === 'running') return ['Running', 'live'];
-    if (job.status === 'failed') return ['Failed', 'live'];
-    if (job.current_stage === 'completed') return ['Complete', 'done'];
-    if (job.current_stage === 'web_scraped') return ['Ready for copy', ''];
-    if (job.current_stage === 'maps_scraped') return ['Ready to crawl', ''];
-    return ['New', ''];
+    if (job.status === 'running') return ['Active', 'live'];
+    if (job.status === 'failed') return ['Error', 'live'];
+    if (job.current_stage === 'completed') return ['Completed', 'done'];
+    if (job.current_stage === 'web_scraped') return ['Emails Ready', ''];
+    if (job.current_stage === 'maps_scraped') return ['Maps Scraped', ''];
+    return ['Draft', ''];
 }
 function renderSidebar() {
     const box = $('sidebarJobList');
-    if (!allJobs.length) { box.innerHTML = '<div class="empty">No scans yet.<br>Start one with New scan.</div>'; return; }
+    if (!allJobs.length) { box.innerHTML = '<div class="empty">No campaigns yet.<br>Click New Campaign to start.</div>'; return; }
     const prev = box.scrollTop;
     box.innerHTML = allJobs.map(job => {
         const [label, cls] = stateOf(job);
         return `<div class="scan ${job.id === activeJobId ? 'active' : ''}" onclick="selectJob('${job.id}')" role="button" tabindex="0">
             <div class="scan-top">
-                <input type="checkbox" ${selectedJobIds.has(job.id) ? 'checked' : ''} onclick="toggleSelect(event,'${job.id}')" aria-label="Select for merge">
+                <input type="checkbox" ${selectedJobIds.has(job.id) ? 'checked' : ''} onclick="toggleSelect(event,'${job.id}')" aria-label="Select campaign for merge">
                 <div class="scan-name" title="${escapeHtml(job.name)}">${escapeHtml(job.name)}</div>
             </div>
-            <div class="scan-meta"><span>${job.lead_count} leads</span><span>${job.email_count} emails</span><span>${formatDate(job.created_at)}</span></div>
-            <div class="scan-state ${cls}">${job.status === 'running' ? '<span class="spinner"></span>' : ''}${label}</div>
+            <div class="scan-bottom">
+                <div class="scan-meta"><span>${job.lead_count} leads</span><span>${job.email_count} emails</span></div>
+                <span class="status-pill ${cls}">${job.status === 'running' ? '<span class="spinner"></span>' : ''}${label}</span>
+            </div>
         </div>`;
     }).join('');
     box.scrollTop = prev;
@@ -640,7 +1416,7 @@ async function selectJob(id) {
     activeJobId = id;
     renderSidebar();
     await refreshActiveJob();
-    if (window.innerWidth <= 800) setMobileTab('detail');
+    if (window.innerWidth <= 820) setMobileTab('detail');
 }
 async function refreshActiveJob() {
     if (!activeJobId) return;
@@ -653,7 +1429,7 @@ async function refreshActiveJob() {
 
 function renderStage(job) {
     const box = $('stageMain');
-    if (!job) { box.innerHTML = '<div class="empty">Choose a scan on the left to see its leads.</div>'; return; }
+    if (!job) { box.innerHTML = '<div class="empty">Select a campaign from the sidebar to view leads and sequences.</div>'; return; }
     currentJob = job;
     if (isUserTouching) { pendingJobUpdate = job; return; }
 
@@ -671,50 +1447,83 @@ function renderStage(job) {
     const aiDone = stage === 'completed';
     const offloaded = job.offload === 'maps' || job.offload === 'server';
     const stepCls = (done, live) => done ? 'done' : (live ? 'live' : '');
+    const [statusLabel, statusCls] = stateOf(job);
+
+    const emailRate = job.lead_count > 0 ? Math.round((job.email_count / job.lead_count) * 100) + '%' : '0%';
+    const copyRate = job.lead_count > 0 ? Math.round((job.ai_count / job.lead_count) * 100) + '%' : '0%';
 
     let primary;
-    if (running) primary = '<button class="btn primary" disabled><span class="spinner"></span> Working</button>';
-    else if (stage === 'maps_scraped') primary = `<button class="btn primary" onclick="advanceStage('web_scraped')">Find emails</button><button class="btn" onclick="advanceStage('completed')">Find emails and write copy</button>`;
-    else if (stage === 'web_scraped') primary = `<button class="btn primary" onclick="advanceStage('completed')">Write outreach copy</button>`;
-    else if (stage === 'completed') primary = `<button class="btn" onclick="advanceStage('completed')">Write missing copy</button>`;
-    else primary = `<button class="btn primary" onclick="advanceStage('completed')">Run pipeline</button>`;
+    if (running) primary = '<button class="btn primary" disabled><span class="spinner"></span> Running sequence</button>';
+    else if (stage === 'maps_scraped') primary = `<button class="btn primary" onclick="advanceStage('web_scraped')"><svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Crawl Emails</span></button><button class="btn" onclick="advanceStage('completed')">Crawl &amp; Write Copy</button>`;
+    else if (stage === 'web_scraped') primary = `<button class="btn primary" onclick="advanceStage('completed')"><svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Generate AI Sequences</span></button>`;
+    else if (stage === 'completed') primary = `<button class="btn" onclick="advanceStage('completed')"><svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Generate Missing Copy</span></button>`;
+    else primary = `<button class="btn primary" onclick="advanceStage('completed')"><svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Start Campaign</span></button>`;
 
     const split = job.template_variants && job.template_variants.length > 1;
     const w = whisperCache && whisperCache.running;
 
     box.innerHTML = `
     <div class="scan-head">
-        <h1 class="scan-title">${escapeHtml(job.name)}</h1>
-        <div class="scan-sub">
-            <span>Started ${formatDate(job.created_at)}</span>
-            <span>Scan <code>${job.id}</code></span>
-            <label>Maps runs on <select onchange="updateOffload('${job.id}', this.value)">
-                <option value="none" ${!offloaded ? 'selected' : ''}>this computer</option>
-                <option value="maps" ${offloaded ? 'selected' : ''}>the homeserver</option></select></label>
+        <div class="scan-head-top">
+            <div class="scan-title-group">
+                <div class="scan-title-row">
+                    <h1 class="scan-title">${escapeHtml(job.name)}</h1>
+                    <span class="status-pill ${statusCls}">${running ? '<span class="spinner"></span>' : ''}${statusLabel}</span>
+                </div>
+                <div class="scan-sub">
+                    <span>Created ${formatDate(job.created_at)}</span>
+                    <span>ID <code>${job.id}</code></span>
+                    <label>Maps node: <select onchange="updateOffload('${job.id}', this.value)">
+                        <option value="none" ${!offloaded ? 'selected' : ''}>Local PC</option>
+                        <option value="maps" ${offloaded ? 'selected' : ''}>Homeserver Docker</option></select></label>
+                </div>
+            </div>
+            <div class="actions">
+                ${primary}
+                <button class="btn" onclick="openTemplateModal('scan')">
+                    <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                    <span>A/B Split &amp; Templates</span>
+                </button>
+                <button class="btn quiet" onclick="exportData('csv')" title="Export CSV">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>CSV</span>
+                </button>
+                <button class="btn quiet" onclick="exportData('json')" title="Export JSON">JSON</button>
+                <button class="btn danger icon-btn" onclick="deleteScan('${job.id}')" title="Delete campaign" aria-label="Delete campaign">
+                    <svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+            </div>
         </div>
         <ol class="steps">
-            <li class="${stepCls(mapsDone, running && !mapsDone)}"><span class="k">1. Places</span><span class="v">${job.lead_count}</span><span class="l">from Google Maps</span></li>
-            <li class="${stepCls(webDone, running && stage === 'maps_scraped')}"><span class="k">2. Emails</span><span class="v">${job.email_count}</span><span class="l">found on websites</span></li>
-            <li class="${stepCls(aiDone, running && stage === 'web_scraped')}"><span class="k">3. Copy</span><span class="v">${job.ai_count}</span><span class="l">messages written</span></li>
+            <li class="${stepCls(mapsDone, running && !mapsDone)}">
+                <div class="step-top"><span class="k">1. Prospects Discovered</span><span class="step-pct">Maps</span></div>
+                <span class="v">${job.lead_count}</span>
+                <span class="l">Unique businesses scraped</span>
+            </li>
+            <li class="${stepCls(webDone, running && stage === 'maps_scraped')}">
+                <div class="step-top"><span class="k">2. Verified Emails</span><span class="step-pct">${emailRate}</span></div>
+                <span class="v">${job.email_count}</span>
+                <span class="l">Extracted from company sites</span>
+            </li>
+            <li class="${stepCls(aiDone, running && stage === 'web_scraped')}">
+                <div class="step-top"><span class="k">3. Sequences Ready</span><span class="step-pct">${copyRate}</span></div>
+                <span class="v">${job.ai_count}</span>
+                <span class="l">Personalized by Qwen 2.5 7B</span>
+            </li>
         </ol>
     </div>
-    <div class="actions">
-        ${primary}
-        <button class="btn quiet" onclick="openTemplateModal('scan')">Template &amp; split test</button>
-        <span class="grow"></span>
-        <button class="btn quiet" onclick="exportData('csv')">Export CSV</button>
-        <button class="btn quiet" onclick="exportData('json')">Export JSON</button>
-        <button class="btn danger" onclick="deleteScan('${job.id}')">Delete</button>
-    </div>
-    ${split ? `<div class="note"><span><strong>Split test running.</strong> ${job.template_variants.length} templates, about ${(100 / job.template_variants.length).toFixed(0)}% each: ${job.template_variants.map(v => escapeHtml(v.name)).join('; ')}</span></div>` : ''}
-    ${w ? `<div class="note warn"><span><strong>Dictation is using the GPU.</strong> Turn it off so the AI writer gets the full 6 GB.</span><button class="btn small" onclick="toggleWhisper(event)">Turn off dictation</button></div>` : ''}
+    ${split ? `<div class="note"><span><strong>A/B Split Test Active:</strong> ${job.template_variants.length} variants (~${(100 / job.template_variants.length).toFixed(0)}% each) — ${job.template_variants.map(v => escapeHtml(v.name)).join(' · ')}</span><button class="btn small" onclick="openTemplateModal('scan')">Edit split</button></div>` : ''}
+    ${w ? `<div class="note warn"><span><strong>Whisper Dictation is holding GPU VRAM.</strong> Pause it before running Stage 3 so Qwen 2.5 gets the full 6 GB VRAM.</span><button class="btn small" onclick="toggleWhisper(event)">Pause Whisper</button></div>` : ''}
     <div class="toolbar">
-        <div class="search-box"><input type="search" placeholder="Search company, email, domain" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)"></div>
+        <div class="search-box">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" placeholder="Search company, domain, email, or variant..." value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
+        </div>
         <div class="filters">
-            <button class="${activeFilter === 'all' ? 'on' : ''}" onclick="setLeadFilter('all')">All ${leads.length}</button>
-            <button class="${activeFilter === 'emails' ? 'on' : ''}" onclick="setLeadFilter('emails')">With email ${job.email_count}</button>
-            <button class="${activeFilter === 'names' ? 'on' : ''}" onclick="setLeadFilter('names')">With name</button>
-            <button class="${activeFilter === 'ai' ? 'on' : ''}" onclick="setLeadFilter('ai')">With copy</button>
+            <button class="${activeFilter === 'all' ? 'on' : ''}" onclick="setLeadFilter('all')">All (${leads.length})</button>
+            <button class="${activeFilter === 'emails' ? 'on' : ''}" onclick="setLeadFilter('emails')">Has Email (${job.email_count})</button>
+            <button class="${activeFilter === 'names' ? 'on' : ''}" onclick="setLeadFilter('names')">Named Contact</button>
+            <button class="${activeFilter === 'ai' ? 'on' : ''}" onclick="setLeadFilter('ai')">Sequence Ready (${job.ai_count})</button>
         </div>
     </div>
     <div class="table-area">${renderTable(filtered)}</div>`;
@@ -746,38 +1555,40 @@ function filterLeads(leads) {
 }
 
 function renderTable(leads) {
-    if (!leads.length) return '<div class="empty">Nothing matches that search or filter.</div>';
-    const dash = '<span class="muted">&ndash;</span>';
-    return `<table class="leads">
+    if (!leads.length) return '<div class="table-card"><div class="empty">No prospects match the current filter.</div></div>';
+    const dash = '<span class="muted">&mdash;</span>';
+    return `<div class="table-card"><table class="leads">
         <colgroup><col class="col-n"><col class="col-co"><col class="col-web"><col class="col-em"><col class="col-ph"><col class="col-ct"><col class="col-ac"></colgroup>
         <thead><tr><th>#</th><th>Company</th><th>Website</th><th>Email</th><th>Phone</th><th>Contact</th><th></th></tr></thead>
         <tbody>${leads.map((l, i) => {
             const open = openDrawerIds.has(l.id);
             const letter = l.icebreaker ? `<div class="letter">
                 <div class="letter-head">
-                    <span class="eyebrow">Outreach copy</span>
-                    ${l.template_variant ? `<span class="tag">${escapeHtml(l.template_variant)}</span>` : ''}
-                    <button class="btn small" onclick="copyText(event, ${escapeHtml(JSON.stringify(l.icebreaker))})">Copy</button>
+                    <div class="letter-head-left">
+                        <span class="eyebrow">Personalized Sequence</span>
+                        ${l.template_variant ? `<span class="tag">${escapeHtml(l.template_variant)}</span>` : ''}
+                    </div>
+                    <button class="btn small" onclick="copyText(event, ${escapeHtml(JSON.stringify(l.icebreaker))})">Copy email</button>
                 </div>
                 <div class="letter-body">${escapeHtml(l.icebreaker)}</div></div>`
-                : '<div class="muted" style="font-style:italic">No outreach written for this lead yet.</div>';
+                : '<div class="muted">No outreach sequence generated for this prospect yet.</div>';
             return `<tr class="row" id="row_${l.id}" onclick="toggleDrawer('${l.id}')">
                 <td class="n">${i + 1}</td>
-                <td><div class="co">${escapeHtml(l.company_name)}</div>${l.template_variant ? `<span class="tag" title="Split test variant">${escapeHtml(l.template_variant)}</span>` : ''}</td>
-                <td class="web">${l.website ? `<a href="${escapeHtml(l.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(l.domain || l.website)}</a>` : dash}</td>
+                <td><div class="co-wrap"><span class="co" title="${escapeHtml(l.company_name)}">${escapeHtml(l.company_name)}</span>${l.template_variant ? `<span class="tag" title="Split test variant: ${escapeHtml(l.template_variant)}">${escapeHtml(l.template_variant)}</span>` : ''}</div></td>
+                <td class="web">${l.website ? `<a href="${escapeHtml(l.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><span>${escapeHtml(l.domain || l.website)}</span></a>` : dash}</td>
                 <td class="mono">${l.email ? escapeHtml(l.email) : dash}</td>
                 <td class="mono">${l.phone ? escapeHtml(l.phone) : dash}</td>
-                <td>${l.first_name ? escapeHtml(l.first_name) : '<span class="muted">Generic</span>'}</td>
-                <td class="act"><button onclick="event.stopPropagation(); toggleDrawer('${l.id}')">${l.icebreaker ? (open ? 'Hide copy' : 'Read copy') : 'Details'}</button></td>
+                <td>${l.first_name ? `<span class="contact-pill">${escapeHtml(l.first_name)}</span>` : '<span class="muted">Generic</span>'}</td>
+                <td class="act"><button class="${l.icebreaker ? '' : 'muted-btn'}" onclick="event.stopPropagation(); toggleDrawer('${l.id}')">${l.icebreaker ? (open ? 'Hide copy' : 'View copy') : 'Preview'}</button></td>
             </tr>
             <tr class="drawer ${open ? 'open' : ''}" id="drawer_${l.id}"><td colspan="7">${letter}</td></tr>`;
-        }).join('')}</tbody></table>`;
+        }).join('')}</tbody></table></div>`;
 }
 function toggleDrawer(id) {
     openDrawerIds.has(id) ? openDrawerIds.delete(id) : openDrawerIds.add(id);
     const d = $('drawer_' + id), r = $('row_' + id);
     if (d) d.classList.toggle('open', openDrawerIds.has(id));
-    if (r) { const b = r.querySelector('.act button'); if (b) b.textContent = b.textContent.replace(/^(Read|Hide) copy$/, openDrawerIds.has(id) ? 'Hide copy' : 'Read copy'); }
+    if (r) { const b = r.querySelector('.act button'); if (b) b.textContent = b.textContent.replace(/^(View|Hide) copy$/, openDrawerIds.has(id) ? 'Hide copy' : 'View copy'); }
 }
 function onSearch(v) { searchQuery = v; refreshActiveJob(); }
 function setLeadFilter(f) { activeFilter = f; refreshActiveJob(); }
@@ -792,34 +1603,34 @@ async function updateOffload(id, offload) {
     try {
         await fetch('/api/jobs/' + id + '/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offload }) });
         await refreshActiveJob(); await loadJobs();
-    } catch (e) { alert('Could not change where Maps runs: ' + e.message); }
+    } catch (e) { alert('Could not update runtime node: ' + e.message); }
 }
 async function advanceStage(stage) {
     if (!activeJobId) return;
     try {
         await fetch('/api/jobs/' + activeJobId + '/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target_stage: stage }) });
         await refreshActiveJob(); await loadJobs();
-    } catch (e) { alert('Could not start: ' + e.message); }
+    } catch (e) { alert('Could not start stage: ' + e.message); }
 }
 function exportData(f) { if (activeJobId) window.location.href = '/api/jobs/' + activeJobId + '/export?format=' + f; }
 async function deleteScan(id) {
-    if (!confirm('Delete this scan and all of its leads? This cannot be undone.')) return;
+    if (!confirm('Delete this campaign and all associated leads? This cannot be undone.')) return;
     await fetch('/api/jobs/' + id, { method: 'DELETE' });
     activeJobId = null;
     await loadJobs();
-    if (window.innerWidth <= 800) setMobileTab('scans');
+    if (window.innerWidth <= 820) setMobileTab('scans');
 }
 
 /* ---------- Dialogs ---------- */
 function openNewScanDialog() { populateNewScanTemplates(); $('newScanDialog').classList.add('open'); }
 function closeDialog(id) {
     $(id).classList.remove('open');
-    if (id === 'newScanDialog') { $('newScanTemplateSection').style.display = 'none'; $('newScanTemplateToggleText').textContent = 'Change'; }
+    if (id === 'newScanDialog') { $('newScanTemplateSection').style.display = 'none'; $('newScanTemplateToggleText').textContent = 'Configure'; }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.backdrop.open').forEach(b => closeDialog(b.id)); });
 document.querySelectorAll('.backdrop').forEach(b => b.addEventListener('mousedown', e => { if (e.target === b) closeDialog(b.id); }));
 
-/* ---------- Templates ---------- */
+/* ---------- Templates & A/B Split ---------- */
 async function loadTemplates() {
     try {
         allTemplates = (await (await fetch('/api/templates')).json()) || [];
@@ -834,7 +1645,7 @@ function openTemplateModal(tab) {
 }
 function switchTemplateTab(tab) {
     const job = getActiveJob();
-    $('templateDialogJobBadge').textContent = job && tab === 'scan' ? job.name : '';
+    $('templateDialogJobBadge').textContent = job && tab === 'scan' ? '— ' + job.name : '';
     const scan = tab === 'scan';
     $('tabBtnActiveScan').classList.toggle('on', scan);
     $('tabBtnLibrary').classList.toggle('on', !scan);
@@ -874,7 +1685,7 @@ function renderSplitVariantList() {
             <div><div class="t">${escapeHtml(t.name)}</div><div class="d">${escapeHtml(t.description || '')}</div><div class="p">${escapeHtml(t.content.slice(0, 120))}&hellip;</div></div>
             ${on ? `<span class="pct">${pct}%</span>` : ''}</label>`;
     }).join('');
-    $('splitSummaryText').textContent = n < 2 ? (n ? 'Pick one more template' : 'Pick two or more templates') : n + ' templates, about ' + pct + '% of leads each';
+    $('splitSummaryText').textContent = n < 2 ? (n ? 'Select 1 more template to enable A/B split' : 'Select 2 or more templates') : `${n} active variants (~${pct}% of prospects each)`;
     let i = 0;
     $('splitVisualBar').innerHTML = [...activeScanSelectedVariantIds].map(() => `<div style="width:${100 / n}%;background:${SPLIT_COLORS[i++ % SPLIT_COLORS.length]}"></div>`).join('');
 }
@@ -884,14 +1695,14 @@ function renderTemplateLibrary() {
     const q = (templateSearchFilter || '').toLowerCase().trim();
     const list = allTemplates.filter(t => !q || t.name.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q) || t.content.toLowerCase().includes(q));
     const job = getActiveJob();
-    if (!list.length) { $('templateCardList').innerHTML = '<div class="empty row-empty">No templates match.</div>'; return; }
+    if (!list.length) { $('templateCardList').innerHTML = '<div class="empty row-empty">No templates match your search.</div>'; return; }
     $('templateCardList').innerHTML = list.map(t => {
         const inUse = job && ((job.template_variants || []).some(v => v.id === t.id || v.name === t.name) || (job.custom_template && job.custom_template.trim() === t.content.trim()));
         return `<div class="tpl">
             <div class="tpl-top">
-                <div><span class="tpl-name">${escapeHtml(t.name)}</span>${t.is_default ? ' <span class="tag">Default</span>' : ''}${inUse ? ' <span class="tag">In use here</span>' : ''}</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="tpl-name">${escapeHtml(t.name)}</span>${t.is_default ? '<span class="tag">Default</span>' : ''}${inUse ? '<span class="status-pill done">Active</span>' : ''}</div>
                 <div class="tpl-tools">
-                    ${activeJobId ? `<button class="btn small quiet" onclick="applyTemplateToActiveJob('${t.id}')">Use for this scan</button>` : ''}
+                    ${activeJobId ? `<button class="btn small quiet" onclick="applyTemplateToActiveJob('${t.id}')">Use on campaign</button>` : ''}
                     <button class="btn small quiet" onclick="openTemplateEditor('${t.id}')">Edit</button>
                     <button class="btn small quiet" onclick="duplicateTemplate('${t.id}')">Duplicate</button>
                     ${t.is_default ? '' : `<button class="btn small danger" onclick="deleteTemplateFromLibrary('${t.id}')">Delete</button>`}
@@ -913,11 +1724,11 @@ function openTemplateEditor(id) { const t = allTemplates.find(x => x.id === id);
 function closeTemplateEditor() { editingTemplateId = null; $('templateEditorCard').style.display = 'none'; }
 async function submitTemplateEditor() {
     const body = { name: $('tplEditName').value.trim(), description: $('tplEditDesc').value.trim(), content: $('tplEditContent').value.trim() };
-    if (!body.name || !body.content) { alert('A template needs a name and a prompt structure.'); return; }
+    if (!body.name || !body.content) { alert('Please provide both a template name and prompt structure.'); return; }
     try {
         await fetch(editingTemplateId ? '/api/templates/' + editingTemplateId : '/api/templates', { method: editingTemplateId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         closeTemplateEditor(); await loadTemplates(); renderTemplateLibrary();
-    } catch (e) { alert('Could not save: ' + e.message); }
+    } catch (e) { alert('Could not save template: ' + e.message); }
 }
 async function duplicateTemplate(id) {
     const t = allTemplates.find(x => x.id === id); if (!t) return;
@@ -927,7 +1738,7 @@ async function duplicateTemplate(id) {
 async function deleteTemplateFromLibrary(id) {
     const t = allTemplates.find(x => x.id === id); if (!t) return;
     if (t.is_default) { alert('The default template cannot be deleted.'); return; }
-    if (!confirm('Delete the template "' + t.name + '"?')) return;
+    if (!confirm('Delete template "' + t.name + '"?')) return;
     const res = await fetch('/api/templates/' + id, { method: 'DELETE' });
     if (!res.ok) { alert(await res.text()); return; }
     await loadTemplates(); renderTemplateLibrary();
@@ -946,18 +1757,18 @@ async function saveActiveScanTemplateConfig() {
         if (activeScanTemplateMode === 'single') {
             await postConfig({ custom_template: $('templateTextarea').value.trim(), template_variants: [] });
         } else {
-            if (activeScanSelectedVariantIds.size < 2) { alert('Pick at least two templates for a split test, or switch to One template.'); return; }
+            if (activeScanSelectedVariantIds.size < 2) { alert('Select at least 2 templates for an A/B split test, or switch to Single template.'); return; }
             const variants = [...activeScanSelectedVariantIds].map(id => allTemplates.find(t => t.id === id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, content: t.content }));
             await postConfig({ custom_template: '', template_variants: variants });
         }
-    } catch (e) { alert('Could not save: ' + e.message); }
+    } catch (e) { alert('Could not save configuration: ' + e.message); }
 }
 
-/* New scan template picker */
+/* New campaign template picker */
 function toggleNewScanTemplate() {
     const sec = $('newScanTemplateSection'), open = sec.style.display === 'none';
     sec.style.display = open ? 'block' : 'none';
-    $('newScanTemplateToggleText').textContent = open ? 'Hide' : 'Change';
+    $('newScanTemplateToggleText').textContent = open ? 'Hide' : 'Configure';
     if (open) populateNewScanTemplates();
 }
 function setNewScanMode(mode) {
@@ -980,17 +1791,17 @@ function onNewScanPresetChange(id) { const t = allTemplates.find(x => x.id === i
 function renderNewScanSplitList() {
     const n = newScanSelectedVariantIds.size;
     $('newScanSplitList').innerHTML = allTemplates.map(t => `<label class="pick ${newScanSelectedVariantIds.has(t.id) ? 'sel' : ''}"><input type="checkbox" ${newScanSelectedVariantIds.has(t.id) ? 'checked' : ''} onchange="toggleNewScanVariant('${t.id}')"><div class="t">${escapeHtml(t.name)}</div></label>`).join('');
-    $('newScanSplitSummary').textContent = n >= 2 ? n + ' templates, about ' + (100 / n).toFixed(0) + '% of leads each' : 'Pick two or more templates (' + n + ' chosen)';
+    $('newScanSplitSummary').textContent = n >= 2 ? `${n} variants selected (~${(100 / n).toFixed(0)}% of leads each)` : `Select 2 or more templates (${n} selected)`;
 }
 function toggleNewScanVariant(id) { newScanSelectedVariantIds.has(id) ? newScanSelectedVariantIds.delete(id) : newScanSelectedVariantIds.add(id); renderNewScanSplitList(); }
 
 async function submitNewScan() {
     const queries = $('dlgQueries').value;
-    if (!queries.trim()) { alert('Add at least one Google Maps search.'); return; }
+    if (!queries.trim()) { alert('Enter at least one Google Maps search query.'); return; }
     let customTemplate = '', variants = [];
     const customised = $('newScanTemplateSection').style.display !== 'none';
     if (customised && newScanTemplateMode === 'split') {
-        if (newScanSelectedVariantIds.size < 2) { alert('Pick at least two templates for a split test, or switch to One template.'); return; }
+        if (newScanSelectedVariantIds.size < 2) { alert('Select at least 2 templates for an A/B split test, or switch to Single template.'); return; }
         variants = [...newScanSelectedVariantIds].map(id => allTemplates.find(t => t.id === id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, content: t.content }));
     } else if (customised) {
         customTemplate = $('dlgCustomTemplate').value.trim();
@@ -1003,15 +1814,15 @@ async function submitNewScan() {
         closeDialog('newScanDialog');
         $('dlgName').value = ''; $('dlgQueries').value = ''; newScanSelectedVariantIds.clear();
         await loadJobs(); await selectJob(job.id);
-    } catch (e) { alert('Could not start the scan: ' + e.message); }
+    } catch (e) { alert('Could not launch campaign: ' + e.message); }
 }
 
 /* ---------- Merge ---------- */
 function openMergeDialog() {
     if (selectedJobIds.size < 2) return;
     const total = allJobs.filter(j => selectedJobIds.has(j.id)).reduce((s, j) => s + j.lead_count, 0);
-    $('mergeName').value = 'Combined (' + selectedJobIds.size + ' scans)';
-    $('mergeSummary').textContent = selectedJobIds.size + ' scans, ' + total + ' leads before removing duplicates. Duplicates are matched by website domain.';
+    $('mergeName').value = 'Combined (' + selectedJobIds.size + ' campaigns)';
+    $('mergeSummary').textContent = selectedJobIds.size + ' campaigns (' + total + ' total leads before domain deduplication).';
     $('mergeDialog').classList.add('open');
 }
 async function submitMerge() {
@@ -1022,16 +1833,16 @@ async function submitMerge() {
     } catch (e) { alert('Merge failed: ' + e.message); }
 }
 
-/* ---------- Log & polling ---------- */
+/* ---------- Console & Polling ---------- */
 function toggleTerminal() {
     isTerminalOpen = !isTerminalOpen;
     $('terminalPanel').classList.toggle('open', isTerminalOpen);
-    $('terminalChevron').textContent = isTerminalOpen ? 'Hide' : 'Show';
+    $('terminalChevron').textContent = isTerminalOpen ? 'Hide' : 'Console';
 }
 function updateTerminalDisplay(job) {
     if (!job) return;
     const msg = job.progress_msg || 'idle';
-    $('terminalStatusText').textContent = 'Activity log: ' + (job.status === 'running' ? 'running, ' : '') + msg;
+    $('terminalStatusText').textContent = 'Activity: ' + (job.status === 'running' ? 'running — ' : '') + msg;
     const panel = $('terminalPanel'), stick = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 8;
     panel.textContent = (job.logs || []).join('\n');
     if (stick) panel.scrollTop = panel.scrollHeight;
