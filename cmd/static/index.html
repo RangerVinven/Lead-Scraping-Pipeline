@@ -1207,7 +1207,7 @@ let allJobs = [], allTemplates = [];
 let activeJobId = null, selectedJobIds = new Set();
 let activeFilter = 'all', searchQuery = '';
 let isTerminalOpen = false, pollTimer = null;
-let systemCache = null, whisperCache = null, currentJob = null;
+let systemCache = null, whisperCache = null, whisperPausedInSession = false, currentJob = null;
 const getActiveJob = () => (currentJob && currentJob.id === activeJobId) ? currentJob : allJobs.find(j => j.id === activeJobId);
 let openDrawerIds = new Set();
 let isUserTouching = false, pendingJobUpdate = null;
@@ -1330,9 +1330,12 @@ function updateWhisperUI() {
 }
 async function toggleWhisper(e) {
     if (e) e.stopPropagation();
+    const wasRunning = whisperCache && whisperCache.running;
     $('whisperSwitch').classList.add('busy');
     try {
         whisperCache = await (await fetch('/api/whisper/toggle', { method: 'POST' })).json();
+        if (wasRunning && !whisperCache.running) whisperPausedInSession = true;
+        if (whisperCache.running) whisperPausedInSession = false;
         updateWhisperUI();
         if (activeJobId) await refreshActiveJob();
         if ($('systemDialog').classList.contains('open')) openSystemModal();
@@ -1515,7 +1518,7 @@ function renderStage(job) {
         </ol>
     </div>
     ${split ? `<div class="note"><span><strong>A/B Split Test Active:</strong> ${job.template_variants.length} variants (~${(100 / job.template_variants.length).toFixed(0)}% each) — ${job.template_variants.map(v => escapeHtml(v.name)).join(' · ')}</span><button class="btn small" onclick="openTemplateModal('scan')">Edit split</button></div>` : ''}
-    ${w ? `<div class="note warn"><span><strong>Whisper Dictation is holding GPU VRAM.</strong> Pause it before running Stage 3 so Qwen 2.5 gets the full 6 GB VRAM.</span><button class="btn small" onclick="toggleWhisper(event)">Pause Whisper</button></div>` : ''}
+    ${w ? `<div class="note warn"><span><strong>Whisper Dictation is holding GPU VRAM.</strong> Pause it before running Stage 3 so Qwen 2.5 gets the full 6 GB VRAM.</span><button class="btn small" onclick="toggleWhisper(event)">Pause Whisper</button></div>` : (whisperPausedInSession ? `<div class="note"><span><strong>Whisper Dictation is paused.</strong> Full 6 GB GPU VRAM is free for AI copywriting.</span><div style="display:flex;gap:6px"><button class="btn primary small" onclick="toggleWhisper(event)">Resume Whisper</button><button class="btn quiet small" onclick="whisperPausedInSession=false;refreshActiveJob()">Dismiss</button></div></div>` : '')}
     <div class="toolbar">
         <div class="search-box">
             <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
