@@ -519,8 +519,8 @@ func handleTestTemplatePrompt(w http.ResponseWriter, r *http.Request) {
 	if sampleSize <= 0 {
 		sampleSize = 2
 	}
-	if sampleSize > 5 {
-		sampleSize = 5
+	if sampleSize > 10 {
+		sampleSize = 10
 	}
 
 	type candidateLead struct {
