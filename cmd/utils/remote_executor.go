@@ -37,7 +37,7 @@ func GetAntigravitySSHKey() string {
 	return exact
 }
 
-// CheckHomeserverHealth verifies that the homeserver is online, reachable via SSH, and Docker is functional
+// CheckHomeserverHealth verifies that the homeserver is online, reachable via SSH, and either Docker or the native scraper binary is functional
 func CheckHomeserverHealth(user, host string) error {
 	keyPath := GetAntigravitySSHKey()
 	if keyPath == "" {
@@ -45,14 +45,14 @@ func CheckHomeserverHealth(user, host string) error {
 	}
 
 	target := fmt.Sprintf("%s@%s", user, host)
-	// Quick ping check via SSH with strict timeout
+	// Quick check via SSH: accept either functional Docker OR extracted native google-maps-scraper binary
 	cmd := exec.Command("ssh",
 		"-i", keyPath,
 		"-o", "ConnectTimeout="+DefaultConnectTimeout,
 		"-o", "BatchMode=yes",
 		"-o", "StrictHostKeyChecking=accept-new",
 		target,
-		"docker info >/dev/null 2>&1 && docker run --rm alpine true 2>&1",
+		"(docker info >/dev/null 2>&1 && docker run --rm alpine true >/dev/null 2>&1) || test -x \"$HOME/.local/share/lead-scraper/google-maps-scraper\"",
 	)
 
 	out, err := cmd.CombinedOutput()
@@ -61,7 +61,7 @@ func CheckHomeserverHealth(user, host string) error {
 		if errMsg == "" {
 			errMsg = err.Error()
 		}
-		return fmt.Errorf("homeserver connection/docker check failed: %s", errMsg)
+		return fmt.Errorf("homeserver connection check failed: %s", errMsg)
 	}
 
 	return nil
@@ -102,20 +102,26 @@ func RunRemoteDockerMapsScraper(user, host, localQueryFile, localOutputFile stri
 		return fmt.Errorf("failed to upload query file: %v (%s)", err, strings.TrimSpace(string(out)))
 	}
 
-	// Docker run command: isolated, auto-removes on completion, volumes mapped to remoteDir
-	dockerCommand := fmt.Sprintf(
-		"docker run --rm -v %s:/data %s -input /data/queries.txt -results /data/results.csv -c 10 -exit-on-inactivity 1m",
-		remoteDir, DefaultDockerImage,
+	// Use Docker if container creation works; otherwise automatically fall back to the extracted native binary on the homeserver
+	remoteCommand := fmt.Sprintf(
+		"if docker run --rm alpine true >/dev/null 2>&1; then "+
+			"docker run --rm -v %s:/data %s -input /data/queries.txt -results /data/results.csv -c 10 -exit-on-inactivity 1m; "+
+			"else "+
+			"PLAYWRIGHT_BROWSERS_PATH=\"$HOME/.local/share/lead-scraper/browsers\" "+
+			"PLAYWRIGHT_DRIVER_PATH=\"$HOME/.local/share/lead-scraper/ms-playwright-go\" "+
+			"\"$HOME/.local/share/lead-scraper/google-maps-scraper\" -input %s -results %s -c 10 -exit-on-inactivity 1m; "+
+			"fi",
+		remoteDir, DefaultDockerImage, remoteQueryFile, remoteOutputFile,
 	)
 
-	fmt.Printf("[Remote Docker] Executing: %s\n", dockerCommand)
+	fmt.Printf("[Remote Homeserver] Executing Maps Scraper on %s...\n", target)
 	fmt.Println("--- Remote Scraper Live Output ---")
 
 	runCmd := exec.Command("ssh",
 		"-i", keyPath,
 		"-o", "BatchMode=yes",
 		target,
-		dockerCommand,
+		remoteCommand,
 	)
 
 	stdout, err := runCmd.StdoutPipe()

@@ -1307,9 +1307,11 @@ async function init() {
 async function loadSystemDiagnostics() {
     try {
         systemCache = await (await fetch('/api/system/status')).json();
-        const up = systemCache.homeserver_status && systemCache.homeserver_status.startsWith('Available');
+        const raw = systemCache.homeserver_status || '';
+        const up = raw.startsWith('Available');
+        const dockerErr = !up && raw.toLowerCase().includes('docker');
         $('systemDot').className = 'dot ' + (up ? 'ok' : 'warn');
-        $('systemText').textContent = up ? 'Homeserver online' : 'Local mode (Homeserver offline)';
+        $('systemText').textContent = up ? 'Homeserver online' : (dockerErr ? 'Homeserver: Docker error' : 'Homeserver unreachable');
         if (systemCache.whisper) { whisperCache = systemCache.whisper; updateWhisperUI(); }
     } catch (e) { console.error(e); }
 }
@@ -1346,7 +1348,7 @@ function openSystemModal() {
         <div>
             <div class="section-title">Homeserver Node</div>
             <div class="stat-row"><span>SSH Endpoint</span><span class="mono">${escapeHtml(s.homeserver_user || 'daniel')}@${escapeHtml(s.homeserver_host || '')}</span></div>
-            <div class="stat-row"><span>Status</span><span>${up ? 'Online' : 'Offline — Maps scraping runs locally'}</span></div>
+            <div class="stat-row"><span>Status</span><span>${up ? 'Online (SSH & Docker ready)' : escapeHtml(s.homeserver_status || 'Offline')}</span></div>
         </div>
         <div>
             <div class="section-title">Local AI Engine</div>
