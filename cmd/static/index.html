@@ -1380,9 +1380,26 @@ async function loadJobs() {
         $('jobTotalCount').textContent = allJobs.length;
         $('mCount').textContent = allJobs.length;
         renderSidebar();
-        if (!activeJobId && allJobs.length) await selectJob(allJobs[0].id);
-        else if (activeJobId) await refreshActiveJob();
-        else renderStage(null);
+        if (!activeJobId && allJobs.length) {
+            let targetId = localStorage.getItem('outreach_last_active_job_id');
+            if (!targetId || !allJobs.some(j => j.id === targetId)) {
+                try {
+                    const sRes = await fetch('/api/active_job');
+                    const sData = await sRes.json();
+                    if (sData && sData.id && allJobs.some(j => j.id === sData.id)) {
+                        targetId = sData.id;
+                    }
+                } catch (_) {}
+            }
+            if (!targetId || !allJobs.some(j => j.id === targetId)) {
+                targetId = allJobs[0].id;
+            }
+            await selectJob(targetId);
+        } else if (activeJobId) {
+            await refreshActiveJob();
+        } else {
+            renderStage(null);
+        }
     } catch (e) { console.error(e); }
 }
 function stateOf(job) {
@@ -1422,6 +1439,14 @@ function toggleSelect(e, id) {
 }
 async function selectJob(id) {
     activeJobId = id;
+    try {
+        localStorage.setItem('outreach_last_active_job_id', id);
+        fetch('/api/active_job', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        }).catch(() => {});
+    } catch (_) {}
     renderSidebar();
     await refreshActiveJob();
     if (window.innerWidth <= 820) setMobileTab('detail');
@@ -1461,7 +1486,15 @@ function renderStage(job) {
     const copyRate = job.lead_count > 0 ? Math.round((job.ai_count / job.lead_count) * 100) + '%' : '0%';
 
     let primary;
-    if (running) primary = '<button class="btn primary" disabled><span class="spinner"></span> Running sequence</button>';
+    if (running) {
+        if (stage === 'web_scraped' || stage === 'completed') {
+            primary = `<button class="btn primary" disabled><span class="spinner"></span> Generating copy (${job.ai_count}/${job.lead_count})</button>`;
+        } else if (stage === 'maps_scraped') {
+            primary = `<button class="btn primary" disabled><span class="spinner"></span> Crawling websites (${job.email_count} emails)</button>`;
+        } else {
+            primary = `<button class="btn primary" disabled><span class="spinner"></span> Scraping maps (${job.lead_count} places)</button>`;
+        }
+    }
     else if (stage === 'maps_scraped') primary = `<button class="btn primary" onclick="advanceStage('web_scraped')"><svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Crawl Emails</span></button><button class="btn" onclick="advanceStage('completed')">Crawl &amp; Write Copy</button>`;
     else if (stage === 'web_scraped') {
         const remaining = Math.max(0, job.lead_count - job.ai_count);
@@ -1639,6 +1672,7 @@ async function advanceStage(stage) {
 function exportData(f) { if (activeJobId) window.location.href = '/api/jobs/' + activeJobId + '/export?format=' + f; }
 async function deleteScan(id) {
     if (!confirm('Delete this campaign and all associated leads? This cannot be undone.')) return;
+    try { localStorage.removeItem('outreach_last_active_job_id'); } catch (_) {}
     await fetch('/api/jobs/' + id, { method: 'DELETE' });
     activeJobId = null;
     await loadJobs();
@@ -1873,10 +1907,29 @@ function updateTerminalDisplay(job) {
 }
 function startPolling() {
     if (pollTimer) clearInterval(pollTimer);
+    let idleTicks = 0;
     pollTimer = setInterval(async () => {
-        if (allJobs.some(j => j.status === 'running')) await loadJobs();
-        await loadWhisperStatus();
-    }, 3000);
+        idleTicks++;
+        const wasRunning = (currentJob && currentJob.status === 'running') || allJobs.some(j => j.status === 'running');
+        // Poll every 1.5s while active, or every 4.5s (every 3rd tick) while idle
+        if (wasRunning || idleTicks % 3 === 0) {
+            try {
+                const res = await fetch('/api/jobs');
+                if (res.ok) {
+                    allJobs = ((await res.json()) || []).map(normalizeJob);
+                    $('jobTotalCount').textContent = allJobs.length;
+                    $('mCount').textContent = allJobs.length;
+                    renderSidebar();
+                }
+            } catch (_) {}
+
+            const isRunning = (currentJob && currentJob.status === 'running') || allJobs.some(j => j.status === 'running');
+            if (activeJobId && (wasRunning || isRunning)) {
+                await refreshActiveJob();
+            }
+            await loadWhisperStatus();
+        }
+    }, 1500);
 }
 window.onload = init;
 </script>

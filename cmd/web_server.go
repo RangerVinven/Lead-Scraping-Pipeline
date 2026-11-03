@@ -385,6 +385,7 @@ func StartWebServer(port int) {
 	mux.HandleFunc("/api/jobs", handleJobs)
 	mux.HandleFunc("/api/jobs/", handleJobDetails)
 	mux.HandleFunc("/api/jobs/combine", handleCombineJobs)
+	mux.HandleFunc("/api/active_job", handleActiveJob)
 	mux.HandleFunc("/api/templates", handleTemplates)
 	mux.HandleFunc("/api/templates/", handleTemplateDetails)
 	mux.HandleFunc("/api/system/status", handleSystemStatus)
@@ -913,6 +914,25 @@ func handleCombineJobs(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(combinedJob)
+}
+
+func handleActiveJob(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	filePath := filepath.Join("webdata", "last_active_job.txt")
+
+	if r.Method == http.MethodPost {
+		var req struct {
+			ID string `json:"id"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err == nil && req.ID != "" {
+			_ = os.WriteFile(filePath, []byte(strings.TrimSpace(req.ID)), 0644)
+		}
+		_ = json.NewEncoder(w).Encode(map[string]bool{"ok": true})
+		return
+	}
+
+	data, _ := os.ReadFile(filePath)
+	_ = json.NewEncoder(w).Encode(map[string]string{"id": strings.TrimSpace(string(data))})
 }
 
 func handleSystemStatus(w http.ResponseWriter, r *http.Request) {
