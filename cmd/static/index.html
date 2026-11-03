@@ -1,2599 +1,1049 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>Lead Pipeline Studio</title>
-    <style>
-        :root {
-            --bg-canvas: #090a0c;
-            --bg-subtle: #0f1013;
-            --bg-card: #15161a;
-            --bg-card-hover: #1b1d22;
-            --bg-input: #121316;
-            --border-subtle: rgba(255, 255, 255, 0.06);
-            --border-default: rgba(255, 255, 255, 0.10);
-            --border-focus: rgba(99, 102, 241, 0.6);
-            --text-primary: #f4f4f6;
-            --text-secondary: #a1a1aa;
-            --text-tertiary: #71717a;
-            --accent: #6366f1;
-            --accent-hover: #4f46e5;
-            --accent-subtle: rgba(99, 102, 241, 0.12);
-            --accent-text: #a5b4fc;
-            --success: #10b981;
-            --success-subtle: rgba(16, 185, 129, 0.12);
-            --success-text: #6ee7b7;
-            --warning: #f59e0b;
-            --warning-subtle: rgba(245, 158, 11, 0.12);
-            --warning-text: #fde68a;
-            --danger: #ef4444;
-            --danger-subtle: rgba(239, 68, 68, 0.12);
-            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
-            --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lead Pipeline</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b4361b'/%3E%3Crect x='8' y='9' width='16' height='3' fill='%23fff'/%3E%3Crect x='8' y='15' width='11' height='3' fill='%23fff'/%3E%3Crect x='8' y='21' width='14' height='3' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root {
+    --paper: #f3f0e8;
+    --surface: #fbfaf6;
+    --sunken: #ebe7dc;
+    --ink: #1d1c1a;
+    --ink-2: #57534b;
+    --ink-3: #8a857a;
+    --rule: #d9d3c5;
+    --rule-strong: #1d1c1a;
+    --accent: #b4361b;
+    --accent-ink: #ffffff;
+    --accent-soft: #f1ddd6;
+    --ok: #2f6b3f;
+    --warn: #8a5f00;
+    --warn-soft: #f3e6c4;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, "Liberation Sans", "DejaVu Sans", sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #161513;
+        --surface: #1d1c19;
+        --sunken: #11100f;
+        --ink: #ece7da;
+        --ink-2: #b0aa9b;
+        --ink-3: #7d786b;
+        --rule: #35332e;
+        --rule-strong: #ece7da;
+        --accent: #e0674a;
+        --accent-ink: #1a0d08;
+        --accent-soft: #3a211a;
+        --ok: #7fbf8f;
+        --warn: #e0b54d;
+        --warn-soft: #3a2f13;
+    }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 14px/1.5 var(--sans);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--accent); color: var(--accent-ink); }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            height: 100%;
-            background: var(--bg-canvas);
-            color: var(--text-primary);
-            font-family: var(--font-sans);
-            font-size: 13px;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-            overflow: hidden;
-        }
+/* ---------- Header ---------- */
+.topbar {
+    height: 52px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--paper);
+}
+.wordmark { font: 600 19px/1 var(--serif); letter-spacing: -0.01em; }
+.wordmark i { font-style: italic; font-weight: 400; color: var(--accent); }
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
 
-        /* Top Application Bar */
-        .app-header {
-            height: 48px;
-            background: var(--bg-subtle);
-            border-bottom: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 16px;
-            flex-shrink: 0;
-            z-index: 20;
-        }
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            font-size: 13px;
-            letter-spacing: -0.01em;
-            color: var(--text-primary);
-        }
-        .brand-icon {
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--accent-subtle);
-            color: var(--accent-text);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            border-radius: 5px;
-        }
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .system-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 10px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-subtle);
-            border-radius: 999px;
-            font-size: 11px;
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .system-pill:hover {
-            border-color: var(--border-default);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-primary);
-        }
-        .whisper-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 10px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-subtle);
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.15s ease;
-            font-family: inherit;
-        }
-        .whisper-pill:hover {
-            border-color: var(--border-default);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-primary);
-        }
-        .whisper-pill.running {
-            border-color: rgba(16, 185, 129, 0.4);
-            background: rgba(16, 185, 129, 0.08);
-            color: var(--success-text);
-        }
-        .whisper-pill.warning {
-            border-color: rgba(245, 158, 11, 0.4);
-            background: rgba(245, 158, 11, 0.08);
-            color: var(--warning-text);
-        }
-        .pulse-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--success);
-        }
-        .pulse-dot.warning { background: var(--warning); }
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    font-weight: 500;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: background .12s, color .12s;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(.9); background: var(--accent); color: var(--accent-ink); }
+.btn.quiet { border-color: transparent; padding: 7px 10px; }
+.btn.quiet:hover { background: var(--sunken); color: var(--ink); }
+.btn.danger { color: var(--accent); border-color: transparent; }
+.btn.danger:hover { background: var(--accent-soft); color: var(--accent); }
+.btn.small { padding: 4px 10px; font-size: 12px; }
+.btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+.spinner {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid currentColor; border-right-color: transparent;
+    animation: spin .7s linear infinite; display: inline-block; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Buttons */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            white-space: nowrap;
-            border: 1px solid transparent;
-            font-family: inherit;
-        }
-        .btn-primary {
-            background: var(--accent);
-            color: #ffffff;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-        }
-        .btn-primary:hover { background: var(--accent-hover); }
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-primary);
-            border-color: var(--border-subtle);
-        }
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: var(--border-default);
-        }
-        .btn-secondary:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
-        .btn-danger {
-            background: transparent;
-            color: var(--danger);
-            border-color: rgba(239, 68, 68, 0.2);
-        }
-        .btn-danger:hover {
-            background: var(--danger-subtle);
-            border-color: var(--danger);
-        }
-        .btn-sm { padding: 4px 8px; font-size: 11px; }
+/* ---------- Layout ---------- */
+.workspace { flex: 1; min-height: 0; display: flex; }
+.sidebar {
+    width: 292px; flex-shrink: 0;
+    border-right: 1px solid var(--rule);
+    display: flex; flex-direction: column;
+    background: var(--paper);
+}
+.sidebar-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 18px 20px 10px;
+}
+.eyebrow { font: 600 11px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
+.scan-list { flex: 1; overflow-y: auto; }
+.scan {
+    position: relative;
+    display: block; width: 100%; text-align: left;
+    padding: 12px 20px 12px 20px;
+    border-top: 1px solid var(--rule);
+}
+.scan:last-child { border-bottom: 1px solid var(--rule); }
+.scan:hover { background: var(--sunken); }
+.scan.active { background: var(--surface); }
+.scan.active::before { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: 3px; background: var(--accent); }
+.scan-top { display: flex; gap: 10px; align-items: flex-start; }
+.scan-top input { margin-top: 4px; accent-color: var(--accent); flex-shrink: 0; }
+.scan-name { font: 600 15px/1.3 var(--serif); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scan-meta { margin: 3px 0 0 24px; font-size: 12px; color: var(--ink-3); display: flex; flex-wrap: wrap; }
+.scan-meta span + span::before { content: "\00b7"; margin: 0 7px; }
+.scan-state { margin: 3px 0 0 24px; font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.scan-state.done { color: var(--ok); }
+.scan-state.live { color: var(--accent); }
 
-        /* Workspace Grid */
-        .workspace {
-            display: flex;
-            height: calc(100vh - 48px);
-            overflow: hidden;
-            position: relative;
-        }
+.stage { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--surface); }
+.stage-scroll-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
-        /* Mobile Segmented View Controller */
-        .mobile-view-nav {
-            display: none;
-            height: 42px;
-            background: var(--bg-subtle);
-            border-bottom: 1px solid var(--border-subtle);
-            padding: 4px 8px;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-        .mobile-view-btn {
-            flex: 1;
-            background: transparent;
-            border: 1px solid transparent;
-            color: var(--text-secondary);
-            font-size: 12px;
-            font-weight: 500;
-            border-radius: 6px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        .mobile-view-btn.active {
-            background: var(--bg-card);
-            border-color: var(--border-subtle);
-            color: var(--text-primary);
-            font-weight: 600;
-        }
+/* ---------- Scan header ---------- */
+.scan-head { padding: 24px 32px 0; flex-shrink: 0; }
+.scan-title { font: 600 30px/1.15 var(--serif); letter-spacing: -0.015em; }
+.scan-sub { margin-top: 6px; color: var(--ink-3); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.scan-sub code { font-family: var(--mono); }
+.scan-sub select { background: transparent; border: 0; border-bottom: 1px dotted var(--ink-3); padding: 0 2px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
 
-        /* Sidebar */
-        .sidebar {
-            width: 300px;
-            background: var(--bg-subtle);
-            border-right: 1px solid var(--border-subtle);
-            display: flex;
-            flex-direction: column;
-            flex-shrink: 0;
-        }
-        .sidebar-header {
-            padding: 12px 14px;
-            border-bottom: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .sidebar-label {
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-tertiary);
-        }
-        .job-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .job-item {
-            padding: 10px 12px;
-            border-radius: 6px;
-            border: 1px solid transparent;
-            background: transparent;
-            cursor: pointer;
-            transition: all 0.12s ease;
-            position: relative;
-        }
-        .job-item:hover {
-            background: var(--bg-card);
-        }
-        .job-item.active {
-            background: var(--bg-card);
-            border-color: var(--border-default);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-        }
-        .job-item-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 4px;
-        }
-        .job-item-title {
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-primary);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .job-item-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 11px;
-            color: var(--text-tertiary);
-            font-variant-numeric: tabular-nums;
-        }
+.steps { display: flex; list-style: none; margin: 22px 0 0; border-top: 1px solid var(--rule-strong); }
+.steps li { flex: 1; padding: 12px 16px 12px 0; display: flex; flex-direction: column; gap: 2px; border-top: 3px solid transparent; margin-top: -2px; }
+.steps li.done { border-top-color: var(--ink); }
+.steps li.live { border-top-color: var(--accent); }
+.steps .k { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.steps li.done .k { color: var(--ink-2); }
+.steps li.live .k { color: var(--accent); }
+.steps .v { font: 600 22px/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.steps .l { font-size: 12px; color: var(--ink-3); }
 
-        /* Badges */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 7px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-        .badge-maps { background: rgba(148, 163, 184, 0.1); color: #94a3b8; }
-        .badge-web { background: var(--accent-subtle); color: var(--accent-text); }
-        .badge-gold { background: var(--success-subtle); color: var(--success-text); }
-        .badge-running {
-            background: var(--warning-subtle);
-            color: var(--warning-text);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-        }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 14px 32px 14px; border-bottom: 1px solid var(--rule); }
+.actions .grow { flex: 1; }
 
-        /* SVG Spinners */
-        .spinner {
-            width: 14px;
-            height: 14px;
-            border: 2px solid rgba(255, 255, 255, 0.15);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-            display: inline-block;
-            vertical-align: middle;
-        }
-        .spinner-sm {
-            width: 11px;
-            height: 11px;
-            border-width: 1.5px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
+.note { margin: 14px 32px 0; padding: 10px 14px; border-left: 3px solid var(--ink); background: var(--sunken); font-size: 13px; color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.note strong { color: var(--ink); }
+.note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.note.warn strong { color: var(--warn); }
 
-        /* Main Workspace Stage */
-        .stage {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            background: var(--bg-canvas);
-        }
+/* ---------- Toolbar & table ---------- */
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px 0; flex-shrink: 0; flex-wrap: wrap; }
+.search-box { flex: 1; min-width: 180px; max-width: 340px; }
+.search-box input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--ink-3); padding: 6px 0; outline: none; }
+.search-box input:focus { border-bottom-color: var(--accent); }
+.search-box input::placeholder { color: var(--ink-3); }
+.filters { display: flex; gap: 18px; }
+.filters button { padding: 6px 0; color: var(--ink-3); font-size: 13px; border-bottom: 2px solid transparent; }
+.filters button:hover { color: var(--ink); }
+.filters button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
 
-        /* Stage Header & Unified Stepper Card */
-        .stage-header-card {
-            background: var(--bg-subtle);
-            border-bottom: 1px solid var(--border-subtle);
-            padding: 14px 20px;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .stage-title-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-        .stage-title-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .stage-title-text {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-primary);
-            letter-spacing: -0.01em;
-        }
-        .stage-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
+.table-area { flex: 1; min-height: 0; overflow: auto; padding: 8px 32px 32px; -webkit-overflow-scrolling: touch; }
+table.leads { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.leads th { text-align: left; font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 12px 10px 10px 0; border-bottom: 1px solid var(--rule-strong); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+table.leads td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; overflow: hidden; text-overflow: ellipsis; }
+.col-n { width: 36px; } .col-co { width: 24%; } .col-web { width: 20%; } .col-em { width: 22%; } .col-ph { width: 12%; } .col-ct { width: 9%; } .col-ac { width: 84px; }
+tr.row { cursor: pointer; }
+tr.row:hover td { background: var(--sunken); }
+.n { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 12px; }
+.co { font: 600 15px/1.3 var(--serif); }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--ink-3); }
+.web a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.web a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.tag { display: inline-block; margin-top: 4px; padding: 1px 6px; border: 1px solid var(--ink-3); border-radius: 2px; font: 600 10px/1.5 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act { text-align: right; padding-right: 0 !important; }
+.act button { font-size: 12px; font-weight: 600; color: var(--accent); }
+.act button:hover { text-decoration: underline; }
+tr.drawer { display: none; }
+tr.drawer.open { display: table-row; }
+tr.drawer td { background: var(--sunken); padding: 18px 20px 20px; white-space: normal; }
+.letter { max-width: 66ch; }
+.letter-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.letter-body { font: 16px/1.7 var(--serif); white-space: pre-wrap; }
+.empty { padding: 60px 24px; color: var(--ink-3); text-align: center; font: italic 16px/1.5 var(--serif); }
+.empty.row-empty { padding: 40px 0; }
 
-        /* Compact Pipeline Stepper */
-        .pipeline-stepper {
-            display: flex;
-            align-items: center;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: 8px;
-            padding: 6px 12px;
-            gap: 14px;
-            font-size: 12px;
-            overflow-x: auto;
-        }
-        .stepper-node {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--text-tertiary);
-            white-space: nowrap;
-        }
-        .stepper-node.active { color: var(--accent-text); font-weight: 500; }
-        .stepper-node.done { color: var(--success-text); }
-        .node-num {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            font-weight: 600;
-        }
-        .stepper-node.done .node-num {
-            background: var(--success);
-            color: #052e16;
-            border: none;
-        }
-        .stepper-node.active .node-num {
-            background: var(--accent);
-            color: #ffffff;
-            border: none;
-        }
-        .stepper-arrow {
-            color: var(--text-tertiary);
-            opacity: 0.4;
-            font-size: 10px;
-        }
-        .machine-switch {
-            margin-left: auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-subtle);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 11px;
-            cursor: pointer;
-        }
-        .machine-switch select {
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            font-size: 11px;
-            font-family: inherit;
-            cursor: pointer;
-            outline: none;
-        }
+/* ---------- Footer status bar + log ---------- */
+.log-panel { display: none; height: 190px; overflow: auto; background: var(--sunken); border-top: 1px solid var(--rule); padding: 10px 20px; font: 12px/1.6 var(--mono); white-space: pre-wrap; color: var(--ink-2); flex-shrink: 0; }
+.log-panel.open { display: block; }
+.statusbar { height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px; border-top: 1px solid var(--rule-strong); background: var(--paper); font-size: 12px; color: var(--ink-2); }
+.statusbar .left, .statusbar .right { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.log-toggle { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink-2); }
+.log-toggle span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-toggle:hover { color: var(--ink); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); display: inline-block; margin-right: 6px; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
+.switch-wrap { display: flex; align-items: center; gap: 8px; }
+.switch { position: relative; width: 30px; height: 16px; border-radius: 8px; border: 1px solid var(--ink-2); background: transparent; transition: background .15s, border-color .15s; flex-shrink: 0; }
+.switch span { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); transition: transform .15s, background .15s; }
+.switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked="true"] span { transform: translateX(14px); background: var(--accent-ink); }
+.switch.busy { opacity: .5; pointer-events: none; }
 
-        /* Filter & Search Toolbar */
-        .toolbar {
-            height: 44px;
-            border-bottom: 1px solid var(--border-subtle);
-            padding: 0 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            background: var(--bg-canvas);
-            flex-shrink: 0;
-        }
-        .search-box {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            padding: 5px 10px;
-            border-radius: 6px;
-            width: 260px;
-            transition: all 0.15s;
-        }
-        .search-box:focus-within {
-            border-color: var(--border-focus);
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
-        }
-        .search-box input {
-            background: transparent;
-            border: none;
-            color: var(--text-primary);
-            font-size: 12px;
-            width: 100%;
-            outline: none;
-            font-family: inherit;
-        }
-        .filter-group {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            overflow-x: auto;
-        }
-        .filter-pill {
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 11px;
-            color: var(--text-secondary);
-            background: transparent;
-            border: 1px solid transparent;
-            cursor: pointer;
-            transition: all 0.12s;
-            white-space: nowrap;
-        }
-        .filter-pill:hover {
-            color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.04);
-        }
-        .filter-pill.active {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-primary);
-            font-weight: 500;
-        }
+/* ---------- Dialogs ---------- */
+.backdrop { position: fixed; inset: 0; background: rgba(20, 18, 14, .55); display: none; align-items: flex-start; justify-content: center; padding: 6vh 16px 16px; z-index: 50; overflow-y: auto; }
+.backdrop.open { display: flex; }
+.sheet { width: 100%; max-width: 540px; background: var(--surface); border: 1px solid var(--ink); border-radius: 3px; box-shadow: 6px 6px 0 rgba(0,0,0,.25); display: flex; flex-direction: column; max-height: 88vh; }
+.sheet.wide { max-width: 760px; }
+.sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 24px 14px; border-bottom: 1px solid var(--rule); }
+.sheet-title { font: 600 22px/1.2 var(--serif); letter-spacing: -.01em; }
+.sheet-title small { font: 400 13px var(--sans); color: var(--ink-3); margin-left: 8px; letter-spacing: 0; }
+.sheet-body { padding: 18px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.sheet-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--rule); background: var(--paper); }
+.close-x { font-size: 22px; line-height: 1; color: var(--ink-3); padding: 0 4px; }
+.close-x:hover { color: var(--ink); }
+.field label, .label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+.field .hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+.input { width: 100%; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; outline: none; }
+.input:focus { border-color: var(--ink); }
+textarea.input { resize: vertical; min-height: 90px; line-height: 1.5; }
+textarea.input.code { font: 12px/1.55 var(--mono); }
+.tabs { display: flex; gap: 22px; padding: 0 24px; border-bottom: 1px solid var(--rule); }
+.tabs button { padding: 11px 0; color: var(--ink-3); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; }
+.seg button { padding: 5px 12px; font-size: 12px; font-weight: 500; }
+.seg button + button { border-left: 1px solid var(--ink); }
+.seg button.on { background: var(--ink); color: var(--paper); }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.pick input { margin-top: 4px; accent-color: var(--accent); }
+.pick .t { font-weight: 600; }
+.pick .d { font-size: 12px; color: var(--ink-3); }
+.pick .p { font: 11px/1.4 var(--mono); color: var(--ink-3); margin-top: 3px; }
+.pick .pct { margin-left: auto; font: 600 12px var(--sans); color: var(--accent); white-space: nowrap; }
+.pick.sel .t { color: var(--accent); }
+.bar { display: flex; height: 6px; background: var(--sunken); margin-top: 8px; }
+.bar div { height: 100%; }
+.tpl { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.tpl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.tpl-name { font: 600 16px/1.3 var(--serif); }
+.tpl-desc { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.tpl-prev { margin-top: 8px; font: 11px/1.5 var(--mono); color: var(--ink-3); max-height: 3.1em; overflow: hidden; }
+.tpl-tools { display: flex; gap: 2px; flex-wrap: wrap; }
+.stat-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+.stat-row:last-child { border-bottom: 0; }
+.stat-row span:first-child { color: var(--ink-3); }
+.section-title { font: 600 16px/1.2 var(--serif); margin-bottom: 4px; }
 
-        /* Leads Explorer Table (The Core) */
-        .table-area {
-            flex: 1;
-            overflow-y: auto;
-            position: relative;
-            background: var(--bg-canvas);
-        }
-        .leads-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-            text-align: left;
-        }
-        .leads-table th {
-            position: sticky;
-            top: 0;
-            background: var(--bg-subtle);
-            color: var(--text-tertiary);
-            font-weight: 600;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 10px 16px;
-            border-bottom: 1px solid var(--border-subtle);
-            z-index: 5;
-            white-space: nowrap;
-        }
-        .leads-table td {
-            padding: 10px 16px;
-            border-bottom: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
-            vertical-align: middle;
-        }
-        .lead-row {
-            cursor: pointer;
-            transition: background 0.1s ease;
-        }
-        .lead-row:hover {
-            background: rgba(255, 255, 255, 0.025);
-        }
-        .lead-row.expanded {
-            background: rgba(99, 102, 241, 0.04);
-        }
-        .lead-name {
-            font-weight: 500;
-            color: var(--text-primary);
-        }
-        .lead-domain {
-            font-family: var(--font-mono);
-            color: var(--accent-text);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .lead-domain:hover { text-decoration: underline; }
-        .lead-email {
-            font-family: var(--font-mono);
-            color: var(--text-primary);
-        }
+.mobile-nav { display: none; }
 
-        /* Lead Drawer Accordion */
-        .drawer-row {
-            display: none;
-            background: #0d0e12;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-        .drawer-row.open {
-            display: table-row;
-        }
-        .drawer-content {
-            padding: 16px 20px;
-        }
-        .icebreaker-card {
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: 8px;
-            padding: 16px;
-            position: relative;
-            font-size: 13px;
-            line-height: 1.6;
-            color: #e4e4e7;
-            white-space: pre-line;
-            max-width: 800px;
-        }
-        .copy-button {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-default);
-            color: var(--text-primary);
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 11px;
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            transition: all 0.15s;
-        }
-        .copy-button:hover {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-        }
-
-        /* Collapsible Bottom Console Bar */
-        .terminal-bar {
-            height: 32px;
-            background: #050608;
-            border-top: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 16px;
-            font-size: 11px;
-            font-family: var(--font-mono);
-            color: var(--text-tertiary);
-            cursor: pointer;
-            flex-shrink: 0;
-            user-select: none;
-        }
-        .terminal-bar:hover {
-            color: var(--text-secondary);
-            background: #090a0d;
-        }
-        .terminal-panel {
-            display: none;
-            height: 140px;
-            background: #050608;
-            border-top: 1px solid var(--border-subtle);
-            padding: 10px 16px;
-            overflow-y: auto;
-            font-family: var(--font-mono);
-            font-size: 11px;
-            line-height: 1.5;
-            color: #7dd3fc;
-            white-space: pre-wrap;
-            flex-shrink: 0;
-        }
-        .terminal-panel.open { display: block; }
-
-        /* Dialogs / Modals */
-        .dialog-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(4px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            padding: 16px;
-        }
-        .dialog-backdrop.open { display: flex; }
-        .dialog {
-            width: 100%;
-            max-width: 520px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-default);
-            border-radius: 10px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            animation: dialogIn 0.15s ease-out;
-        }
-        @keyframes dialogIn {
-            from { opacity: 0; transform: scale(0.97); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        .dialog-header {
-            padding: 14px 18px;
-            border-bottom: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-weight: 600;
-            font-size: 14px;
-        }
-        .dialog-body {
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            overflow-y: auto;
-            max-height: 75vh;
-        }
-        .dialog-footer {
-            padding: 12px 18px;
-            border-top: 1px solid var(--border-subtle);
-            background: var(--bg-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 8px;
-        }
-        .form-label {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            margin-bottom: 4px;
-        }
-        .form-control {
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: 6px;
-            padding: 8px 12px;
-            font-size: 13px;
-            color: var(--text-primary);
-            outline: none;
-            width: 100%;
-            font-family: inherit;
-        }
-        .form-control:focus {
-            border-color: var(--border-focus);
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
-        }
-        textarea.form-control { resize: vertical; min-height: 90px; }
-
-        /* Badge Variant */
-        .badge-variant {
-            background: rgba(99, 102, 241, 0.15);
-            color: #a5b4fc;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            font-size: 10px;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-weight: 500;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            white-space: nowrap;
-        }
-
-        /* Modal Tabs */
-        .modal-tabs {
-            display: flex;
-            border-bottom: 1px solid var(--border-subtle);
-            background: var(--bg-subtle);
-            padding: 0 16px;
-            gap: 4px;
-        }
-        .modal-tab {
-            background: none;
-            border: none;
-            border-bottom: 2px solid transparent;
-            color: var(--text-tertiary);
-            font-size: 12px;
-            font-weight: 500;
-            padding: 10px 14px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            font-family: inherit;
-        }
-        .modal-tab:hover {
-            color: var(--text-primary);
-        }
-        .modal-tab.active {
-            color: var(--accent-text);
-            border-bottom-color: var(--accent);
-            font-weight: 600;
-        }
-
-        /* Segmented Controller */
-        .segment-toggle {
-            display: inline-flex;
-            background: var(--bg-input);
-            padding: 2px;
-            border-radius: 6px;
-            border: 1px solid var(--border-subtle);
-            gap: 2px;
-        }
-        .segment-btn {
-            background: none;
-            border: none;
-            padding: 4px 10px;
-            font-size: 11px;
-            font-weight: 500;
-            border-radius: 4px;
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.15s ease;
-            font-family: inherit;
-        }
-        .segment-btn:hover {
-            color: var(--text-primary);
-        }
-        .segment-btn.active {
-            background: var(--accent);
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        /* Split Visual Bar */
-        .split-bar {
-            display: flex;
-            height: 8px;
-            border-radius: 4px;
-            overflow: hidden;
-            background: rgba(255, 255, 255, 0.05);
-            margin-top: 4px;
-            border: 1px solid var(--border-subtle);
-        }
-        .split-segment {
-            height: 100%;
-            transition: width 0.2s ease;
-        }
-
-        /* Split Variant Card */
-        .split-variant-card {
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: 6px;
-            padding: 8px 10px;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            cursor: pointer;
-            transition: border-color 0.15s ease, background 0.15s ease;
-        }
-        .split-variant-card:hover {
-            border-color: var(--border-default);
-            background: var(--bg-card);
-        }
-        .split-variant-card.selected {
-            border-color: rgba(99, 102, 241, 0.45);
-            background: rgba(99, 102, 241, 0.06);
-        }
-
-        /* Template Library Cards */
-        .tpl-card {
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: 6px;
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            transition: border-color 0.15s ease, background 0.15s ease;
-        }
-        .tpl-card:hover {
-            border-color: var(--border-default);
-        }
-        .tpl-card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-        .tpl-card-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-        .tpl-card-desc {
-            font-size: 11px;
-            color: var(--text-secondary);
-            line-height: 1.4;
-        }
-        .tpl-card-preview {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--border-subtle);
-            border-radius: 4px;
-            padding: 6px 8px;
-            font-family: var(--font-mono);
-            font-size: 10px;
-            color: var(--text-tertiary);
-            line-height: 1.4;
-            max-height: 52px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: pre-wrap;
-        }
-        .tpl-card-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 2px;
-        }
-
-        /* Empty State */
-        .empty-state {
-            padding: 60px 20px;
-            text-align: center;
-            color: var(--text-tertiary);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        /* Mobile Layout */
-        @media (max-width: 768px) {
-            .system-pill span#systemText { display: none; }
-            .system-pill { padding: 6px; border-radius: 50%; }
-            .whisper-pill span#whisperHeaderLabel { display: none; }
-            .whisper-pill { padding: 6px; border-radius: 50%; }
-            .header-right { gap: 6px; }
-            .mobile-view-nav { display: flex; }
-            .sidebar { width: 100%; border-right: none; }
-            .stage { width: 100%; }
-            body.view-scans .sidebar { display: flex; }
-            body.view-scans .stage { display: none; }
-            body.view-detail .sidebar { display: none; }
-            body.view-detail .stage { display: flex; }
-
-            .leads-table thead { display: none; }
-            .leads-table, .leads-table tbody, .leads-table tr, .leads-table td {
-                display: block;
-                width: 100%;
-            }
-            .lead-row {
-                padding: 12px 16px;
-                border-bottom: 1px solid var(--border-subtle);
-            }
-            .leads-table td {
-                padding: 2px 0;
-                border: none;
-            }
-            .drawer-content { padding: 12px 14px; }
-            .stage-header-card { padding: 12px 14px; }
-            .toolbar { padding: 0 14px; }
-            .search-box { width: 100%; }
-        }
-    </style>
+/* ---------- Mobile ---------- */
+@media (max-width: 800px) {
+    .topbar { padding: 0 14px; }
+    .topbar .btn.quiet { padding: 7px 8px; }
+    .mobile-nav { display: flex; border-bottom: 1px solid var(--rule); background: var(--paper); flex-shrink: 0; }
+    .mobile-nav button { flex: 1; padding: 11px 0; font-weight: 500; color: var(--ink-3); border-bottom: 2px solid transparent; }
+    .mobile-nav button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+    .sidebar { width: 100%; border-right: 0; }
+    body.view-scans .stage { display: none; }
+    body.view-detail .sidebar { display: none; }
+    .scan-head { padding: 18px 16px 0; }
+    .scan-title { font-size: 24px; }
+    .steps .v { font-size: 18px; }
+    .steps li { padding-right: 8px; }
+    .actions { padding: 12px 16px; }
+    .note { margin: 12px 16px 0; }
+    .toolbar { padding: 12px 16px 0; }
+    .filters { gap: 14px; overflow-x: auto; }
+    .table-area { padding: 0 16px 24px; }
+    table.leads, table.leads tbody, table.leads tr, table.leads td { display: block; width: 100%; }
+    table.leads thead { display: none; }
+    tr.row { padding: 12px 0 10px; border-bottom: 1px solid var(--rule); position: relative; }
+    table.leads td { border: 0; padding: 1px 0; }
+    td.n { display: none; }
+    td.act { text-align: left; padding-top: 4px !important; }
+    tr.drawer td { padding: 14px 14px 16px; }
+    .letter-body { font-size: 15px; }
+    .statusbar { padding: 0 14px; }
+    .statusbar .hide-m { display: none; }
+    .sheet-body, .sheet-head, .sheet-foot { padding-left: 16px; padding-right: 16px; }
+    .tabs { padding: 0 16px; }
+    .backdrop { padding-top: 3vh; }
+}
+</style>
 </head>
 <body class="view-detail">
 
-    <!-- App Top Navigation -->
-    <header class="app-header">
-        <div class="header-brand">
-            <div class="brand-icon">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-            </div>
-            <span>Lead Pipeline</span>
-        </div>
-        <div class="header-right">
-            <div class="system-pill" onclick="openSystemModal()" title="View environment & distributed status">
-                <span class="pulse-dot" id="systemDot"></span>
-                <span id="systemText">PC &amp; Homeserver Ready</span>
-            </div>
-            <button class="whisper-pill stopped" id="whisperHeaderPill" onclick="toggleWhisper(event)" title="Whisper Push-To-Talk (Speech-to-Text). Click to toggle ON/OFF.">
-                <span class="pulse-dot" id="whisperDot" style="background:#71717a;"></span>
-                <span id="whisperHeaderLabel">🎙️ Whisper OFF</span>
-            </button>
-            <button class="btn btn-secondary btn-sm" onclick="openTemplateModal('library')" title="Manage outreach templates and multivariate split testing">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                📑 Templates
-            </button>
-            <button class="btn btn-primary btn-sm" onclick="openNewScanDialog()">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                New Scan
-            </button>
-        </div>
-    </header>
+<header class="topbar">
+    <div class="wordmark">Lead <i>Pipeline</i></div>
+    <div class="topbar-actions">
+        <button class="btn quiet" onclick="openTemplateModal('library')">Templates</button>
+        <button class="btn primary" onclick="openNewScanDialog()">New scan</button>
+    </div>
+</header>
 
-    <!-- Mobile Segmented Controller -->
-    <nav class="mobile-view-nav">
-        <button class="mobile-view-btn" id="mBtnScans" onclick="setMobileTab('scans')">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-            Scans (<span id="mCount">0</span>)
+<nav class="mobile-nav">
+    <button id="mBtnScans" onclick="setMobileTab('scans')">Scans (<span id="mCount">0</span>)</button>
+    <button id="mBtnDetail" class="on" onclick="setMobileTab('detail')">Leads</button>
+</nav>
+
+<div class="workspace">
+    <aside class="sidebar">
+        <div class="sidebar-head">
+            <span class="eyebrow">Scans <span id="jobTotalCount">0</span></span>
+            <button class="btn small quiet" id="mergeBtn" onclick="openMergeDialog()" disabled>Merge selected</button>
+        </div>
+        <div class="scan-list" id="sidebarJobList">
+            <div class="empty row-empty"><span class="spinner"></span></div>
+        </div>
+    </aside>
+    <main class="stage" id="stageMain"><div class="empty"><span class="spinner"></span> Loading</div></main>
+</div>
+
+<div class="log-panel" id="terminalPanel"></div>
+<footer class="statusbar">
+    <div class="left">
+        <button class="log-toggle" onclick="toggleTerminal()" title="Show or hide the activity log">
+            <span id="terminalStatusText">Activity log: idle</span>
+            <span id="terminalChevron">Show</span>
         </button>
-        <button class="mobile-view-btn active" id="mBtnDetail" onclick="setMobileTab('detail')">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-            Lead Explorer
-        </button>
-    </nav>
-
-    <!-- Main Workspace -->
-    <div class="workspace">
-
-        <!-- Left Scans Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <span class="sidebar-label">Pipeline Scans (<span id="jobTotalCount">0</span>)</span>
-                <button class="btn btn-secondary btn-sm" id="mergeBtn" onclick="openMergeDialog()" disabled>
-                    Merge
-                </button>
-            </div>
-            <div class="job-list" id="sidebarJobList">
-                <!-- Dynamically populated scan cards -->
-            </div>
-        </aside>
-
-        <!-- Right Stage: Leads Explorer & Job Details -->
-        <main class="stage" id="stageMain">
-            <!-- Dynamically populated by renderStage() -->
-        </main>
     </div>
-
-    <!-- Collapsible Terminal Log Bar -->
-    <div class="terminal-bar" onclick="toggleTerminal()">
-        <span id="terminalStatusText">&gt;_ Terminal Log • Idle</span>
-        <span id="terminalChevron">Show Logs ▴</span>
+    <div class="right">
+        <span class="hide-m" id="gpuText">GPU memory: --</span>
+        <button class="log-toggle hide-m" onclick="openSystemModal()"><span class="dot" id="systemDot"></span><span id="systemText">Checking homeserver</span></button>
+        <span class="switch-wrap" title="Voice dictation (Whisper) shares the GPU with the AI writer. Turn it off while generating copy.">
+            <span>Dictation</span>
+            <button class="switch" id="whisperSwitch" role="switch" aria-checked="false" aria-label="Voice dictation" onclick="toggleWhisper(event)"><span></span></button>
+        </span>
     </div>
-    <div class="terminal-panel" id="terminalPanel"></div>
+</footer>
 
-    <!-- Dialog: New Scan -->
-    <div class="dialog-backdrop" id="newScanDialog">
-        <div class="dialog">
-            <div class="dialog-header">
-                <span>Create New Pipeline Scan</span>
-                <button class="btn btn-sm btn-secondary" onclick="closeDialog('newScanDialog')">✕</button>
-            </div>
-            <div class="dialog-body">
-                <div>
-                    <label class="form-label">Scan Name (Optional)</label>
-                    <input type="text" id="dlgName" class="form-control" placeholder="e.g. Aberdeen Driving Schools">
-                </div>
-                <div>
-                    <label class="form-label">Google Maps Search Queries (One per line)</label>
-                    <textarea id="dlgQueries" class="form-control" placeholder="driving schools in aberdeen&#10;driving instructors in aberdeen"></textarea>
-                </div>
-                <div>
-                    <label class="form-label">Execution Target Stage</label>
-                    <select id="dlgStage" class="form-control">
-                        <option value="completed">⚡ Full Pipeline (Maps → Web Scrape → AI Icebreakers)</option>
-                        <option value="web_scraped">🌐 Stop after Stage 2 (Maps + Website Emails Scraped)</option>
-                        <option value="maps_scraped">📍 Stop after Stage 1 (Google Maps Places Only)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="form-label">Machine Distribution</label>
-                    <select id="dlgOffload" class="form-control">
-                        <option value="none">💻 100% Local PC (Standard)</option>
-                        <option value="maps">🏠 Split: Stage 1 on Homeserver Docker, Stages 2 &amp; 3 on Local PC</option>
-                    </select>
-                </div>
-                <div>
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-                        <label class="form-label" style="margin-bottom:0;">Outreach Strategy &amp; Split Testing (Stage 3)</label>
-                        <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:11px;" onclick="toggleNewScanTemplate()">
-                            <span id="newScanTemplateToggleText">Customize ▾</span>
-                        </button>
+<!-- New scan -->
+<div class="backdrop" id="newScanDialog">
+    <div class="sheet">
+        <div class="sheet-head"><div class="sheet-title">New scan</div><button class="close-x" onclick="closeDialog('newScanDialog')" aria-label="Close">&times;</button></div>
+        <div class="sheet-body">
+            <div class="field"><label for="dlgName">Name <span class="muted" style="font-weight:400">(optional)</span></label><input class="input" id="dlgName" placeholder="Aberdeen driving schools"></div>
+            <div class="field"><label for="dlgQueries">Google Maps searches, one per line</label><textarea class="input" id="dlgQueries" placeholder="driving schools in aberdeen&#10;driving instructors in aberdeen"></textarea></div>
+            <div class="field"><label for="dlgStage">How far to run</label>
+                <select class="input" id="dlgStage">
+                    <option value="completed">Everything: places, emails, then outreach copy</option>
+                    <option value="web_scraped">Places and emails only</option>
+                    <option value="maps_scraped">Places only</option>
+                </select></div>
+            <div class="field"><label for="dlgOffload">Where Google Maps runs</label>
+                <select class="input" id="dlgOffload">
+                    <option value="none">This computer</option>
+                    <option value="maps">Homeserver (Docker); emails and copy stay local</option>
+                </select></div>
+            <div class="field">
+                <div class="row-between"><span class="label" style="margin:0">Outreach template</span>
+                    <button type="button" class="btn small quiet" onclick="toggleNewScanTemplate()" id="newScanTemplateToggleText">Change</button></div>
+                <div id="newScanTemplateSection" style="display:none; margin-top:10px">
+                    <div class="seg" style="margin-bottom:10px">
+                        <button type="button" class="on" id="btnNewScanSingle" onclick="setNewScanMode('single')">One template</button>
+                        <button type="button" id="btnNewScanSplit" onclick="setNewScanMode('split')">Split test</button>
                     </div>
-                    <div id="newScanTemplateSection" style="display:none; margin-top:8px; border:1px solid var(--border-subtle); padding:10px; border-radius:6px; background:var(--bg-input);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:11px; color:var(--text-secondary);">Delivery Mode:</span>
-                            <div class="segment-toggle">
-                                <button type="button" class="segment-btn active" id="btnNewScanSingle" onclick="setNewScanMode('single')">Single Template</button>
-                                <button type="button" class="segment-btn" id="btnNewScanSplit" onclick="setNewScanMode('split')">🔀 A/B Split Test</button>
-                            </div>
-                        </div>
-
-                        <!-- Single Template in New Scan -->
-                        <div id="newScanSingleContainer">
-                            <label class="form-label">Preset Template</label>
-                            <select id="dlgTemplatePresetSelect" class="form-control" onchange="onNewScanPresetChange(this.value)">
-                            </select>
-                            <textarea id="dlgCustomTemplate" class="form-control" style="min-height:85px; font-family:var(--font-mono); font-size:11px; margin-top:6px;" placeholder="Prompt structure..."></textarea>
-                        </div>
-
-                        <!-- A/B Split in New Scan -->
-                        <div id="newScanSplitContainer" style="display:none;">
-                            <div style="font-size:11px; color:var(--accent-text); font-weight:600; margin-bottom:6px;" id="newScanSplitSummary">Select 2+ templates to test:</div>
-                            <div id="newScanSplitList" style="max-height:160px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
-                            </div>
-                        </div>
+                    <div id="newScanSingleContainer">
+                        <select class="input" id="dlgTemplatePresetSelect" onchange="onNewScanPresetChange(this.value)"></select>
+                        <textarea class="input code" id="dlgCustomTemplate" style="margin-top:8px"></textarea>
+                    </div>
+                    <div id="newScanSplitContainer" style="display:none">
+                        <div class="hint" id="newScanSplitSummary" style="margin-bottom:4px"></div>
+                        <div id="newScanSplitList" style="max-height:200px; overflow-y:auto"></div>
                     </div>
                 </div>
-            </div>
-            <div class="dialog-footer">
-                <button class="btn btn-secondary" onclick="closeDialog('newScanDialog')">Cancel</button>
-                <button class="btn btn-primary" onclick="submitNewScan()">Create &amp; Launch Scan</button>
+                <div class="hint" id="newScanDefaultHint">Uses the default conversion audit unless you change it.</div>
             </div>
         </div>
+        <div class="sheet-foot"><button class="btn quiet" onclick="closeDialog('newScanDialog')">Cancel</button><button class="btn primary" onclick="submitNewScan()">Start scan</button></div>
     </div>
+</div>
 
-    <!-- Dialog: Outreach Template & Multivariate Split Testing -->
-    <div class="dialog-backdrop" id="templateDialog">
-        <div class="dialog" style="max-width: 740px;">
-            <div class="dialog-header">
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-weight:600;">Outreach Templates &amp; Split Testing</span>
-                    <span class="badge badge-gold" id="templateDialogJobBadge">Active Scan</span>
-                </div>
-                <button class="btn btn-sm btn-secondary" onclick="closeDialog('templateDialog')">✕</button>
+<!-- Templates -->
+<div class="backdrop" id="templateDialog">
+    <div class="sheet wide">
+        <div class="sheet-head"><div class="sheet-title">Templates <small id="templateDialogJobBadge"></small></div><button class="close-x" onclick="closeDialog('templateDialog')" aria-label="Close">&times;</button></div>
+        <div class="tabs">
+            <button id="tabBtnActiveScan" class="on" onclick="switchTemplateTab('scan')">This scan</button>
+            <button id="tabBtnLibrary" onclick="switchTemplateTab('library')">Library (<span id="tplCount">0</span>)</button>
+        </div>
+        <div class="sheet-body" id="tabActiveScan">
+            <div class="row-between"><span class="hint" style="font-size:13px;color:var(--ink-2)">How should this scan's outreach be written?</span>
+                <div class="seg"><button class="on" id="btnActiveScanSingle" onclick="setActiveScanMode('single')">One template</button><button id="btnActiveScanSplit" onclick="setActiveScanMode('split')">Split test</button></div></div>
+            <div id="singleModeContainer">
+                <div class="field" style="margin-bottom:12px"><label>Start from a saved template</label><select class="input" id="singleTemplateSelect" onchange="onSelectSingleTemplate(this.value)"></select></div>
+                <div class="field"><label>Prompt structure</label><textarea class="input code" id="templateTextarea" style="min-height:150px"></textarea>
+                    <div class="hint">Placeholders in curly braces tell the AI what to fill in, e.g. {specific detail}. Options like {Love/Noticed} pick one.</div></div>
             </div>
-
-            <!-- Modal Tabs -->
-            <div class="modal-tabs">
-                <button class="modal-tab active" id="tabBtnActiveScan" onclick="switchTemplateTab('scan')">
-                    ⚡ Active Scan Setup
-                </button>
-                <button class="modal-tab" id="tabBtnLibrary" onclick="switchTemplateTab('library')">
-                    📑 Template Library (<span id="tplCount">0</span>)
-                </button>
-            </div>
-
-            <!-- Tab 1: Active Scan Setup -->
-            <div class="dialog-body" id="tabActiveScan">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                    <span style="font-size:12px; color:var(--text-secondary);">Choose how leads in this scan receive outreach copy during Stage 3:</span>
-                    <div class="segment-toggle">
-                        <button type="button" class="segment-btn active" id="btnActiveScanSingle" onclick="setActiveScanMode('single')">Single Template</button>
-                        <button type="button" class="segment-btn" id="btnActiveScanSplit" onclick="setActiveScanMode('split')">🔀 Multivariate Split</button>
-                    </div>
-                </div>
-
-                <!-- Single Template Mode Container -->
-                <div id="singleModeContainer">
-                    <div style="margin-bottom:8px;">
-                        <label class="form-label" style="display:flex; justify-content:space-between; align-items:center;">
-                            <span>Select Saved Template Preset</span>
-                            <span style="font-size:11px; color:var(--accent-text); cursor:pointer;" onclick="switchTemplateTab('library')">+ Manage Library</span>
-                        </label>
-                        <select id="singleTemplateSelect" class="form-control" onchange="onSelectSingleTemplate(this.value)">
-                            <!-- Populated dynamically from allTemplates -->
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label">Active Prompt Structure (2 Paragraphs)</label>
-                        <textarea id="templateTextarea" class="form-control" style="min-height:130px; font-family:var(--font-mono); font-size:11px; line-height:1.5;" placeholder="Enter custom prompt structure..."></textarea>
-                    </div>
-                </div>
-
-                <!-- Multivariate Split Test Mode Container -->
-                <div id="splitModeContainer" style="display:none;">
-                    <div style="background:var(--bg-input); padding:10px 12px; border-radius:6px; border:1px solid var(--border-subtle); margin-bottom:10px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                            <span style="font-size:12px; font-weight:600; color:var(--accent-text);" id="splitSummaryText">0 variants selected</span>
-                            <span style="font-size:11px; color:var(--text-tertiary);">Sequential Round-Robin Distribution</span>
-                        </div>
-                        <div class="split-bar" id="splitVisualBar"></div>
-                    </div>
-
-                    <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px;">
-                        Check 2 or more templates to split leads evenly during Stage 3. Each lead is tagged with its variant in the Lead Explorer and included in CSV export:
-                    </div>
-
-                    <div class="split-variant-list" id="splitVariantList" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
-                        <!-- Checkboxes of templates rendered dynamically -->
-                    </div>
-                </div>
-
-                <!-- Token guidance -->
-                <div style="background:var(--bg-input); padding:8px 12px; border-radius:6px; border:1px solid var(--border-subtle); font-size:11px; color:var(--text-tertiary); line-height:1.5;">
-                    <strong style="color:var(--text-secondary);">Prompt Variables:</strong> <code>{conversational praise of service}</code> • <code>{specific detail}</code> • <code>{priority/value}</code> • <code>{concrete observation from site}</code> • <code>{company name}</code>
-                </div>
-            </div>
-
-            <!-- Tab 2: Template Library & Manager -->
-            <div class="dialog-body" id="tabLibrary" style="display:none;">
-                <!-- Template Editor Form (hidden until "+ New" or "Edit" clicked) -->
-                <div id="templateEditorCard" style="display:none; background:var(--bg-input); border:1px solid var(--accent); padding:12px; border-radius:8px; margin-bottom:12px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <strong id="tplEditorTitle" style="font-size:13px; color:var(--accent-text);">Create New Template</strong>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="closeTemplateEditor()">Cancel</button>
-                    </div>
-                    <div style="display:flex; flex-direction:column; gap:8px;">
-                        <div>
-                            <label class="form-label">Template Name</label>
-                            <input type="text" id="tplEditName" class="form-control" placeholder="e.g. 🛠️ Free Site: Prove Quality Upfront">
-                        </div>
-                        <div>
-                            <label class="form-label">Description / Angle</label>
-                            <input type="text" id="tplEditDesc" class="form-control" placeholder="e.g. Prove craftsmanship first before asking for any fee">
-                        </div>
-                        <div>
-                            <label class="form-label">Prompt Structure (2 Paragraphs)</label>
-                            <textarea id="tplEditContent" class="form-control" style="min-height:110px; font-family:var(--font-mono); font-size:11px;" placeholder="Paragraph 1: ...&#10;Paragraph 2: ..."></textarea>
-                        </div>
-                        <div style="display:flex; justify-content:flex-end; gap:6px;">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="closeTemplateEditor()">Cancel</button>
-                            <button type="button" class="btn btn-primary btn-sm" onclick="submitTemplateEditor()">Save to Library</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Top bar of library -->
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                    <input type="text" id="tplLibrarySearch" class="form-control" style="max-width:260px;" placeholder="Search saved templates..." oninput="filterTemplateLibrary(this.value)">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="openNewTemplateEditor()">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                        + Create Template
-                    </button>
-                </div>
-
-                <!-- List of templates -->
-                <div id="templateCardList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;">
-                    <!-- Dynamically rendered -->
-                </div>
-            </div>
-
-            <div class="dialog-footer" id="templateModalFooter">
-                <button class="btn btn-secondary" onclick="closeDialog('templateDialog')">Close</button>
-                <button class="btn btn-primary" id="btnSaveActiveScanConfig" onclick="saveActiveScanTemplateConfig()">Apply to Scan</button>
+            <div id="splitModeContainer" style="display:none">
+                <div class="section-title" id="splitSummaryText">Pick two or more templates</div>
+                <div class="hint" style="margin-bottom:2px">Leads are dealt out to the chosen templates in turn, and each lead is tagged with its variant in the table and the CSV export.</div>
+                <div class="bar" id="splitVisualBar"></div>
+                <div id="splitVariantList" style="max-height:300px; overflow-y:auto; margin-top:6px"></div>
             </div>
         </div>
+        <div class="sheet-body" id="tabLibrary" style="display:none">
+            <div id="templateEditorCard" style="display:none; padding:16px; border:1px solid var(--ink); background:var(--paper)">
+                <div class="section-title" id="tplEditorTitle">New template</div>
+                <div style="display:flex; flex-direction:column; gap:12px; margin-top:10px">
+                    <div class="field"><label>Name</label><input class="input" id="tplEditName"></div>
+                    <div class="field"><label>Angle <span class="muted" style="font-weight:400">(a short note to yourself)</span></label><input class="input" id="tplEditDesc"></div>
+                    <div class="field"><label>Prompt structure</label><textarea class="input code" id="tplEditContent" style="min-height:130px"></textarea></div>
+                    <div style="display:flex; justify-content:flex-end; gap:8px"><button class="btn quiet" onclick="closeTemplateEditor()">Cancel</button><button class="btn primary" onclick="submitTemplateEditor()">Save template</button></div>
+                </div>
+            </div>
+            <div class="row-between"><input class="input" style="max-width:260px" id="tplLibrarySearch" placeholder="Search templates" oninput="filterTemplateLibrary(this.value)"><button class="btn" onclick="openNewTemplateEditor()">New template</button></div>
+            <div id="templateCardList"></div>
+        </div>
+        <div class="sheet-foot" id="templateModalFooter"><button class="btn quiet" onclick="closeDialog('templateDialog')">Close</button><button class="btn primary" id="btnSaveActiveScanConfig" onclick="saveActiveScanTemplateConfig()">Apply to this scan</button></div>
     </div>
+</div>
 
-    <!-- Dialog: Merge Scans -->
-    <div class="dialog-backdrop" id="mergeDialog">
-        <div class="dialog">
-            <div class="dialog-header">
-                <span>Merge &amp; Deduplicate Scans</span>
-                <button class="btn btn-sm btn-secondary" onclick="closeDialog('mergeDialog')">✕</button>
+<!-- Merge -->
+<div class="backdrop" id="mergeDialog">
+    <div class="sheet">
+        <div class="sheet-head"><div class="sheet-title">Merge scans</div><button class="close-x" onclick="closeDialog('mergeDialog')" aria-label="Close">&times;</button></div>
+        <div class="sheet-body">
+            <div class="field"><label for="mergeName">Name for the combined scan</label><input class="input" id="mergeName"></div>
+            <div id="mergeSummary" style="font-size:13px;color:var(--ink-2)"></div>
+        </div>
+        <div class="sheet-foot"><button class="btn quiet" onclick="closeDialog('mergeDialog')">Cancel</button><button class="btn primary" onclick="submitMerge()">Merge</button></div>
+    </div>
+</div>
+
+<!-- System -->
+<div class="backdrop" id="systemDialog">
+    <div class="sheet">
+        <div class="sheet-head"><div class="sheet-title">System</div><button class="close-x" onclick="closeDialog('systemDialog')" aria-label="Close">&times;</button></div>
+        <div class="sheet-body" id="systemDetails"></div>
+        <div class="sheet-foot"><button class="btn quiet" onclick="closeDialog('systemDialog')">Close</button></div>
+    </div>
+</div>
+
+<script>
+let allJobs = [], allTemplates = [];
+let activeJobId = null, selectedJobIds = new Set();
+let activeFilter = 'all', searchQuery = '';
+let isTerminalOpen = false, pollTimer = null;
+let systemCache = null, whisperCache = null, currentJob = null;
+const getActiveJob = () => (currentJob && currentJob.id === activeJobId) ? currentJob : allJobs.find(j => j.id === activeJobId);
+let openDrawerIds = new Set();
+let isUserTouching = false, pendingJobUpdate = null;
+let activeScanTemplateMode = 'single', activeScanSelectedVariantIds = new Set();
+let newScanTemplateMode = 'single', newScanSelectedVariantIds = new Set();
+let editingTemplateId = null, templateSearchFilter = '';
+const SPLIT_COLORS = ['#b4361b', '#2f6b3f', '#8a5f00', '#3b5b8c', '#6b4c8a', '#1f6f78'];
+const $ = id => document.getElementById(id);
+
+/* Never re-render under a finger: this is what fixes the mobile scroll snap-back. */
+window.addEventListener('touchstart', () => { isUserTouching = true; }, { passive: true });
+window.addEventListener('touchend', () => {
+    isUserTouching = false;
+    if (pendingJobUpdate) { const j = pendingJobUpdate; pendingJobUpdate = null; renderStage(j); }
+}, { passive: true });
+window.addEventListener('touchcancel', () => { isUserTouching = false; pendingJobUpdate = null; }, { passive: true });
+
+function escapeHtml(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+function formatDate(d) {
+    if (!d) return '';
+    return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+function normalizeJob(j) {
+    if (!j) return null;
+    const leads = (j.leads || j.Leads || []).map(l => ({
+        id: String(l.id || l.ID || ''),
+        company_name: l.company_name || l.CompanyName || '',
+        website: l.website || l.Website || '',
+        domain: l.domain || l.Domain || '',
+        phone: l.phone || l.Phone || '',
+        email: l.email || l.Email || '',
+        first_name: l.first_name || l.FirstName || '',
+        icebreaker: l.icebreaker || l.Icebreaker || '',
+        template_variant: l.template_variant || l.TemplateVariant || ''
+    }));
+    const pick = (a, b, d) => j[a] !== undefined ? j[a] : (j[b] !== undefined ? j[b] : d);
+    return {
+        id: String(j.id || j.ID || ''),
+        name: j.name || j.Name || 'Untitled scan',
+        created_at: j.created_at || j.CreatedAt || '',
+        queries: j.queries || j.Queries || [],
+        target_stage: j.target_stage || j.TargetStage || 'completed',
+        current_stage: j.current_stage || j.CurrentStage || 'created',
+        status: j.status || j.Status || 'idle',
+        offload: j.offload || j.Offload || 'none',
+        custom_template: j.custom_template || j.CustomTemplate || '',
+        template_variants: j.template_variants || j.TemplateVariants || [],
+        progress_msg: j.progress_msg || j.ProgressMsg || '',
+        lead_count: pick('lead_count', 'LeadCount', leads.length),
+        email_count: pick('email_count', 'EmailCount', leads.filter(l => l.email).length),
+        ai_count: pick('ai_count', 'AICount', leads.filter(l => l.icebreaker).length),
+        leads, logs: j.logs || j.Logs || []
+    };
+}
+
+function setMobileTab(tab) {
+    const scans = tab === 'scans';
+    document.body.classList.toggle('view-scans', scans);
+    document.body.classList.toggle('view-detail', !scans);
+    $('mBtnScans').classList.toggle('on', scans);
+    $('mBtnDetail').classList.toggle('on', !scans);
+}
+
+async function init() {
+    loadSystemDiagnostics();           // slow SSH health check: never block the UI on it
+    loadWhisperStatus();
+    await Promise.all([loadTemplates(), loadJobs()]);
+    startPolling();
+}
+
+/* ---------- System & dictation ---------- */
+async function loadSystemDiagnostics() {
+    try {
+        systemCache = await (await fetch('/api/system/status')).json();
+        const up = systemCache.homeserver_status && systemCache.homeserver_status.startsWith('Available');
+        $('systemDot').className = 'dot ' + (up ? 'ok' : 'warn');
+        $('systemText').textContent = up ? 'Homeserver online' : 'Homeserver offline, running locally';
+        if (systemCache.whisper) { whisperCache = systemCache.whisper; updateWhisperUI(); }
+    } catch (e) { console.error(e); }
+}
+async function loadWhisperStatus() {
+    try { whisperCache = await (await fetch('/api/whisper/status')).json(); updateWhisperUI(); } catch (e) { console.error(e); }
+}
+function updateWhisperUI() {
+    if (!whisperCache) return;
+    const sw = $('whisperSwitch');
+    sw.setAttribute('aria-checked', whisperCache.running ? 'true' : 'false');
+    sw.classList.remove('busy');
+    sw.title = whisperCache.running ? 'Dictation is on (PID ' + whisperCache.pid + '). Click to turn off.' : 'Dictation is off. Click to turn on.';
+    if (whisperCache.vram_total_mb) {
+        $('gpuText').textContent = 'GPU memory: ' + (whisperCache.vram_free_mb / 1024).toFixed(1) + ' GB free of ' + (whisperCache.vram_total_mb / 1024).toFixed(0);
+    }
+}
+async function toggleWhisper(e) {
+    if (e) e.stopPropagation();
+    $('whisperSwitch').classList.add('busy');
+    try {
+        whisperCache = await (await fetch('/api/whisper/toggle', { method: 'POST' })).json();
+        updateWhisperUI();
+        if (activeJobId) await refreshActiveJob();
+        if ($('systemDialog').classList.contains('open')) openSystemModal();
+    } catch (err) {
+        alert('Could not switch dictation: ' + err.message);
+        await loadWhisperStatus();
+    }
+}
+function openSystemModal() {
+    const s = systemCache || {}, w = whisperCache || {};
+    const up = s.homeserver_status && s.homeserver_status.startsWith('Available');
+    $('systemDetails').innerHTML = `
+        <div>
+            <div class="section-title">Homeserver</div>
+            <div class="stat-row"><span>Address</span><span class="mono">${escapeHtml(s.homeserver_user || 'daniel')}@${escapeHtml(s.homeserver_host || '')}</span></div>
+            <div class="stat-row"><span>Status</span><span>${up ? 'Online' : 'Offline. Maps scraping falls back to this computer'}</span></div>
+        </div>
+        <div>
+            <div class="section-title">AI writer</div>
+            <div class="stat-row"><span>Model</span><span>${escapeHtml(s.local_model || 'qwen2.5:7b')}</span></div>
+            <div class="stat-row"><span>GPU memory</span><span>${w.vram_free_mb ? (w.vram_free_mb / 1024).toFixed(1) + ' GB free of ' + (w.vram_total_mb / 1024).toFixed(0) + ' GB' : 'Unknown'}</span></div>
+        </div>
+        <div>
+            <div class="row-between"><div class="section-title">Voice dictation</div>
+                <button class="btn small ${w.running ? '' : 'primary'}" onclick="toggleWhisper(event)">${w.running ? 'Turn off' : 'Turn on'}</button></div>
+            <div class="stat-row"><span>Status</span><span>${w.running ? 'Running, PID ' + w.pid + (w.memory_mb ? ', ' + w.memory_mb + ' MB' : '') : 'Off'}</span></div>
+            <div class="hint" style="font-size:12px;color:var(--ink-3)">Whisper holds roughly 1.8 GB of GPU memory while running. Turn it off before writing copy for the best speed.</div>
+        </div>
+        <div>
+            <div class="section-title">Totals</div>
+            <div class="stat-row"><span>Leads</span><span>${s.total_unique_leads || 0}</span></div>
+            <div class="stat-row"><span>Emails found</span><span>${s.total_emails_found || 0}</span></div>
+            <div class="stat-row"><span>Outreach written</span><span>${s.total_icebreakers || 0}</span></div>
+        </div>`;
+    $('systemDialog').classList.add('open');
+}
+
+/* ---------- Scans ---------- */
+async function loadJobs() {
+    try {
+        allJobs = ((await (await fetch('/api/jobs')).json()) || []).map(normalizeJob);
+        $('jobTotalCount').textContent = allJobs.length;
+        $('mCount').textContent = allJobs.length;
+        renderSidebar();
+        if (!activeJobId && allJobs.length) await selectJob(allJobs[0].id);
+        else if (activeJobId) await refreshActiveJob();
+        else renderStage(null);
+    } catch (e) { console.error(e); }
+}
+function stateOf(job) {
+    if (job.status === 'running') return ['Running', 'live'];
+    if (job.status === 'failed') return ['Failed', 'live'];
+    if (job.current_stage === 'completed') return ['Complete', 'done'];
+    if (job.current_stage === 'web_scraped') return ['Ready for copy', ''];
+    if (job.current_stage === 'maps_scraped') return ['Ready to crawl', ''];
+    return ['New', ''];
+}
+function renderSidebar() {
+    const box = $('sidebarJobList');
+    if (!allJobs.length) { box.innerHTML = '<div class="empty">No scans yet.<br>Start one with New scan.</div>'; return; }
+    const prev = box.scrollTop;
+    box.innerHTML = allJobs.map(job => {
+        const [label, cls] = stateOf(job);
+        return `<div class="scan ${job.id === activeJobId ? 'active' : ''}" onclick="selectJob('${job.id}')" role="button" tabindex="0">
+            <div class="scan-top">
+                <input type="checkbox" ${selectedJobIds.has(job.id) ? 'checked' : ''} onclick="toggleSelect(event,'${job.id}')" aria-label="Select for merge">
+                <div class="scan-name" title="${escapeHtml(job.name)}">${escapeHtml(job.name)}</div>
             </div>
-            <div class="dialog-body">
-                <div>
-                    <label class="form-label">Combined Scan Name</label>
-                    <input type="text" id="mergeName" class="form-control" placeholder="e.g. Master Scottish Driving Schools">
-                </div>
-                <div id="mergeSummary" style="font-size:12px; color:var(--text-secondary); line-height:1.6; background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-subtle);">
-                    Loading merge preview...
-                </div>
-            </div>
-            <div class="dialog-footer">
-                <button class="btn btn-secondary" onclick="closeDialog('mergeDialog')">Cancel</button>
-                <button class="btn btn-primary" onclick="submitMerge()">Merge Dataset</button>
-            </div>
+            <div class="scan-meta"><span>${job.lead_count} leads</span><span>${job.email_count} emails</span><span>${formatDate(job.created_at)}</span></div>
+            <div class="scan-state ${cls}">${job.status === 'running' ? '<span class="spinner"></span>' : ''}${label}</div>
+        </div>`;
+    }).join('');
+    box.scrollTop = prev;
+}
+function toggleSelect(e, id) {
+    e.stopPropagation();
+    selectedJobIds.has(id) ? selectedJobIds.delete(id) : selectedJobIds.add(id);
+    $('mergeBtn').disabled = selectedJobIds.size < 2;
+}
+async function selectJob(id) {
+    activeJobId = id;
+    renderSidebar();
+    await refreshActiveJob();
+    if (window.innerWidth <= 800) setMobileTab('detail');
+}
+async function refreshActiveJob() {
+    if (!activeJobId) return;
+    try {
+        const res = await fetch('/api/jobs/' + activeJobId);
+        if (res.status === 404) { activeJobId = null; renderStage(null); return; }
+        renderStage(normalizeJob(await res.json()));
+    } catch (e) { console.error(e); }
+}
+
+function renderStage(job) {
+    const box = $('stageMain');
+    if (!job) { box.innerHTML = '<div class="empty">Choose a scan on the left to see its leads.</div>'; return; }
+    currentJob = job;
+    if (isUserTouching) { pendingJobUpdate = job; return; }
+
+    const prevTable = box.querySelector('.table-area');
+    const prevTop = prevTable ? prevTable.scrollTop : 0, prevLeft = prevTable ? prevTable.scrollLeft : 0;
+    const prevWin = window.scrollY || 0;
+    const si = box.querySelector('.search-box input');
+    const searchFocused = document.activeElement === si, caret = si ? si.selectionStart : 0;
+
+    const leads = job.leads || [];
+    const filtered = filterLeads(leads);
+    const stage = job.current_stage, running = job.status === 'running';
+    const mapsDone = ['maps_scraped', 'web_scraped', 'completed'].includes(stage);
+    const webDone = ['web_scraped', 'completed'].includes(stage);
+    const aiDone = stage === 'completed';
+    const offloaded = job.offload === 'maps' || job.offload === 'server';
+    const stepCls = (done, live) => done ? 'done' : (live ? 'live' : '');
+
+    let primary;
+    if (running) primary = '<button class="btn primary" disabled><span class="spinner"></span> Working</button>';
+    else if (stage === 'maps_scraped') primary = `<button class="btn primary" onclick="advanceStage('web_scraped')">Find emails</button><button class="btn" onclick="advanceStage('completed')">Find emails and write copy</button>`;
+    else if (stage === 'web_scraped') primary = `<button class="btn primary" onclick="advanceStage('completed')">Write outreach copy</button>`;
+    else if (stage === 'completed') primary = `<button class="btn" onclick="advanceStage('completed')">Write missing copy</button>`;
+    else primary = `<button class="btn primary" onclick="advanceStage('completed')">Run pipeline</button>`;
+
+    const split = job.template_variants && job.template_variants.length > 1;
+    const w = whisperCache && whisperCache.running;
+
+    box.innerHTML = `
+    <div class="scan-head">
+        <h1 class="scan-title">${escapeHtml(job.name)}</h1>
+        <div class="scan-sub">
+            <span>Started ${formatDate(job.created_at)}</span>
+            <span>Scan <code>${job.id}</code></span>
+            <label>Maps runs on <select onchange="updateOffload('${job.id}', this.value)">
+                <option value="none" ${!offloaded ? 'selected' : ''}>this computer</option>
+                <option value="maps" ${offloaded ? 'selected' : ''}>the homeserver</option></select></label>
+        </div>
+        <ol class="steps">
+            <li class="${stepCls(mapsDone, running && !mapsDone)}"><span class="k">1. Places</span><span class="v">${job.lead_count}</span><span class="l">from Google Maps</span></li>
+            <li class="${stepCls(webDone, running && stage === 'maps_scraped')}"><span class="k">2. Emails</span><span class="v">${job.email_count}</span><span class="l">found on websites</span></li>
+            <li class="${stepCls(aiDone, running && stage === 'web_scraped')}"><span class="k">3. Copy</span><span class="v">${job.ai_count}</span><span class="l">messages written</span></li>
+        </ol>
+    </div>
+    <div class="actions">
+        ${primary}
+        <button class="btn quiet" onclick="openTemplateModal('scan')">Template &amp; split test</button>
+        <span class="grow"></span>
+        <button class="btn quiet" onclick="exportData('csv')">Export CSV</button>
+        <button class="btn quiet" onclick="exportData('json')">Export JSON</button>
+        <button class="btn danger" onclick="deleteScan('${job.id}')">Delete</button>
+    </div>
+    ${split ? `<div class="note"><span><strong>Split test running.</strong> ${job.template_variants.length} templates, about ${(100 / job.template_variants.length).toFixed(0)}% each: ${job.template_variants.map(v => escapeHtml(v.name)).join('; ')}</span></div>` : ''}
+    ${w ? `<div class="note warn"><span><strong>Dictation is using the GPU.</strong> Turn it off so the AI writer gets the full 6 GB.</span><button class="btn small" onclick="toggleWhisper(event)">Turn off dictation</button></div>` : ''}
+    <div class="toolbar">
+        <div class="search-box"><input type="search" placeholder="Search company, email, domain" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)"></div>
+        <div class="filters">
+            <button class="${activeFilter === 'all' ? 'on' : ''}" onclick="setLeadFilter('all')">All ${leads.length}</button>
+            <button class="${activeFilter === 'emails' ? 'on' : ''}" onclick="setLeadFilter('emails')">With email ${job.email_count}</button>
+            <button class="${activeFilter === 'names' ? 'on' : ''}" onclick="setLeadFilter('names')">With name</button>
+            <button class="${activeFilter === 'ai' ? 'on' : ''}" onclick="setLeadFilter('ai')">With copy</button>
         </div>
     </div>
+    <div class="table-area">${renderTable(filtered)}</div>`;
 
-    <!-- Dialog: System Diagnostics -->
-    <div class="dialog-backdrop" id="systemDialog">
-        <div class="dialog">
-            <div class="dialog-header">
-                <span>System &amp; Engine Diagnostics</span>
-                <button class="btn btn-sm btn-secondary" onclick="closeDialog('systemDialog')">✕</button>
+    const t = box.querySelector('.table-area');
+    if (t && prevTop > 0) { t.scrollTop = prevTop; t.scrollLeft = prevLeft; }
+    if (prevWin > 0) window.scrollTo({ top: prevWin, behavior: 'instant' });
+    requestAnimationFrame(() => {
+        const t2 = box.querySelector('.table-area');
+        if (t2 && prevTop > 0 && Math.abs(t2.scrollTop - prevTop) > 2) t2.scrollTop = prevTop;
+    });
+    if (searchFocused) {
+        const ni = box.querySelector('.search-box input');
+        if (ni) { ni.focus(); try { ni.setSelectionRange(caret, caret); } catch (_) {} }
+    }
+    updateTerminalDisplay(job);
+}
+
+function filterLeads(leads) {
+    const q = searchQuery.toLowerCase().trim();
+    return leads.filter(l => {
+        const hit = !q || [l.company_name, l.domain, l.email, l.first_name, l.icebreaker, l.template_variant].some(v => v && v.toLowerCase().includes(q));
+        if (!hit) return false;
+        if (activeFilter === 'emails') return !!l.email;
+        if (activeFilter === 'names') return !!l.first_name;
+        if (activeFilter === 'ai') return !!l.icebreaker;
+        return true;
+    });
+}
+
+function renderTable(leads) {
+    if (!leads.length) return '<div class="empty">Nothing matches that search or filter.</div>';
+    const dash = '<span class="muted">&ndash;</span>';
+    return `<table class="leads">
+        <colgroup><col class="col-n"><col class="col-co"><col class="col-web"><col class="col-em"><col class="col-ph"><col class="col-ct"><col class="col-ac"></colgroup>
+        <thead><tr><th>#</th><th>Company</th><th>Website</th><th>Email</th><th>Phone</th><th>Contact</th><th></th></tr></thead>
+        <tbody>${leads.map((l, i) => {
+            const open = openDrawerIds.has(l.id);
+            const letter = l.icebreaker ? `<div class="letter">
+                <div class="letter-head">
+                    <span class="eyebrow">Outreach copy</span>
+                    ${l.template_variant ? `<span class="tag">${escapeHtml(l.template_variant)}</span>` : ''}
+                    <button class="btn small" onclick="copyText(event, ${escapeHtml(JSON.stringify(l.icebreaker))})">Copy</button>
+                </div>
+                <div class="letter-body">${escapeHtml(l.icebreaker)}</div></div>`
+                : '<div class="muted" style="font-style:italic">No outreach written for this lead yet.</div>';
+            return `<tr class="row" id="row_${l.id}" onclick="toggleDrawer('${l.id}')">
+                <td class="n">${i + 1}</td>
+                <td><div class="co">${escapeHtml(l.company_name)}</div>${l.template_variant ? `<span class="tag" title="Split test variant">${escapeHtml(l.template_variant)}</span>` : ''}</td>
+                <td class="web">${l.website ? `<a href="${escapeHtml(l.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(l.domain || l.website)}</a>` : dash}</td>
+                <td class="mono">${l.email ? escapeHtml(l.email) : dash}</td>
+                <td class="mono">${l.phone ? escapeHtml(l.phone) : dash}</td>
+                <td>${l.first_name ? escapeHtml(l.first_name) : '<span class="muted">Generic</span>'}</td>
+                <td class="act"><button onclick="event.stopPropagation(); toggleDrawer('${l.id}')">${l.icebreaker ? (open ? 'Hide copy' : 'Read copy') : 'Details'}</button></td>
+            </tr>
+            <tr class="drawer ${open ? 'open' : ''}" id="drawer_${l.id}"><td colspan="7">${letter}</td></tr>`;
+        }).join('')}</tbody></table>`;
+}
+function toggleDrawer(id) {
+    openDrawerIds.has(id) ? openDrawerIds.delete(id) : openDrawerIds.add(id);
+    const d = $('drawer_' + id), r = $('row_' + id);
+    if (d) d.classList.toggle('open', openDrawerIds.has(id));
+    if (r) { const b = r.querySelector('.act button'); if (b) b.textContent = b.textContent.replace(/^(Read|Hide) copy$/, openDrawerIds.has(id) ? 'Hide copy' : 'Read copy'); }
+}
+function onSearch(v) { searchQuery = v; refreshActiveJob(); }
+function setLeadFilter(f) { activeFilter = f; refreshActiveJob(); }
+function copyText(e, text) {
+    e.stopPropagation();
+    navigator.clipboard.writeText(text);
+    const b = e.target.closest('button'); if (!b) return;
+    const o = b.textContent; b.textContent = 'Copied';
+    setTimeout(() => { b.textContent = o; }, 1400);
+}
+async function updateOffload(id, offload) {
+    try {
+        await fetch('/api/jobs/' + id + '/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offload }) });
+        await refreshActiveJob(); await loadJobs();
+    } catch (e) { alert('Could not change where Maps runs: ' + e.message); }
+}
+async function advanceStage(stage) {
+    if (!activeJobId) return;
+    try {
+        await fetch('/api/jobs/' + activeJobId + '/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target_stage: stage }) });
+        await refreshActiveJob(); await loadJobs();
+    } catch (e) { alert('Could not start: ' + e.message); }
+}
+function exportData(f) { if (activeJobId) window.location.href = '/api/jobs/' + activeJobId + '/export?format=' + f; }
+async function deleteScan(id) {
+    if (!confirm('Delete this scan and all of its leads? This cannot be undone.')) return;
+    await fetch('/api/jobs/' + id, { method: 'DELETE' });
+    activeJobId = null;
+    await loadJobs();
+    if (window.innerWidth <= 800) setMobileTab('scans');
+}
+
+/* ---------- Dialogs ---------- */
+function openNewScanDialog() { populateNewScanTemplates(); $('newScanDialog').classList.add('open'); }
+function closeDialog(id) {
+    $(id).classList.remove('open');
+    if (id === 'newScanDialog') { $('newScanTemplateSection').style.display = 'none'; $('newScanTemplateToggleText').textContent = 'Change'; }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.backdrop.open').forEach(b => closeDialog(b.id)); });
+document.querySelectorAll('.backdrop').forEach(b => b.addEventListener('mousedown', e => { if (e.target === b) closeDialog(b.id); }));
+
+/* ---------- Templates ---------- */
+async function loadTemplates() {
+    try {
+        allTemplates = (await (await fetch('/api/templates')).json()) || [];
+        $('tplCount').textContent = allTemplates.length;
+        populateNewScanTemplates();
+    } catch (e) { console.error(e); }
+}
+function openTemplateModal(tab) {
+    if (tab === 'scan' && !activeJobId) tab = 'library';
+    switchTemplateTab(tab || 'scan');
+    $('templateDialog').classList.add('open');
+}
+function switchTemplateTab(tab) {
+    const job = getActiveJob();
+    $('templateDialogJobBadge').textContent = job && tab === 'scan' ? job.name : '';
+    const scan = tab === 'scan';
+    $('tabBtnActiveScan').classList.toggle('on', scan);
+    $('tabBtnLibrary').classList.toggle('on', !scan);
+    $('tabActiveScan').style.display = scan ? 'flex' : 'none';
+    $('tabLibrary').style.display = scan ? 'none' : 'flex';
+    $('btnSaveActiveScanConfig').style.display = scan ? '' : 'none';
+    if (scan) renderActiveScanTemplateTab(); else { closeTemplateEditor(); renderTemplateLibrary(); }
+}
+function renderActiveScanTemplateTab() {
+    const job = getActiveJob() || {};
+    const sel = $('singleTemplateSelect');
+    sel.innerHTML = allTemplates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+    if (job.template_variants && job.template_variants.length > 1) {
+        activeScanTemplateMode = 'split';
+        activeScanSelectedVariantIds = new Set();
+        job.template_variants.forEach(v => { const m = allTemplates.find(t => t.id === v.id || t.name === v.name); if (m) activeScanSelectedVariantIds.add(m.id); });
+    } else {
+        activeScanTemplateMode = 'single';
+        $('templateTextarea').value = job.custom_template || (allTemplates[0] ? allTemplates[0].content : '');
+    }
+    setActiveScanMode(activeScanTemplateMode);
+}
+function setActiveScanMode(mode) {
+    activeScanTemplateMode = mode;
+    $('btnActiveScanSingle').classList.toggle('on', mode === 'single');
+    $('btnActiveScanSplit').classList.toggle('on', mode === 'split');
+    $('singleModeContainer').style.display = mode === 'single' ? 'block' : 'none';
+    $('splitModeContainer').style.display = mode === 'split' ? 'block' : 'none';
+    if (mode === 'split') renderSplitVariantList();
+}
+function onSelectSingleTemplate(id) { const t = allTemplates.find(x => x.id === id); if (t) $('templateTextarea').value = t.content; }
+function renderSplitVariantList() {
+    const n = activeScanSelectedVariantIds.size, pct = n ? (100 / n).toFixed(0) : 0;
+    $('splitVariantList').innerHTML = allTemplates.map(t => {
+        const on = activeScanSelectedVariantIds.has(t.id);
+        return `<label class="pick ${on ? 'sel' : ''}"><input type="checkbox" ${on ? 'checked' : ''} onchange="toggleActiveScanVariant('${t.id}')">
+            <div><div class="t">${escapeHtml(t.name)}</div><div class="d">${escapeHtml(t.description || '')}</div><div class="p">${escapeHtml(t.content.slice(0, 120))}&hellip;</div></div>
+            ${on ? `<span class="pct">${pct}%</span>` : ''}</label>`;
+    }).join('');
+    $('splitSummaryText').textContent = n < 2 ? (n ? 'Pick one more template' : 'Pick two or more templates') : n + ' templates, about ' + pct + '% of leads each';
+    let i = 0;
+    $('splitVisualBar').innerHTML = [...activeScanSelectedVariantIds].map(() => `<div style="width:${100 / n}%;background:${SPLIT_COLORS[i++ % SPLIT_COLORS.length]}"></div>`).join('');
+}
+function toggleActiveScanVariant(id) { activeScanSelectedVariantIds.has(id) ? activeScanSelectedVariantIds.delete(id) : activeScanSelectedVariantIds.add(id); renderSplitVariantList(); }
+
+function renderTemplateLibrary() {
+    const q = (templateSearchFilter || '').toLowerCase().trim();
+    const list = allTemplates.filter(t => !q || t.name.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q) || t.content.toLowerCase().includes(q));
+    const job = getActiveJob();
+    if (!list.length) { $('templateCardList').innerHTML = '<div class="empty row-empty">No templates match.</div>'; return; }
+    $('templateCardList').innerHTML = list.map(t => {
+        const inUse = job && ((job.template_variants || []).some(v => v.id === t.id || v.name === t.name) || (job.custom_template && job.custom_template.trim() === t.content.trim()));
+        return `<div class="tpl">
+            <div class="tpl-top">
+                <div><span class="tpl-name">${escapeHtml(t.name)}</span>${t.is_default ? ' <span class="tag">Default</span>' : ''}${inUse ? ' <span class="tag">In use here</span>' : ''}</div>
+                <div class="tpl-tools">
+                    ${activeJobId ? `<button class="btn small quiet" onclick="applyTemplateToActiveJob('${t.id}')">Use for this scan</button>` : ''}
+                    <button class="btn small quiet" onclick="openTemplateEditor('${t.id}')">Edit</button>
+                    <button class="btn small quiet" onclick="duplicateTemplate('${t.id}')">Duplicate</button>
+                    ${t.is_default ? '' : `<button class="btn small danger" onclick="deleteTemplateFromLibrary('${t.id}')">Delete</button>`}
+                </div>
             </div>
-            <div class="dialog-body" id="systemDetails">
-                Loading diagnostics...
-            </div>
-            <div class="dialog-footer">
-                <button class="btn btn-secondary" onclick="closeDialog('systemDialog')">Close</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        let allJobs = [];
-        let allTemplates = [];
-        let activeJobId = null;
-        let selectedJobIds = new Set();
-        let activeFilter = 'all';
-        let searchQuery = '';
-        let isTerminalOpen = false;
-        let pollTimer = null;
-        let systemCache = null;
-        let whisperCache = null;
-        let openDrawerIds = new Set();
-        let isUserTouching = false;
-        let pendingJobUpdate = null;
-
-        // Templates & Split Testing State
-        let activeScanTemplateMode = 'single'; // 'single' | 'split'
-        let activeScanSelectedVariantIds = new Set();
-        let newScanTemplateMode = 'single'; // 'single' | 'split'
-        let newScanSelectedVariantIds = new Set();
-        let editingTemplateId = null;
-        let templateSearchFilter = '';
-
-        const TEMPLATE_PRESETS = {
-            default: `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.\nParagraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`
-        };
-
-        // Touch interaction awareness: never interrupt active mobile dragging/gestures
-        window.addEventListener('touchstart', () => { isUserTouching = true; }, { passive: true });
-        window.addEventListener('touchend', () => {
-            isUserTouching = false;
-            if (pendingJobUpdate) {
-                const j = pendingJobUpdate;
-                pendingJobUpdate = null;
-                renderStage(j);
-            }
-        }, { passive: true });
-        window.addEventListener('touchcancel', () => {
-            isUserTouching = false;
-            pendingJobUpdate = null;
-        }, { passive: true });
-
-        // Normalizer to guarantee consistent field access
-        function normalizeJob(j) {
-            if (!j) return null;
-            const id = String(j.id || j.ID || '');
-            const name = j.name || j.Name || 'Unnamed Scan';
-            const createdAt = j.created_at || j.CreatedAt || '';
-            const queries = j.queries || j.Queries || [];
-            const targetStage = j.target_stage || j.TargetStage || 'completed';
-            const currentStage = j.current_stage || j.CurrentStage || 'created';
-            const status = j.status || j.Status || 'idle';
-            const offload = j.offload || j.Offload || 'none';
-            const customTemplate = j.custom_template || j.CustomTemplate || '';
-            const templateVariants = j.template_variants || j.TemplateVariants || [];
-            const progressMsg = j.progress_msg || j.ProgressMsg || '';
-            const rawLeads = j.leads || j.Leads || [];
-            const leads = rawLeads.map(l => ({
-                id: String(l.id || l.ID || ''),
-                company_name: l.company_name || l.CompanyName || '',
-                website: l.website || l.Website || '',
-                domain: l.domain || l.Domain || '',
-                phone: l.phone || l.Phone || '',
-                email: l.email || l.Email || '',
-                first_name: l.first_name || l.FirstName || '',
-                icebreaker: l.icebreaker || l.Icebreaker || '',
-                template_variant: l.template_variant || l.TemplateVariant || '',
-                source_stage: l.source_stage || l.SourceStage || ''
-            }));
-            const leadCount = j.lead_count !== undefined ? j.lead_count : (j.LeadCount !== undefined ? j.LeadCount : leads.length);
-            const emailCount = j.email_count !== undefined ? j.email_count : (j.EmailCount !== undefined ? j.EmailCount : leads.filter(l => l.email).length);
-            const aiCount = j.ai_count !== undefined ? j.ai_count : (j.AICount !== undefined ? j.AICount : leads.filter(l => l.icebreaker).length);
-            const logs = j.logs || j.Logs || [];
-
-            return {
-                id, name, created_at: createdAt, queries,
-                target_stage: targetStage, current_stage: currentStage,
-                status, offload, custom_template: customTemplate,
-                template_variants: templateVariants,
-                progress_msg: progressMsg,
-                lead_count: leadCount, email_count: emailCount, ai_count: aiCount,
-                leads, logs
-            };
+            ${t.description ? `<div class="tpl-desc">${escapeHtml(t.description)}</div>` : ''}
+            <div class="tpl-prev">${escapeHtml(t.content)}</div></div>`;
+    }).join('');
+}
+function filterTemplateLibrary(v) { templateSearchFilter = v; renderTemplateLibrary(); }
+function showEditor(title, name, desc, content) {
+    $('tplEditorTitle').textContent = title;
+    $('tplEditName').value = name; $('tplEditDesc').value = desc; $('tplEditContent').value = content;
+    $('templateEditorCard').style.display = 'block';
+    $('tplEditName').focus();
+}
+function openNewTemplateEditor() { editingTemplateId = null; showEditor('New template', '', '', ''); }
+function openTemplateEditor(id) { const t = allTemplates.find(x => x.id === id); if (!t) return; editingTemplateId = id; showEditor('Edit template', t.name, t.description || '', t.content); }
+function closeTemplateEditor() { editingTemplateId = null; $('templateEditorCard').style.display = 'none'; }
+async function submitTemplateEditor() {
+    const body = { name: $('tplEditName').value.trim(), description: $('tplEditDesc').value.trim(), content: $('tplEditContent').value.trim() };
+    if (!body.name || !body.content) { alert('A template needs a name and a prompt structure.'); return; }
+    try {
+        await fetch(editingTemplateId ? '/api/templates/' + editingTemplateId : '/api/templates', { method: editingTemplateId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        closeTemplateEditor(); await loadTemplates(); renderTemplateLibrary();
+    } catch (e) { alert('Could not save: ' + e.message); }
+}
+async function duplicateTemplate(id) {
+    const t = allTemplates.find(x => x.id === id); if (!t) return;
+    await fetch('/api/templates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Copy of ' + t.name, description: t.description || '', content: t.content }) });
+    await loadTemplates(); renderTemplateLibrary();
+}
+async function deleteTemplateFromLibrary(id) {
+    const t = allTemplates.find(x => x.id === id); if (!t) return;
+    if (t.is_default) { alert('The default template cannot be deleted.'); return; }
+    if (!confirm('Delete the template "' + t.name + '"?')) return;
+    const res = await fetch('/api/templates/' + id, { method: 'DELETE' });
+    if (!res.ok) { alert(await res.text()); return; }
+    await loadTemplates(); renderTemplateLibrary();
+}
+async function postConfig(body) {
+    await fetch('/api/jobs/' + activeJobId + '/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    closeDialog('templateDialog'); await refreshActiveJob(); await loadJobs();
+}
+async function applyTemplateToActiveJob(id) {
+    const t = allTemplates.find(x => x.id === id);
+    if (activeJobId && t) try { await postConfig({ custom_template: t.content, template_variants: [] }); } catch (e) { alert(e.message); }
+}
+async function saveActiveScanTemplateConfig() {
+    if (!activeJobId) return;
+    try {
+        if (activeScanTemplateMode === 'single') {
+            await postConfig({ custom_template: $('templateTextarea').value.trim(), template_variants: [] });
+        } else {
+            if (activeScanSelectedVariantIds.size < 2) { alert('Pick at least two templates for a split test, or switch to One template.'); return; }
+            const variants = [...activeScanSelectedVariantIds].map(id => allTemplates.find(t => t.id === id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, content: t.content }));
+            await postConfig({ custom_template: '', template_variants: variants });
         }
-
-        // Mobile View Controller
-        function setMobileTab(tab) {
-            if (tab === 'scans') {
-                document.body.classList.remove('view-detail');
-                document.body.classList.add('view-scans');
-                document.getElementById('mBtnScans').classList.add('active');
-                document.getElementById('mBtnDetail').classList.remove('active');
-            } else {
-                document.body.classList.remove('view-scans');
-                document.body.classList.add('view-detail');
-                document.getElementById('mBtnScans').classList.remove('active');
-                document.getElementById('mBtnDetail').classList.add('active');
-            }
-        }
-
-        // Init App
-        async function init() {
-            await loadSystemDiagnostics();
-            await loadWhisperStatus();
-            await loadTemplates();
-            await loadJobs();
-            startPolling();
-        }
-
-        async function loadWhisperStatus() {
-            try {
-                const res = await fetch('/api/whisper/status');
-                whisperCache = await res.json();
-                updateWhisperUI();
-            } catch (e) {
-                console.error("Whisper status error", e);
-            }
-        }
-
-        function updateWhisperUI() {
-            if (!whisperCache) return;
-            const pill = document.getElementById('whisperHeaderPill');
-            const dot = document.getElementById('whisperDot');
-            const lbl = document.getElementById('whisperHeaderLabel');
-            if (!pill) return;
-
-            if (whisperCache.running) {
-                pill.className = 'whisper-pill running';
-                if (dot) dot.style.background = '#10b981';
-                if (lbl) lbl.innerText = '🎙️ Whisper ON';
-                pill.title = `Whisper Dictation is RUNNING on GPU (PID ${whisperCache.pid}). Click to turn OFF and free VRAM.`;
-            } else {
-                pill.className = 'whisper-pill stopped';
-                if (dot) dot.style.background = '#71717a';
-                if (lbl) lbl.innerText = '🎙️ Whisper OFF';
-                pill.title = 'Whisper Dictation is STOPPED. Click to turn ON.';
-            }
-        }
-
-        async function toggleWhisper(e) {
-            if (e) e.stopPropagation();
-            const lbl = document.getElementById('whisperHeaderLabel');
-            if (lbl) lbl.innerText = '⏳ Switching...';
-
-            try {
-                const res = await fetch('/api/whisper/toggle', { method: 'POST' });
-                whisperCache = await res.json();
-                updateWhisperUI();
-                await loadSystemDiagnostics();
-                if (activeJobId) {
-                    await refreshActiveJob();
-                }
-                const sysDialog = document.getElementById('systemDialog');
-                if (sysDialog && sysDialog.classList.contains('open')) {
-                    openSystemModal();
-                }
-            } catch (e) {
-                alert("Whisper toggle error: " + e.message);
-                await loadWhisperStatus();
-            }
-        }
-
-        async function loadSystemDiagnostics() {
-            try {
-                const res = await fetch('/api/system/status');
-                systemCache = await res.json();
-                const dot = document.getElementById('systemDot');
-                const txt = document.getElementById('systemText');
-                if (systemCache.homeserver_status && systemCache.homeserver_status.startsWith('Available')) {
-                    dot.className = 'pulse-dot';
-                    txt.innerText = 'Homeserver Docker Ready (' + systemCache.homeserver_host + ')';
-                } else {
-                    dot.className = 'pulse-dot warning';
-                    txt.innerText = 'Local PC Active (Fallback Mode)';
-                }
-            } catch (e) {
-                console.error("Diagnostic error", e);
-            }
-        }
-
-        function openSystemModal() {
-            const body = document.getElementById('systemDetails');
-            const s = systemCache || {};
-            const w = (s.whisper) || whisperCache || {};
-            body.innerHTML = `
-                <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); line-height:1.6;">
-                    <div style="font-weight:600; color:var(--accent-text); margin-bottom:4px;">🏠 Homeserver Docker Engine</div>
-                    <div><strong>Host:</strong> ${escapeHtml(s.homeserver_user || 'daniel')}@${escapeHtml(s.homeserver_host || '192.168.1.124')}</div>
-                    <div><strong>Image:</strong> gosom/google-maps-scraper:latest</div>
-                    <div style="margin-top:4px;"><strong>Status:</strong> ${s.homeserver_status && s.homeserver_status.startsWith('Available') ? '<span style="color:var(--success-text)">Ready</span>' : '<span style="color:var(--warning-text)">Offline / Local PC Fallback Active</span>'}</div>
-                </div>
-                <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); line-height:1.6;">
-                    <div style="font-weight:600; color:var(--accent-text); margin-bottom:4px;">🎮 Local GPU AI Engine</div>
-                    <div><strong>Model:</strong> ${escapeHtml(s.local_model || 'qwen2.5:7b on GTX 1660 SUPER 6GB')}</div>
-                    <div>Strict prompt enforcement, zero hallucinations, automatic first-name contact extraction.</div>
-                </div>
-                <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); line-height:1.6;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <div style="font-weight:600; color:var(--accent-text);">🎙️ Whisper Dictation (Push-To-Talk F9)</div>
-                        <button class="btn btn-sm ${w.running ? 'btn-danger' : 'btn-primary'}" onclick="toggleWhisper(event)">
-                            ${w.running ? '🛑 Turn Off Whisper' : '▶ Turn On Whisper'}
-                        </button>
-                    </div>
-                    <div><strong>Status:</strong> ${w.running ? '<span style="color:var(--success-text); font-weight:600;">Active (PID ' + w.pid + (w.memory_mb ? ', ' + w.memory_mb + 'MB RAM' : '') + ')</span>' : '<span style="color:var(--text-tertiary);">Stopped / Inactive</span>'}</div>
-                    <div><strong>Model:</strong> faster-whisper large-v3-turbo (CUDA: int8_float16)</div>
-                    <div><strong>VRAM Stats:</strong> Total ${w.vram_total_mb || 6144}MB • Used ${w.vram_used_mb || 0}MB • Free <strong>${w.vram_free_mb || 0}MB</strong></div>
-                    <div style="font-size:11px; color:var(--text-tertiary); margin-top:4px;">
-                        ${w.running ? '⚠️ Whisper reserves ~1.8GB VRAM when running on CUDA. Turning it off frees VRAM so Qwen 2.5 7B runs at maximum GPU speed.' : '✅ Whisper is stopped. Full 6GB GPU VRAM is available for Qwen 2.5 7B.'}
-                    </div>
-                </div>
-                <div style="background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); line-height:1.6;">
-                    <div style="font-weight:600; color:var(--accent-text); margin-bottom:4px;">📊 Database Totals</div>
-                    <div>Unique Leads: <strong>${s.total_unique_leads || 0}</strong> • Discovered Emails: <strong>${s.total_emails_found || 0}</strong> • AI Outreaches: <strong>${s.total_icebreakers || 0}</strong></div>
-                </div>
-            `;
-            document.getElementById('systemDialog').classList.add('open');
-        }
-
-        async function loadJobs() {
-            try {
-                const res = await fetch('/api/jobs');
-                const raw = await res.json();
-                allJobs = (raw || []).map(normalizeJob);
-                document.getElementById('jobTotalCount').innerText = allJobs.length;
-                document.getElementById('mCount').innerText = allJobs.length;
-                renderSidebar();
-
-                if (!activeJobId && allJobs.length > 0) {
-                    await selectJob(allJobs[0].id);
-                } else if (activeJobId) {
-                    await refreshActiveJob();
-                }
-            } catch (e) {
-                console.error("Failed to load jobs", e);
-            }
-        }
-
-        function renderSidebar() {
-            const container = document.getElementById('sidebarJobList');
-            if (allJobs.length === 0) {
-                container.innerHTML = '<div class="empty-state">No scans found. Click "+ New Scan" to get started.</div>';
-                return;
-            }
-            const prevScrollTop = container.scrollTop;
-
-            container.innerHTML = allJobs.map(job => {
-                const isActive = job.id === activeJobId ? 'active' : '';
-                const isChecked = selectedJobIds.has(job.id) ? 'checked' : '';
-
-                let statusBadge = '<span class="badge badge-maps">Maps</span>';
-                if (job.current_stage === 'web_scraped') statusBadge = '<span class="badge badge-web">Web Done</span>';
-                if (job.current_stage === 'completed') statusBadge = '<span class="badge badge-gold">Gold</span>';
-                if (job.status === 'running') {
-                    statusBadge = '<span class="badge badge-running"><span class="spinner spinner-sm"></span> Running</span>';
-                }
-
-                return `
-                <div class="job-item ${isActive}" onclick="selectJob('${job.id}')">
-                    <div class="job-item-header">
-                        <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-                            <input type="checkbox" ${isChecked} onclick="toggleSelect(event, '${job.id}')" style="cursor:pointer; accent-color:var(--accent);">
-                            <span class="job-item-title" title="${escapeHtml(job.name)}">${escapeHtml(job.name)}</span>
-                        </div>
-                        ${statusBadge}
-                    </div>
-                    <div class="job-item-meta">
-                        <span><strong>${job.lead_count}</strong> leads</span>
-                        <span>•</span>
-                        <span>${job.email_count} emails</span>
-                        <span>•</span>
-                        <span>${formatDate(job.created_at)}</span>
-                    </div>
-                </div>
-                `;
-            }).join('');
-
-            if (prevScrollTop > 0) {
-                container.scrollTop = prevScrollTop;
-            }
-        }
-
-        function toggleSelect(e, id) {
-            e.stopPropagation();
-            if (selectedJobIds.has(id)) selectedJobIds.delete(id);
-            else selectedJobIds.add(id);
-            document.getElementById('mergeBtn').disabled = selectedJobIds.size < 2;
-        }
-
-        async function selectJob(id) {
-            activeJobId = id;
-            renderSidebar();
-            await refreshActiveJob();
-            if (window.innerWidth <= 768) {
-                setMobileTab('detail');
-            }
-        }
-
-        async function refreshActiveJob() {
-            if (!activeJobId) return;
-            try {
-                const res = await fetch('/api/jobs/' + activeJobId);
-                if (res.status === 404) {
-                    activeJobId = null;
-                    renderStage(null);
-                    return;
-                }
-                const job = normalizeJob(await res.json());
-                renderStage(job);
-            } catch (e) {
-                console.error("Failed to load active job", e);
-            }
-        }
-
-        function renderStage(job) {
-            const container = document.getElementById('stageMain');
-            if (!job) {
-                container.innerHTML = '<div class="empty-state">Select a scan from the sidebar to inspect its leads and workflow.</div>';
-                return;
-            }
-
-            // Defer re-render if user is actively touching or scrolling on mobile
-            if (isUserTouching) {
-                pendingJobUpdate = job;
-                return;
-            }
-
-            // Capture scroll positions before DOM update
-            const prevTable = container.querySelector('.table-area');
-            const prevScrollTop = prevTable ? prevTable.scrollTop : 0;
-            const prevScrollLeft = prevTable ? prevTable.scrollLeft : 0;
-            const prevWindowY = window.scrollY || document.documentElement.scrollTop || 0;
-
-            // Preserve search input focus and caret position if actively typing
-            const searchInput = container.querySelector('.search-box input');
-            const isSearchFocused = (document.activeElement === searchInput);
-            const searchCursor = searchInput ? searchInput.selectionStart : 0;
-
-            const leads = job.leads || [];
-            const filteredLeads = filterLeads(leads);
-
-            // Stepper statuses
-            const isMapsDone = job.current_stage === 'maps_scraped' || job.current_stage === 'web_scraped' || job.current_stage === 'completed';
-            const isWebDone = job.current_stage === 'web_scraped' || job.current_stage === 'completed';
-            const isAIDone = job.current_stage === 'completed';
-            const isRunning = job.status === 'running';
-
-            // Action button logic
-            let actionBtn = '';
-            if (isRunning) {
-                actionBtn = `<button class="btn btn-secondary" disabled><span class="spinner spinner-sm"></span> Processing...</button>`;
-            } else if (job.current_stage === 'maps_scraped') {
-                actionBtn = `<button class="btn btn-primary" onclick="advanceStage('web_scraped')">▶ Crawl Websites (Stage 2)</button>
-                             <button class="btn btn-primary" style="background:#10b981;" onclick="advanceStage('completed')">⚡ Run Full AI (Stage 3)</button>`;
-            } else if (job.current_stage === 'web_scraped') {
-                actionBtn = `<button class="btn btn-primary" style="background:#10b981;" onclick="advanceStage('completed')">⚡ Generate AI Icebreakers (Stage 3)</button>`;
-            } else if (job.current_stage === 'completed') {
-                actionBtn = `<button class="btn btn-secondary" onclick="advanceStage('completed')">🔄 Re-run AI Outreach</button>`;
-            } else {
-                actionBtn = `<button class="btn btn-primary" onclick="advanceStage('completed')">▶ Run Pipeline</button>`;
-            }
-
-            const isOffload = job.offload === 'maps' || job.offload === 'server';
-
-            container.innerHTML = `
-                <!-- Stage Header -->
-                <div class="stage-header-card">
-                    <div class="stage-title-row">
-                        <div class="stage-title-left">
-                            <span class="stage-title-text">${escapeHtml(job.name)}</span>
-                            <span class="badge ${job.current_stage === 'completed' ? 'badge-gold' : (job.current_stage === 'web_scraped' ? 'badge-web' : 'badge-maps')}">
-                                ${escapeHtml(job.current_stage.replace('_', ' '))}
-                            </span>
-                            <span style="font-size:11px; color:var(--text-tertiary); font-family:var(--font-mono);">ID: ${job.id}</span>
-                        </div>
-                        <div class="stage-actions">
-                            ${actionBtn}
-                            <button class="btn btn-secondary btn-sm" onclick="openTemplateModal('scan')" title="Configure outreach template or multivariate split testing">🔀 Split Test &amp; Templates</button>
-                            <button class="btn btn-secondary btn-sm" onclick="exportData('csv')">CSV</button>
-                            <button class="btn btn-secondary btn-sm" onclick="exportData('json')">JSON</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteScan('${job.id}')">Delete</button>
-                        </div>
-                    </div>
-
-                    <!-- Pipeline Stepper -->
-                    <div class="pipeline-stepper">
-                        <div class="stepper-node ${isMapsDone ? 'done' : 'active'}">
-                            <span class="node-num">${isMapsDone ? '✓' : '1'}</span>
-                            <span>Google Maps (${job.lead_count} places)</span>
-                        </div>
-                        <span class="stepper-arrow">→</span>
-                        <div class="stepper-node ${isWebDone ? 'done' : (job.current_stage === 'maps_scraped' && isRunning ? 'active' : '')}">
-                            <span class="node-num">${isWebDone ? '✓' : '2'}</span>
-                            <span>Web &amp; Emails (${job.email_count} found)</span>
-                        </div>
-                        <span class="stepper-arrow">→</span>
-                        <div class="stepper-node ${isAIDone ? 'done' : (job.current_stage === 'web_scraped' && isRunning ? 'active' : '')}">
-                            <span class="node-num">${isAIDone ? '✓' : '3'}</span>
-                            <span>AI Icebreakers (Qwen 7B)</span>
-                        </div>
-
-                        <div class="machine-switch" title="Select where Stage 1 (Google Maps) executes">
-                            <span>Stage 1 Exec:</span>
-                            <select onchange="updateOffload('${job.id}', this.value)">
-                                <option value="none" ${!isOffload ? 'selected' : ''}>💻 Local PC</option>
-                                <option value="maps" ${isOffload ? 'selected' : ''}>🏠 Homeserver Docker</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    ${(job.template_variants && job.template_variants.length > 1) ? `
-                        <div style="display:flex; align-items:center; gap:8px; margin-top:10px; padding:6px 12px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.25); border-radius:6px; font-size:11px;">
-                            <span class="badge badge-variant">🔀 Split Test Active</span>
-                            <span style="color:var(--text-secondary);">${job.template_variants.length} Variants (~${(100/job.template_variants.length).toFixed(0)}% split):</span>
-                            <span style="color:var(--accent-text); font-weight:500;">${job.template_variants.map(v => escapeHtml(v.name)).join(' • ')}</span>
-                        </div>
-                    ` : ''}
-
-                    ${(whisperCache && whisperCache.running) ? `
-                        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding:8px 12px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); border-radius:6px; font-size:11px;">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="font-size:14px;">⚠️</span>
-                                <div>
-                                    <strong style="color:var(--warning-text);">Whisper Dictation is active on GPU</strong> (PID ${whisperCache.pid}).
-                                    <span style="color:var(--text-secondary);">Turn it off to free ~1.8GB VRAM for peak Qwen 2.5 7B generation speed:</span>
-                                </div>
-                            </div>
-                            <button class="btn btn-secondary btn-sm" onclick="toggleWhisper(event)" style="border-color:rgba(245,158,11,0.4); color:var(--warning-text);">
-                                🛑 Turn Off Whisper
-                            </button>
-                        </div>
-                    ` : ''}
-                </div>
-
-                <!-- Filter & Search Toolbar -->
-                <div class="toolbar">
-                    <div class="search-box">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <input type="text" placeholder="Search company, domain, email..." value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
-                    </div>
-                    <div class="filter-group">
-                        <button class="filter-pill ${activeFilter === 'all' ? 'active' : ''}" onclick="setLeadFilter('all')">All (${leads.length})</button>
-                        <button class="filter-pill ${activeFilter === 'emails' ? 'active' : ''}" onclick="setLeadFilter('emails')">With Emails (${job.email_count})</button>
-                        <button class="filter-pill ${activeFilter === 'names' ? 'active' : ''}" onclick="setLeadFilter('names')">With Name</button>
-                        <button class="filter-pill ${activeFilter === 'ai' ? 'active' : ''}" onclick="setLeadFilter('ai')">With AI Copy</button>
-                    </div>
-                </div>
-
-                <!-- Leads Table Area -->
-                <div class="table-area">
-                    ${renderTable(filteredLeads)}
-                </div>
-            `;
-
-            // Restore scroll positions immediately in same frame
-            const newTable = container.querySelector('.table-area');
-            if (newTable && prevScrollTop > 0) {
-                newTable.scrollTop = prevScrollTop;
-                newTable.scrollLeft = prevScrollLeft;
-            }
-            if (prevWindowY > 0) {
-                window.scrollTo({ top: prevWindowY, behavior: 'instant' });
-            }
-
-            // Fallback frame to guarantee layout reflow retains scroll position
-            requestAnimationFrame(() => {
-                const t = container.querySelector('.table-area');
-                if (t && prevScrollTop > 0 && Math.abs(t.scrollTop - prevScrollTop) > 2) {
-                    t.scrollTop = prevScrollTop;
-                }
-            });
-
-            // Restore search cursor if it was focused
-            if (isSearchFocused) {
-                const newSearch = container.querySelector('.search-box input');
-                if (newSearch) {
-                    newSearch.focus();
-                    try { newSearch.setSelectionRange(searchCursor, searchCursor); } catch (_) {}
-                }
-            }
-
-            // Update terminal logs if present
-            updateTerminalDisplay(job);
-        }
-
-        function filterLeads(leads) {
-            return leads.filter(l => {
-                const q = searchQuery.toLowerCase().trim();
-                const matchQ = !q ||
-                    (l.company_name && l.company_name.toLowerCase().includes(q)) ||
-                    (l.domain && l.domain.toLowerCase().includes(q)) ||
-                    (l.email && l.email.toLowerCase().includes(q)) ||
-                    (l.first_name && l.first_name.toLowerCase().includes(q)) ||
-                    (l.icebreaker && l.icebreaker.toLowerCase().includes(q)) ||
-                    (l.template_variant && l.template_variant.toLowerCase().includes(q));
-
-                let matchFilter = true;
-                if (activeFilter === 'emails') matchFilter = !!l.email;
-                if (activeFilter === 'names') matchFilter = !!l.first_name;
-                if (activeFilter === 'ai') matchFilter = !!l.icebreaker;
-
-                return matchQ && matchFilter;
-            });
-        }
-
-        function renderTable(leads) {
-            if (leads.length === 0) {
-                return '<div class="empty-state">No leads match the current search or filter criteria.</div>';
-            }
-
-            return `
-            <table class="leads-table">
-                <thead>
-                    <tr>
-                        <th style="width:40px;">#</th>
-                        <th>Company Name</th>
-                        <th>Website &amp; Domain</th>
-                        <th>Contact Email</th>
-                        <th>Phone</th>
-                        <th>Contact Name</th>
-                        <th style="text-align:right;">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${leads.map((l, i) => {
-                        const isOpen = openDrawerIds.has(l.id);
-                        const nameBadge = l.first_name 
-                            ? `<span style="background:var(--success-subtle); color:var(--success-text); padding:2px 6px; border-radius:4px; font-weight:600; font-size:11px;">👤 ${escapeHtml(l.first_name)}</span>`
-                            : `<span style="color:var(--text-tertiary); font-size:11px;">Generic</span>`;
-
-                        const emailContent = l.email 
-                            ? `<span class="lead-email">${escapeHtml(l.email)}</span>` 
-                            : `<span style="color:var(--text-tertiary); font-size:11px;">—</span>`;
-
-                        const phoneContent = l.phone 
-                            ? `<span style="font-family:var(--font-mono); font-size:11px;">${escapeHtml(l.phone)}</span>`
-                            : `<span style="color:var(--text-tertiary); font-size:11px;">—</span>`;
-
-                        const variantBadge = l.template_variant 
-                            ? `<span class="badge badge-variant" style="font-size:10px; margin-top:3px;" title="Assigned Split Variant">🔀 ${escapeHtml(l.template_variant)}</span>`
-                            : '';
-
-                        const icebreakerDrawer = l.icebreaker ? `
-                            <div class="icebreaker-card">
-                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-                                    <div style="display:flex; align-items:center; gap:6px;">
-                                        <span style="font-size:11px; font-weight:600; color:var(--accent-text); text-transform:uppercase; letter-spacing:0.04em;">Personalized Outreach</span>
-                                        ${l.template_variant ? `<span class="badge badge-variant">🔀 Variant: ${escapeHtml(l.template_variant)}</span>` : ''}
-                                    </div>
-                                    <button class="copy-button" onclick="copyText(event, ${JSON.stringify(l.icebreaker)})">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                                        Copy Outreach Copy
-                                    </button>
-                                </div>
-                                <div style="line-height:1.6; white-space:pre-wrap;">${escapeHtml(l.icebreaker)}</div>
-                            </div>
-                        ` : `<div style="color:var(--text-tertiary); font-size:12px; font-style:italic;">No AI outreach generated yet for this lead. Advance to Stage 3 to generate with Qwen 2.5 7B.</div>`;
-
-                        return `
-                        <tr class="lead-row ${isOpen ? 'expanded' : ''}" id="row_${l.id}" onclick="toggleDrawer('${l.id}')">
-                            <td style="color:var(--text-tertiary); font-family:var(--font-mono); font-size:11px;">${i+1}</td>
-                            <td>
-                                <div style="display:flex; flex-direction:column; align-items:flex-start; gap:2px;">
-                                    <span class="lead-name">${escapeHtml(l.company_name)}</span>
-                                    ${variantBadge}
-                                </div>
-                            </td>
-                            <td>
-                                <a href="${escapeHtml(l.website)}" target="_blank" rel="noopener" class="lead-domain" onclick="event.stopPropagation()">
-                                    ${escapeHtml(l.domain || l.website)} ↗
-                                </a>
-                            </td>
-                            <td>${emailContent}</td>
-                            <td>${phoneContent}</td>
-                            <td>${nameBadge}</td>
-                            <td style="text-align:right;">
-                                <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); toggleDrawer('${l.id}')">
-                                    ${l.icebreaker ? '✨ Outreach' : 'Details'} ▾
-                                </button>
-                            </td>
-                        </tr>
-                            <td>
-                                <a href="${escapeHtml(l.website)}" target="_blank" rel="noopener" class="lead-domain" onclick="event.stopPropagation()">
-                                    ${escapeHtml(l.domain || l.website)} ↗
-                                </a>
-                            </td>
-                            <td>${emailContent}</td>
-                            <td>${phoneContent}</td>
-                            <td>${nameBadge}</td>
-                            <td style="text-align:right;">
-                                <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); toggleDrawer('${l.id}')">
-                                    ${l.icebreaker ? '✨ Outreach' : 'Details'} ▾
-                                </button>
-                            </td>
-                        </tr>
-                        <tr class="drawer-row ${isOpen ? 'open' : ''}" id="drawer_${l.id}">
-                            <td colspan="7">
-                                <div class="drawer-content">
-                                    ${icebreakerDrawer}
-                                </div>
-                            </td>
-                        </tr>
-                        `;
-                    }).join('')}
-                </tbody>
-            </table>
-            `;
-        }
-
-        function toggleDrawer(id) {
-            if (openDrawerIds.has(id)) {
-                openDrawerIds.delete(id);
-            } else {
-                openDrawerIds.add(id);
-            }
-            const row = document.getElementById('row_' + id);
-            const drawer = document.getElementById('drawer_' + id);
-            if (drawer) {
-                drawer.classList.toggle('open', openDrawerIds.has(id));
-                if (row) row.classList.toggle('expanded', openDrawerIds.has(id));
-            }
-        }
-
-        function onSearch(val) {
-            searchQuery = val;
-            refreshActiveJob();
-        }
-
-        function setLeadFilter(f) {
-            activeFilter = f;
-            refreshActiveJob();
-        }
-
-        function copyText(e, text) {
-            e.stopPropagation();
-            navigator.clipboard.writeText(text);
-            const btn = e.target.closest('button');
-            if (btn) {
-                const orig = btn.innerHTML;
-                btn.innerHTML = '✓ Copied!';
-                btn.style.background = 'var(--success)';
-                btn.style.color = '#fff';
-                setTimeout(() => {
-                    btn.innerHTML = orig;
-                    btn.style.background = '';
-                    btn.style.color = '';
-                }, 1500);
-            }
-        }
-
-        async function updateOffload(id, offload) {
-            try {
-                await fetch('/api/jobs/' + id + '/config', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ offload: offload })
-                });
-                await refreshActiveJob();
-                await loadJobs();
-            } catch (e) {
-                alert("Failed to update machine allocation: " + e.message);
-            }
-        }
-
-        async function advanceStage(stage) {
-            if (!activeJobId) return;
-            try {
-                await fetch('/api/jobs/' + activeJobId + '/run', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ target_stage: stage })
-                });
-                await refreshActiveJob();
-                await loadJobs();
-            } catch (e) {
-                alert("Execution error: " + e.message);
-            }
-        }
-
-        function exportData(format) {
-            if (!activeJobId) return;
-            window.location.href = '/api/jobs/' + activeJobId + '/export?format=' + format;
-        }
-
-        async function deleteScan(id) {
-            if (!confirm("Are you sure you want to delete this scan?")) return;
-            await fetch('/api/jobs/' + id, { method: 'DELETE' });
-            activeJobId = null;
-            await loadJobs();
-            if (window.innerWidth <= 768) setMobileTab('scans');
-        }
-
-        function openNewScanDialog() {
-            document.getElementById('newScanDialog').classList.add('open');
-        }
-
-        function closeDialog(id) {
-            document.getElementById(id).classList.remove('open');
-            if (id === 'newScanDialog') {
-                const sec = document.getElementById('newScanTemplateSection');
-                const txt = document.getElementById('newScanTemplateToggleText');
-                if (sec) sec.style.display = 'none';
-                if (txt) txt.innerText = 'Customize ▾';
-            }
-        }
-
-        async function loadTemplates() {
-            try {
-                const res = await fetch('/api/templates');
-                allTemplates = await res.json() || [];
-                const cnt = document.getElementById('tplCount');
-                if (cnt) cnt.innerText = allTemplates.length;
-                populateNewScanTemplates();
-            } catch (e) {
-                console.error("Failed to load templates", e);
-            }
-        }
-
-        function openTemplateModal(tab = 'scan') {
-            if (tab === 'scan' && !activeJobId) {
-                tab = 'library';
-            }
-            switchTemplateTab(tab);
-            document.getElementById('templateDialog').classList.add('open');
-        }
-
-        function switchTemplateTab(tab) {
-            const btnScan = document.getElementById('tabBtnActiveScan');
-            const btnLib = document.getElementById('tabBtnLibrary');
-            const tabScan = document.getElementById('tabActiveScan');
-            const tabLib = document.getElementById('tabLibrary');
-            const footerSaveBtn = document.getElementById('btnSaveActiveScanConfig');
-            const badge = document.getElementById('templateDialogJobBadge');
-
-            const job = allJobs.find(j => j.id === activeJobId);
-            if (badge) {
-                badge.innerText = job ? job.name : 'No Active Scan';
-            }
-
-            if (tab === 'scan') {
-                btnScan.classList.add('active');
-                btnLib.classList.remove('active');
-                tabScan.style.display = 'flex';
-                tabLib.style.display = 'none';
-                if (footerSaveBtn) footerSaveBtn.style.display = 'inline-flex';
-                renderActiveScanTemplateTab();
-            } else {
-                btnScan.classList.remove('active');
-                btnLib.classList.add('active');
-                tabScan.style.display = 'none';
-                tabLib.style.display = 'flex';
-                if (footerSaveBtn) footerSaveBtn.style.display = 'none';
-                closeTemplateEditor();
-                renderTemplateLibrary();
-            }
-        }
-
-        function renderActiveScanTemplateTab() {
-            const job = allJobs.find(j => j.id === activeJobId);
-            const select = document.getElementById('singleTemplateSelect');
-            const textarea = document.getElementById('templateTextarea');
-
-            // Populate single template select
-            if (select) {
-                select.innerHTML = allTemplates.map(t => {
-                    return `<option value="${t.id}">${escapeHtml(t.name)}</option>`;
-                }).join('');
-            }
-
-            // Determine active mode from job state
-            if (job && job.template_variants && job.template_variants.length > 1) {
-                activeScanTemplateMode = 'split';
-                activeScanSelectedVariantIds = new Set();
-                job.template_variants.forEach(v => {
-                    const match = allTemplates.find(t => t.id === v.id || t.name === v.name);
-                    if (match) activeScanSelectedVariantIds.add(match.id);
-                });
-            } else {
-                activeScanTemplateMode = 'single';
-                if (job && job.custom_template) {
-                    if (textarea) textarea.value = job.custom_template;
-                } else if (allTemplates.length > 0) {
-                    if (textarea) textarea.value = allTemplates[0].content;
-                }
-            }
-
-            setActiveScanMode(activeScanTemplateMode);
-            renderSplitVariantList();
-        }
-
-        function setActiveScanMode(mode) {
-            activeScanTemplateMode = mode;
-            const btnSingle = document.getElementById('btnActiveScanSingle');
-            const btnSplit = document.getElementById('btnActiveScanSplit');
-            const singleCont = document.getElementById('singleModeContainer');
-            const splitCont = document.getElementById('splitModeContainer');
-
-            if (mode === 'single') {
-                btnSingle.classList.add('active');
-                btnSplit.classList.remove('active');
-                singleCont.style.display = 'block';
-                splitCont.style.display = 'none';
-            } else {
-                btnSingle.classList.remove('active');
-                btnSplit.classList.add('active');
-                singleCont.style.display = 'none';
-                splitCont.style.display = 'block';
-                renderSplitVariantList();
-                updateSplitVisual();
-            }
-        }
-
-        function onSelectSingleTemplate(tplId) {
-            const tpl = allTemplates.find(t => t.id === tplId);
-            const textarea = document.getElementById('templateTextarea');
-            if (tpl && textarea) {
-                textarea.value = tpl.content;
-            }
-        }
-
-        const SPLIT_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#14b8a6', '#f43f5e'];
-
-        function renderSplitVariantList() {
-            const list = document.getElementById('splitVariantList');
-            if (!list) return;
-
-            list.innerHTML = allTemplates.map(t => {
-                const isSelected = activeScanSelectedVariantIds.has(t.id);
-                return `
-                <div class="split-variant-card ${isSelected ? 'selected' : ''}" onclick="toggleActiveScanVariant('${t.id}')">
-                    <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleActiveScanVariant('${t.id}')" style="cursor:pointer; accent-color:var(--accent); margin-top:2px;">
-                    <div style="flex:1; overflow:hidden;">
-                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
-                            <span style="font-weight:600; font-size:12px; color:var(--text-primary);">${escapeHtml(t.name)}</span>
-                            <span class="badge" id="splitPct_${t.id}" style="font-size:10px; display:${isSelected ? 'inline-block' : 'none'}; background:rgba(99,102,241,0.15); color:var(--accent-text);"></span>
-                        </div>
-                        <div style="font-size:11px; color:var(--text-secondary); line-height:1.4;">${escapeHtml(t.description || '')}</div>
-                        <div style="font-size:10px; color:var(--text-tertiary); font-family:var(--font-mono); margin-top:4px; max-height:36px; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(t.content.slice(0, 110))}...</div>
-                    </div>
-                </div>
-                `;
-            }).join('');
-
-            updateSplitVisual();
-        }
-
-        function toggleActiveScanVariant(id) {
-            if (activeScanSelectedVariantIds.has(id)) {
-                activeScanSelectedVariantIds.delete(id);
-            } else {
-                activeScanSelectedVariantIds.add(id);
-            }
-            renderSplitVariantList();
-        }
-
-        function updateSplitVisual() {
-            const bar = document.getElementById('splitVisualBar');
-            const summary = document.getElementById('splitSummaryText');
-            const count = activeScanSelectedVariantIds.size;
-
-            if (count === 0) {
-                if (summary) summary.innerText = '0 variants selected (select at least 2 for split testing)';
-                if (bar) bar.innerHTML = '<div style="width:100%; height:100%; background:rgba(255,255,255,0.05);"></div>';
-                return;
-            }
-
-            const pct = (100 / count).toFixed(1);
-            if (summary) {
-                if (count === 1) {
-                    summary.innerText = '1 variant selected (select 1 more to enable split test)';
-                } else {
-                    summary.innerText = `${count} variants selected (~${(100 / count).toFixed(0)}% distribution each)`;
-                }
-            }
-
-            let segHtml = '';
-            let idx = 0;
-            activeScanSelectedVariantIds.forEach(id => {
-                const color = SPLIT_COLORS[idx % SPLIT_COLORS.length];
-                segHtml += `<div class="split-segment" style="width:${pct}%; background:${color};" title="Variant ${idx+1}: ${pct}%"></div>`;
-                const badge = document.getElementById('splitPct_' + id);
-                if (badge) {
-                    badge.innerText = `${pct}% split`;
-                    badge.style.display = 'inline-block';
-                }
-                idx++;
-            });
-            if (bar) bar.innerHTML = segHtml;
-        }
-
-        function renderTemplateLibrary() {
-            const list = document.getElementById('templateCardList');
-            if (!list) return;
-
-            const q = (templateSearchFilter || '').toLowerCase().trim();
-            const filtered = allTemplates.filter(t => {
-                return !q ||
-                    t.name.toLowerCase().includes(q) ||
-                    (t.description && t.description.toLowerCase().includes(q)) ||
-                    t.content.toLowerCase().includes(q);
-            });
-
-            if (filtered.length === 0) {
-                list.innerHTML = '<div class="empty-state" style="padding:30px;">No templates match your search.</div>';
-                return;
-            }
-
-            const job = allJobs.find(j => j.id === activeJobId);
-
-            list.innerHTML = filtered.map(t => {
-                const isDefault = !!t.is_default;
-                let isCurrentJobVariant = false;
-                if (job) {
-                    if (job.template_variants && job.template_variants.some(v => v.id === t.id || v.name === t.name)) {
-                        isCurrentJobVariant = true;
-                    } else if (job.custom_template && job.custom_template.trim() === t.content.trim()) {
-                        isCurrentJobVariant = true;
-                    }
-                }
-
-                return `
-                <div class="tpl-card">
-                    <div class="tpl-card-top">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="tpl-card-title">${escapeHtml(t.name)}</span>
-                            ${isDefault ? '<span class="badge badge-gold" style="font-size:10px;">Default</span>' : ''}
-                            ${isCurrentJobVariant ? '<span class="badge badge-variant" style="font-size:10px;">Active in Scan</span>' : ''}
-                        </div>
-                        <div class="tpl-card-actions">
-                            ${activeJobId ? `<button class="btn btn-secondary btn-sm" onclick="applyTemplateToActiveJob('${t.id}')" title="Apply this template directly to active scan">Use in Scan</button>` : ''}
-                            <button class="btn btn-secondary btn-sm" onclick="openTemplateEditor('${t.id}')">Edit</button>
-                            <button class="btn btn-secondary btn-sm" onclick="duplicateTemplate('${t.id}')">Duplicate</button>
-                            ${!isDefault ? `<button class="btn btn-danger btn-sm" onclick="deleteTemplateFromLibrary('${t.id}')">Delete</button>` : ''}
-                        </div>
-                    </div>
-                    ${t.description ? `<div class="tpl-card-desc">${escapeHtml(t.description)}</div>` : ''}
-                    <div class="tpl-card-preview">${escapeHtml(t.content)}</div>
-                </div>
-                `;
-            }).join('');
-        }
-
-        function filterTemplateLibrary(val) {
-            templateSearchFilter = val;
-            renderTemplateLibrary();
-        }
-
-        function openNewTemplateEditor() {
-            editingTemplateId = null;
-            document.getElementById('tplEditorTitle').innerText = 'Create New Outreach Template';
-            document.getElementById('tplEditName').value = '';
-            document.getElementById('tplEditDesc').value = '';
-            document.getElementById('tplEditContent').value = '';
-            document.getElementById('templateEditorCard').style.display = 'block';
-            document.getElementById('tplEditName').focus();
-        }
-
-        function openTemplateEditor(id) {
-            const t = allTemplates.find(item => item.id === id);
-            if (!t) return;
-            editingTemplateId = id;
-            document.getElementById('tplEditorTitle').innerText = 'Edit Template: ' + t.name;
-            document.getElementById('tplEditName').value = t.name;
-            document.getElementById('tplEditDesc').value = t.description || '';
-            document.getElementById('tplEditContent').value = t.content;
-            document.getElementById('templateEditorCard').style.display = 'block';
-            document.getElementById('tplEditName').focus();
-        }
-
-        function closeTemplateEditor() {
-            editingTemplateId = null;
-            const card = document.getElementById('templateEditorCard');
-            if (card) card.style.display = 'none';
-        }
-
-        async function submitTemplateEditor() {
-            const name = document.getElementById('tplEditName').value.trim();
-            const desc = document.getElementById('tplEditDesc').value.trim();
-            const content = document.getElementById('tplEditContent').value.trim();
-
-            if (!name || !content) {
-                alert("Please provide both a template name and prompt structure.");
-                return;
-            }
-
-            try {
-                if (editingTemplateId) {
-                    await fetch('/api/templates/' + editingTemplateId, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ name: name, description: desc, content: content })
-                    });
-                } else {
-                    await fetch('/api/templates', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ name: name, description: desc, content: content })
-                    });
-                }
-                closeTemplateEditor();
-                await loadTemplates();
-                renderTemplateLibrary();
-            } catch (e) {
-                alert("Error saving template: " + e.message);
-            }
-        }
-
-        async function duplicateTemplate(id) {
-            const t = allTemplates.find(item => item.id === id);
-            if (!t) return;
-            try {
-                await fetch('/api/templates', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        name: 'Copy of ' + t.name,
-                        description: t.description || '',
-                        content: t.content
-                    })
-                });
-                await loadTemplates();
-                renderTemplateLibrary();
-            } catch (e) {
-                alert("Duplicate error: " + e.message);
-            }
-        }
-
-        async function deleteTemplateFromLibrary(id) {
-            const t = allTemplates.find(item => item.id === id);
-            if (!t) return;
-            if (t.is_default) {
-                alert("The default conversion audit template cannot be deleted.");
-                return;
-            }
-            if (!confirm(`Are you sure you want to delete template "${t.name}"?`)) return;
-
-            try {
-                const res = await fetch('/api/templates/' + id, { method: 'DELETE' });
-                if (!res.ok) {
-                    const txt = await res.text();
-                    throw new Error(txt);
-                }
-                await loadTemplates();
-                renderTemplateLibrary();
-            } catch (e) {
-                alert("Delete error: " + e.message);
-            }
-        }
-
-        async function applyTemplateToActiveJob(id) {
-            if (!activeJobId) return;
-            const t = allTemplates.find(item => item.id === id);
-            if (!t) return;
-            try {
-                await fetch('/api/jobs/' + activeJobId + '/config', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        custom_template: t.content,
-                        template_variants: []
-                    })
-                });
-                closeDialog('templateDialog');
-                await refreshActiveJob();
-                await loadJobs();
-            } catch (e) {
-                alert("Error applying template: " + e.message);
-            }
-        }
-
-        async function saveActiveScanTemplateConfig() {
-            if (!activeJobId) return;
-
-            try {
-                if (activeScanTemplateMode === 'single') {
-                    const textarea = document.getElementById('templateTextarea');
-                    const val = textarea ? textarea.value.trim() : '';
-                    await fetch('/api/jobs/' + activeJobId + '/config', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            custom_template: val,
-                            template_variants: []
-                        })
-                    });
-                } else {
-                    if (activeScanSelectedVariantIds.size < 2) {
-                        alert("Please select at least 2 templates for a multivariate split test, or switch to Single Template mode.");
-                        return;
-                    }
-                    const variants = [];
-                    activeScanSelectedVariantIds.forEach(id => {
-                        const t = allTemplates.find(item => item.id === id);
-                        if (t) {
-                            variants.push({ id: t.id, name: t.name, content: t.content });
-                        }
-                    });
-
-                    await fetch('/api/jobs/' + activeJobId + '/config', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            custom_template: '',
-                            template_variants: variants
-                        })
-                    });
-                }
-
-                closeDialog('templateDialog');
-                await refreshActiveJob();
-                await loadJobs();
-            } catch (e) {
-                alert("Failed to save template configuration: " + e.message);
-            }
-        }
-
-        // New Scan Template & Split Testing Logic
-        function toggleNewScanTemplate() {
-            const sec = document.getElementById('newScanTemplateSection');
-            const txt = document.getElementById('newScanTemplateToggleText');
-            if (!sec) return;
-            if (sec.style.display === 'none' || !sec.style.display) {
-                sec.style.display = 'block';
-                if (txt) txt.innerText = 'Hide ▴';
-                populateNewScanTemplates();
-            } else {
-                sec.style.display = 'none';
-                if (txt) txt.innerText = 'Customize ▾';
-            }
-        }
-
-        function setNewScanMode(mode) {
-            newScanTemplateMode = mode;
-            const btnSingle = document.getElementById('btnNewScanSingle');
-            const btnSplit = document.getElementById('btnNewScanSplit');
-            const singleCont = document.getElementById('newScanSingleContainer');
-            const splitCont = document.getElementById('newScanSplitContainer');
-
-            if (mode === 'single') {
-                btnSingle.classList.add('active');
-                btnSplit.classList.remove('active');
-                singleCont.style.display = 'block';
-                splitCont.style.display = 'none';
-            } else {
-                btnSingle.classList.remove('active');
-                btnSplit.classList.add('active');
-                singleCont.style.display = 'none';
-                splitCont.style.display = 'block';
-                renderNewScanSplitList();
-            }
-        }
-
-        function populateNewScanTemplates() {
-            const select = document.getElementById('dlgTemplatePresetSelect');
-            const textarea = document.getElementById('dlgCustomTemplate');
-            if (select && allTemplates.length > 0) {
-                select.innerHTML = allTemplates.map(t => {
-                    return `<option value="${t.id}">${escapeHtml(t.name)}</option>`;
-                }).join('');
-                if (textarea && !textarea.value.trim()) {
-                    textarea.value = allTemplates[0].content;
-                }
-            }
-            renderNewScanSplitList();
-        }
-
-        function onNewScanPresetChange(id) {
-            const t = allTemplates.find(item => item.id === id);
-            const textarea = document.getElementById('dlgCustomTemplate');
-            if (t && textarea) {
-                textarea.value = t.content;
-            }
-        }
-
-        function renderNewScanSplitList() {
-            const list = document.getElementById('newScanSplitList');
-            if (!list) return;
-
-            list.innerHTML = allTemplates.map(t => {
-                const isSelected = newScanSelectedVariantIds.has(t.id);
-                return `
-                <div class="split-variant-card ${isSelected ? 'selected' : ''}" style="padding:6px 8px;" onclick="toggleNewScanVariant('${t.id}')">
-                    <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleNewScanVariant('${t.id}')" style="cursor:pointer; accent-color:var(--accent);">
-                    <div style="flex:1; overflow:hidden;">
-                        <span style="font-weight:500; font-size:11px; color:var(--text-primary);">${escapeHtml(t.name)}</span>
-                    </div>
-                </div>
-                `;
-            }).join('');
-
-            const summary = document.getElementById('newScanSplitSummary');
-            if (summary) {
-                const cnt = newScanSelectedVariantIds.size;
-                summary.innerText = cnt >= 2
-                    ? `✓ ${cnt} variants selected (~${(100/cnt).toFixed(0)}% split each):`
-                    : `Select 2+ templates to split leads across: (${cnt} selected)`;
-            }
-        }
-
-        function toggleNewScanVariant(id) {
-            if (newScanSelectedVariantIds.has(id)) {
-                newScanSelectedVariantIds.delete(id);
-            } else {
-                newScanSelectedVariantIds.add(id);
-            }
-            renderNewScanSplitList();
-        }
-
-        async function submitNewScan() {
-            const name = document.getElementById('dlgName').value;
-            const queries = document.getElementById('dlgQueries').value;
-            const targetStage = document.getElementById('dlgStage').value;
-            const offload = document.getElementById('dlgOffload').value;
-
-            if (!queries.trim()) {
-                alert("Please enter at least one Google Maps search query.");
-                return;
-            }
-
-            let customTemplate = '';
-            let templateVariants = [];
-
-            if (newScanTemplateMode === 'single') {
-                const customTemplateArea = document.getElementById('dlgCustomTemplate');
-                customTemplate = customTemplateArea ? customTemplateArea.value.trim() : '';
-            } else {
-                if (newScanSelectedVariantIds.size < 2) {
-                    alert("Please select at least 2 templates for an A/B split test, or switch to Single Template mode.");
-                    return;
-                }
-                newScanSelectedVariantIds.forEach(id => {
-                    const t = allTemplates.find(item => item.id === id);
-                    if (t) {
-                        templateVariants.push({ id: t.id, name: t.name, content: t.content });
-                    }
-                });
-            }
-
-            try {
-                const res = await fetch('/api/jobs', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        name: name,
-                        queries_raw: queries,
-                        target_stage: targetStage,
-                        offload: offload,
-                        custom_template: customTemplate,
-                        template_variants: templateVariants,
-                        auto_start: true
-                    })
-                });
-                const job = normalizeJob(await res.json());
-                closeDialog('newScanDialog');
-                document.getElementById('dlgName').value = '';
-                document.getElementById('dlgQueries').value = '';
-                newScanSelectedVariantIds.clear();
-                await loadJobs();
-                await selectJob(job.id);
-            } catch (e) {
-                alert("Error launching scan: " + e.message);
-            }
-        }
-
-        function openMergeDialog() {
-            const selected = Array.from(selectedJobIds);
-            if (selected.length < 2) return;
-
-            const selectedJobs = allJobs.filter(j => selectedJobIds.has(j.id));
-            const totalLeads = selectedJobs.reduce((sum, j) => sum + j.lead_count, 0);
-
-            document.getElementById('mergeName').value = 'Combined (' + selected.length + ' scans)';
-            document.getElementById('mergeSummary').innerHTML = `
-                <div><strong>Selected Scans:</strong> ${selected.length}</div>
-                <div><strong>Total Raw Leads:</strong> ${totalLeads}</div>
-                <div style="margin-top:4px;">Cross-scan deduplication runs automatically on root domain boundaries.</div>
-            `;
-            document.getElementById('mergeDialog').classList.add('open');
-        }
-
-        async function submitMerge() {
-            const name = document.getElementById('mergeName').value.trim();
-            try {
-                const res = await fetch('/api/jobs/combine', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ job_ids: Array.from(selectedJobIds), new_name: name })
-                });
-                const merged = normalizeJob(await res.json());
-                closeDialog('mergeDialog');
-                selectedJobIds.clear();
-                document.getElementById('mergeBtn').disabled = true;
-                await loadJobs();
-                await selectJob(merged.id);
-            } catch (e) {
-                alert("Merge error: " + e.message);
-            }
-        }
-
-        function toggleTerminal() {
-            isTerminalOpen = !isTerminalOpen;
-            const panel = document.getElementById('terminalPanel');
-            const chevron = document.getElementById('terminalChevron');
-            if (isTerminalOpen) {
-                panel.classList.add('open');
-                chevron.innerText = 'Hide Logs ▾';
-            } else {
-                panel.classList.remove('open');
-                chevron.innerText = 'Show Logs ▴';
-            }
-        }
-
-        function updateTerminalDisplay(job) {
-            const statusTxt = document.getElementById('terminalStatusText');
-            const panel = document.getElementById('terminalPanel');
-            if (job) {
-                statusTxt.innerText = `>_ Terminal Log • ${job.status.toUpperCase()} • ${job.progress_msg || 'Idle'}`;
-                panel.innerText = (job.logs || []).join('\n');
-            }
-        }
-
-        function startPolling() {
-            if (pollTimer) clearInterval(pollTimer);
-            pollTimer = setInterval(async () => {
-                const hasRunning = allJobs.some(j => j.status === 'running');
-                if (hasRunning) {
-                    await loadJobs();
-                }
-                await loadWhisperStatus();
-            }, 3000);
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function formatDate(dStr) {
-            if (!dStr) return '';
-            const d = new Date(dStr);
-            return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        }
-
-        window.onload = init;
-    </script>
+    } catch (e) { alert('Could not save: ' + e.message); }
+}
+
+/* New scan template picker */
+function toggleNewScanTemplate() {
+    const sec = $('newScanTemplateSection'), open = sec.style.display === 'none';
+    sec.style.display = open ? 'block' : 'none';
+    $('newScanTemplateToggleText').textContent = open ? 'Hide' : 'Change';
+    if (open) populateNewScanTemplates();
+}
+function setNewScanMode(mode) {
+    newScanTemplateMode = mode;
+    $('btnNewScanSingle').classList.toggle('on', mode === 'single');
+    $('btnNewScanSplit').classList.toggle('on', mode === 'split');
+    $('newScanSingleContainer').style.display = mode === 'single' ? 'block' : 'none';
+    $('newScanSplitContainer').style.display = mode === 'split' ? 'block' : 'none';
+    if (mode === 'split') renderNewScanSplitList();
+}
+function populateNewScanTemplates() {
+    const sel = $('dlgTemplatePresetSelect');
+    if (sel && allTemplates.length) {
+        sel.innerHTML = allTemplates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+        if (!$('dlgCustomTemplate').value.trim()) $('dlgCustomTemplate').value = allTemplates[0].content;
+    }
+    renderNewScanSplitList();
+}
+function onNewScanPresetChange(id) { const t = allTemplates.find(x => x.id === id); if (t) $('dlgCustomTemplate').value = t.content; }
+function renderNewScanSplitList() {
+    const n = newScanSelectedVariantIds.size;
+    $('newScanSplitList').innerHTML = allTemplates.map(t => `<label class="pick ${newScanSelectedVariantIds.has(t.id) ? 'sel' : ''}"><input type="checkbox" ${newScanSelectedVariantIds.has(t.id) ? 'checked' : ''} onchange="toggleNewScanVariant('${t.id}')"><div class="t">${escapeHtml(t.name)}</div></label>`).join('');
+    $('newScanSplitSummary').textContent = n >= 2 ? n + ' templates, about ' + (100 / n).toFixed(0) + '% of leads each' : 'Pick two or more templates (' + n + ' chosen)';
+}
+function toggleNewScanVariant(id) { newScanSelectedVariantIds.has(id) ? newScanSelectedVariantIds.delete(id) : newScanSelectedVariantIds.add(id); renderNewScanSplitList(); }
+
+async function submitNewScan() {
+    const queries = $('dlgQueries').value;
+    if (!queries.trim()) { alert('Add at least one Google Maps search.'); return; }
+    let customTemplate = '', variants = [];
+    const customised = $('newScanTemplateSection').style.display !== 'none';
+    if (customised && newScanTemplateMode === 'split') {
+        if (newScanSelectedVariantIds.size < 2) { alert('Pick at least two templates for a split test, or switch to One template.'); return; }
+        variants = [...newScanSelectedVariantIds].map(id => allTemplates.find(t => t.id === id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, content: t.content }));
+    } else if (customised) {
+        customTemplate = $('dlgCustomTemplate').value.trim();
+    }
+    try {
+        const res = await fetch('/api/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+            name: $('dlgName').value, queries_raw: queries, target_stage: $('dlgStage').value, offload: $('dlgOffload').value,
+            custom_template: customTemplate, template_variants: variants, auto_start: true }) });
+        const job = normalizeJob(await res.json());
+        closeDialog('newScanDialog');
+        $('dlgName').value = ''; $('dlgQueries').value = ''; newScanSelectedVariantIds.clear();
+        await loadJobs(); await selectJob(job.id);
+    } catch (e) { alert('Could not start the scan: ' + e.message); }
+}
+
+/* ---------- Merge ---------- */
+function openMergeDialog() {
+    if (selectedJobIds.size < 2) return;
+    const total = allJobs.filter(j => selectedJobIds.has(j.id)).reduce((s, j) => s + j.lead_count, 0);
+    $('mergeName').value = 'Combined (' + selectedJobIds.size + ' scans)';
+    $('mergeSummary').textContent = selectedJobIds.size + ' scans, ' + total + ' leads before removing duplicates. Duplicates are matched by website domain.';
+    $('mergeDialog').classList.add('open');
+}
+async function submitMerge() {
+    try {
+        const merged = normalizeJob(await (await fetch('/api/jobs/combine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ job_ids: [...selectedJobIds], new_name: $('mergeName').value.trim() }) })).json());
+        closeDialog('mergeDialog'); selectedJobIds.clear(); $('mergeBtn').disabled = true;
+        await loadJobs(); await selectJob(merged.id);
+    } catch (e) { alert('Merge failed: ' + e.message); }
+}
+
+/* ---------- Log & polling ---------- */
+function toggleTerminal() {
+    isTerminalOpen = !isTerminalOpen;
+    $('terminalPanel').classList.toggle('open', isTerminalOpen);
+    $('terminalChevron').textContent = isTerminalOpen ? 'Hide' : 'Show';
+}
+function updateTerminalDisplay(job) {
+    if (!job) return;
+    const msg = job.progress_msg || 'idle';
+    $('terminalStatusText').textContent = 'Activity log: ' + (job.status === 'running' ? 'running, ' : '') + msg;
+    const panel = $('terminalPanel'), stick = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 8;
+    panel.textContent = (job.logs || []).join('\n');
+    if (stick) panel.scrollTop = panel.scrollHeight;
+}
+function startPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+        if (allJobs.some(j => j.status === 'running')) await loadJobs();
+        await loadWhisperStatus();
+    }, 3000);
+}
+window.onload = init;
+</script>
 </body>
 </html>

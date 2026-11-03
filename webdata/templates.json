@@ -1,7 +1,7 @@
 [
   {
     "id": "tpl_default",
-    "name": "🎯 Conversion Audit (Default)",
+    "name": "Conversion Audit (Default)",
     "description": "Proven 2-paragraph conversion friction audit angle",
     "content": "Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.\nParagraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.",
     "is_default": true,
@@ -10,7 +10,7 @@
   },
   {
     "id": "tpl_seo",
-    "name": "📍 Local SEO \u0026 Google Maps Visibility",
+    "name": "Local SEO & Google Maps Visibility",
     "description": "Praise local reputation + highlight untapped Google Maps search volume",
     "content": "Paragraph 1: Noticed your stellar reputation and {positive mention about service/reviews}—really great work with {specific detail}. Wanted to reach out with a quick observation.\nParagraph 2: While researching top local services in your area, I noticed that despite having great testimonials (like {concrete observation from site}), your search visibility on Google Maps has plenty of room to overtake competitors and capture more local searchers.",
     "created_at": "2026-11-03T00:38:33.307755151Z",
@@ -18,7 +18,7 @@
   },
   {
     "id": "tpl_giveaway_anti_agency",
-    "name": "🚫 Free Site: Anti-Agency Extortion (Trades)",
+    "name": "Free Site: Anti-Agency Extortion (Trades)",
     "description": "Grow through word of mouth rather than charging crazy agency fees",
     "content": "Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.\nParagraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (we’d rather prove our work upfront and build our reputation than charge extortionate agency fees). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/",
     "created_at": "2026-11-03T00:38:33.307755151Z",
@@ -26,7 +26,7 @@
   },
   {
     "id": "tpl_giveaway_reputation",
-    "name": "🤝 Free Site: Word of Mouth \u0026 Reputation (Trades)",
+    "name": "Free Site: Word of Mouth & Reputation (Trades)",
     "description": "Build a solid reputation in the trade community through great work",
     "content": "Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.\nParagraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to build our reputation in the local trade community the right way—by delivering great work first). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/",
     "created_at": "2026-11-03T00:38:33.307755151Z",
@@ -34,7 +34,7 @@
   },
   {
     "id": "tpl_redesign",
-    "name": "💻 Modern Web \u0026 Mobile Redesign",
+    "name": "Modern Web & Mobile Redesign",
     "description": "Highlights dated mobile layouts costing calls and bookings",
     "content": "Paragraph 1: {Love/Noticed} {conversational praise of service}—especially impressed by {specific detail}. I had a quick question for your team.\nParagraph 2: I was checking out your website on my phone and noticed that while your services look fantastic (especially {concrete observation from site}), the mobile experience and layout feel a bit dated, which might be costing you calls and bookings from mobile users.",
     "created_at": "2026-11-03T00:38:33.307755151Z",
@@ -42,7 +42,7 @@
   },
   {
     "id": "tpl_giveaway_prove",
-    "name": "🛠️ Free Site: Prove Quality Upfront (Trades)",
+    "name": "Free Site: Prove Quality Upfront (Trades)",
     "description": "Prove craftsmanship first before ever asking for a single penny",
     "content": "Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.\nParagraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to prove what we can do upfront before ever asking for a penny). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/",
     "created_at": "2026-11-03T00:38:33.307755151Z",
@@ -50,7 +50,7 @@
   },
   {
     "id": "tpl_giveaway_portfolio",
-    "name": "📁 Free Site: Agency Showcase Portfolio (Trades)",
+    "name": "Free Site: Agency Showcase Portfolio (Trades)",
     "description": "Build out 2026 local trade showcase portfolio",
     "content": "Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.\nParagraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to build out our agency showcase portfolio). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/",
     "created_at": "2026-11-03T00:38:33.307755151Z",
@@ -58,7 +58,7 @@
   },
   {
     "id": "tpl_1793666794801",
-    "name": "🏆 Trade Leader: Zero-Risk Free Build",
+    "name": "Trade Leader: Zero-Risk Free Build",
     "description": "Targeting top-rated local tradesmen with a zero-risk free website offer",
     "content": "Paragraph 1: {Love/Noticed} {conversational praise of trade service}—really impressed by {specific detail from site}. I wanted to ask if you'd be interested in something.\nParagraph 2: We're choosing 4 standout trade businesses in Aberdeen to receive free custom websites (to showcase alongside our best client work). Zero catch or contract—if you'd like {company name} to be considered for one of the spots, apply here: https://aberdeenmarketingagency.co.uk/free-website/",
     "created_at": "2026-11-03T00:46:34.801062034Z",
