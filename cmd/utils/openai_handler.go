@@ -52,13 +52,26 @@ func GetLLMClient() (openai.Client, string) {
 const DefaultIcebreakerTemplate = `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.
 Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`
 
-// GenerateIcebreakerCondensed performs single-call condensed inference with Qwen 2.5 7B using the default template.
+const DefaultIcebreakerExamples = `Example 1 (Artisan Bakery):
+- BAD (Stiff / Marketing copy): "Love London's best rated artisan bakery—also a fan of fresh, organic, handcrafted pastries."
+- GOOD (Natural / Human): "Love that you guys mill your own heritage grains on-site—also a fan of how straightforward your weekend collection orders are."
+
+Example 2 (Mobile Pet Care):
+- BAD (Stiff / Marketing copy): "Love top-rated mobile pet care services—also a fan of certified, gentle and experienced groomers."
+- GOOD (Natural / Human): "Love how you bring the full grooming van right to the client's driveway—also a fan of your calm handling approach with nervous rescues."`
+
+// GenerateIcebreakerCondensed performs single-call condensed inference with Qwen 2.5 7B using the default template and default examples.
 func GenerateIcebreakerCondensed(markdownPages []string, email string, companyName string) (string, string) {
-	return GenerateIcebreakerCondensedWithTemplate(markdownPages, email, companyName, "")
+	return GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages, email, companyName, "", "")
 }
 
-// GenerateIcebreakerCondensedWithTemplate allows specifying a custom icebreaker template while defaulting to the conversion template.
+// GenerateIcebreakerCondensedWithTemplate allows specifying a custom icebreaker template while defaulting to standard examples.
 func GenerateIcebreakerCondensedWithTemplate(markdownPages []string, email string, companyName string, customTemplate string) (string, string) {
+	return GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages, email, companyName, customTemplate, "")
+}
+
+// GenerateIcebreakerCondensedWithTemplateAndExamples allows specifying both a custom template and custom few-shot examples.
+func GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages []string, email string, companyName string, customTemplate string, customExamples string) (string, string) {
 	llmSemaphore <- struct{}{}
 	defer func() { <-llmSemaphore }()
 
@@ -79,6 +92,11 @@ func GenerateIcebreakerCondensedWithTemplate(markdownPages []string, email strin
 		isCustom = true
 	}
 
+	examplesToUse := DefaultIcebreakerExamples
+	if strings.TrimSpace(customExamples) != "" {
+		examplesToUse = strings.TrimSpace(customExamples)
+	}
+
 	prompt := fmt.Sprintf(`We scraped the website for a business. Your task is two-fold:
 1. Identify the First Name of the owner/contact using email: %s and Company Name: %s
 2. Complete the outreach icebreaker following the template format below.
@@ -93,14 +111,8 @@ CRITICAL TONE & HUMAN FLOW RULES:
 - Praise an actual operational practice or standout feature from the business's website.
 - The examples below are ONLY illustrative patterns. Do NOT copy their specific subjects unless this specific business actually provides them. Ground your praise strictly in this business's real services.
 
-EXAMPLES OF WHAT WE ARE AFTER (Contrast):
-Example 1 (Artisan Bakery):
-- BAD (Stiff / Marketing copy): "Love London's best rated artisan bakery—also a fan of fresh, organic, handcrafted pastries."
-- GOOD (Natural / Human): "Love that you guys mill your own heritage grains on-site—also a fan of how straightforward your weekend collection orders are."
-
-Example 2 (Mobile Pet Care):
-- BAD (Stiff / Marketing copy): "Love top-rated mobile pet care services—also a fan of certified, gentle and experienced groomers."
-- GOOD (Natural / Human): "Love how you bring the full grooming van right to the client's driveway—also a fan of your calm handling approach with nervous rescues."
+EXAMPLES OF WHAT WE ARE AFTER:
+%s
 
 Name Extraction Rules:
 - First, cross-reference email prefix with website bio/owner names.
@@ -113,7 +125,7 @@ Return your response strictly in JSON format:
   "firstName": "Name or Unknown",
   "paragraph1": "First paragraph of the outreach following the template...",
   "paragraph2": "Second paragraph of the outreach following the template (if applicable)..."
-}`, email, companyName, templateToUse)
+}`, email, companyName, templateToUse, examplesToUse)
 
 	client, model := GetLLMClient()
 	chatCompletion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
@@ -132,6 +144,54 @@ Return your response strictly in JSON format:
 	content := chatCompletion.Choices[0].Message.Content
 	data := parseJSON(content)
 	return AssembleIcebreakerWithTemplate(data["firstName"], data["paragraph1"], data["paragraph2"], data["icebreaker"], isCustom)
+}
+
+// GenerateTemplateExamples generates 2 realistic few-shot examples for a cold outreach template using the local LLM.
+// This is an isolated utility function that does not touch the core outreach pipeline or name extraction.
+func GenerateTemplateExamples(templateContent string) (string, error) {
+	if strings.TrimSpace(templateContent) == "" {
+		return "", fmt.Errorf("template content cannot be empty")
+	}
+
+	llmSemaphore <- struct{}{}
+	defer func() { <-llmSemaphore }()
+
+	prompt := fmt.Sprintf(`You are an expert cold email copywriter.
+Given the following cold outreach template with variables/placeholders in curly braces:
+---
+%s
+---
+Your task is to write 2 realistic few-shot completed examples showing how this template should be filled out for two different UK local businesses:
+- Example 1: A trade service (such as a roofing, plumbing, or electrical business)
+- Example 2: A commercial or local service (such as a driving school, accountant, or fitness studio)
+
+RULES:
+1. Show how the placeholders are naturally filled with conversational, human praise and specific realistic details.
+2. Maintain the exact paragraph structure and tone of the template.
+3. Write casually and down-to-earth, NOT like a stiff corporate marketer.
+4. Output ONLY the two examples in the format below:
+
+Example 1 (Trade - e.g. Roofing):
+Paragraph 1: ...
+Paragraph 2: ...
+
+Example 2 (Service - e.g. Driving School):
+Paragraph 1: ...
+Paragraph 2: ...`, strings.TrimSpace(templateContent))
+
+	client, model := GetLLMClient()
+	chatCompletion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
+		Messages: []openai.ChatCompletionMessageParamUnion{
+			openai.UserMessage(prompt),
+		},
+		Model:       openai.ChatModel(model),
+		Temperature: openai.Float(0.5),
+	})
+	if err != nil {
+		return "", err
+	}
+
+	return strings.TrimSpace(chatCompletion.Choices[0].Message.Content), nil
 }
 
 // AssembleIcebreaker stitches salutation and paragraphs deterministically with safety nets

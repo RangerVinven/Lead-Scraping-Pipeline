@@ -1161,6 +1161,16 @@ textarea.input.code { font: 12.5px/1.6 var(--mono); }
                     <div class="field"><label>Template name</label><input class="input" id="tplEditName" placeholder="e.g. Giveaway — Reputation Angle"></div>
                     <div class="field"><label>Angle / Notes</label><input class="input" id="tplEditDesc" placeholder="Short description of the offer or hook"></div>
                     <div class="field"><label>Prompt structure</label><textarea class="input code" id="tplEditContent" style="min-height:250px; height:280px"></textarea></div>
+                    <div class="field">
+                        <div class="row-between">
+                            <label style="margin:0">Few-Shot Examples <span class="muted" style="font-weight:400">(Optional — guides Qwen on tone &amp; variable replacement)</span></label>
+                            <button type="button" class="btn small" id="btnGenerateExamples" onclick="generateExamplesForEditor()">
+                                <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span>Generate Examples with AI</span>
+                            </button>
+                        </div>
+                        <textarea class="input code" id="tplEditExamples" style="min-height:160px; height:180px; margin-top:6px" placeholder="Optional. Click 'Generate Examples with AI' above or type custom examples here. If left empty, default few-shot examples are used."></textarea>
+                    </div>
                     <div style="display:flex; justify-content:flex-end; gap:8px">
                         <button class="btn quiet" onclick="closeTemplateEditor()">Cancel</button>
                         <button class="btn primary" onclick="submitTemplateEditor()">Save template</button>
@@ -1770,11 +1780,13 @@ function renderTemplateLibrary() {
     $('templateCardList').innerHTML = list.map(t => {
         const inUse = job && ((job.template_variants || []).some(v => v.id === t.id || v.name === t.name) || (job.custom_template && job.custom_template.trim() === t.content.trim()));
         const highlighted = escapeHtml(t.content).replace(/\{([^}]+)\}/g, '<span class="var-tag">{$1}</span>');
+        const hasEx = !!t.examples;
         return `<div class="tpl">
             <div class="tpl-top">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                     <span class="tpl-name">${escapeHtml(t.name)}</span>
                     ${t.is_default ? '<span class="tag">Default</span>' : ''}
+                    ${hasEx ? '<span class="tag" style="background:var(--success-soft);color:var(--success-text);border-color:var(--success-border)">Few-Shot Examples</span>' : ''}
                     ${inUse ? '<span class="status-pill done">Active on campaign</span>' : ''}
                 </div>
                 <div class="tpl-tools">
@@ -1787,21 +1799,81 @@ function renderTemplateLibrary() {
             </div>
             ${t.description ? `<div class="tpl-desc">${escapeHtml(t.description)}</div>` : ''}
             <div class="tpl-prev">${highlighted}</div>
+            ${hasEx ? `
+            <div style="margin-top:10px">
+                <button type="button" class="btn small quiet" onclick="toggleTplExamples(event, '${t.id}')" style="font-size:12px;color:var(--text-muted);padding:0 6px">
+                    <svg class="ico" style="width:13px;height:13px;margin-right:3px" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <span id="tplExBtn_${t.id}">View Few-Shot Examples</span>
+                </button>
+                <div id="tplEx_${t.id}" style="display:none;margin-top:6px;padding:12px 14px;border-radius:8px;background:var(--bg-app);border:1px dashed var(--border-strong);font:12px/1.65 var(--mono);color:var(--text-secondary);white-space:pre-wrap">${escapeHtml(t.examples)}</div>
+            </div>` : ''}
         </div>`;
     }).join('');
 }
+function toggleTplExamples(e, id) {
+    e.stopPropagation();
+    const box = $('tplEx_' + id), btn = $('tplExBtn_' + id);
+    if (!box) return;
+    const open = box.style.display !== 'none';
+    box.style.display = open ? 'none' : 'block';
+    if (btn) btn.textContent = open ? 'View Few-Shot Examples' : 'Hide Few-Shot Examples';
+}
 function filterTemplateLibrary(v) { templateSearchFilter = v; renderTemplateLibrary(); }
-function showEditor(title, name, desc, content) {
+function showEditor(title, name, desc, content, examples) {
     $('tplEditorTitle').textContent = title;
-    $('tplEditName').value = name; $('tplEditDesc').value = desc; $('tplEditContent').value = content;
+    $('tplEditName').value = name;
+    $('tplEditDesc').value = desc;
+    $('tplEditContent').value = content;
+    $('tplEditExamples').value = examples || '';
     $('templateEditorCard').style.display = 'block';
     $('tplEditName').focus();
 }
-function openNewTemplateEditor() { editingTemplateId = null; showEditor('New template', '', '', ''); }
-function openTemplateEditor(id) { const t = allTemplates.find(x => x.id === id); if (!t) return; editingTemplateId = id; showEditor('Edit template', t.name, t.description || '', t.content); }
+function openNewTemplateEditor() { editingTemplateId = null; showEditor('New template', '', '', '', ''); }
+function openTemplateEditor(id) {
+    const t = allTemplates.find(x => x.id === id);
+    if (!t) return;
+    editingTemplateId = id;
+    showEditor('Edit template', t.name, t.description || '', t.content, t.examples || '');
+}
 function closeTemplateEditor() { editingTemplateId = null; $('templateEditorCard').style.display = 'none'; }
+async function generateExamplesForEditor() {
+    const content = $('tplEditContent').value.trim();
+    if (!content) {
+        alert('Please enter a prompt structure first so the AI can generate matching few-shot examples.');
+        return;
+    }
+    const btn = $('btnGenerateExamples');
+    const origHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Generating with Qwen...';
+    try {
+        const res = await fetch('/api/templates/generate-examples', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content })
+        });
+        if (!res.ok) {
+            const err = await res.text();
+            throw new Error(err || 'Failed to generate examples');
+        }
+        const data = await res.json();
+        if (data.examples) {
+            $('tplEditExamples').value = data.examples;
+        }
+    } catch (err) {
+        alert('Could not generate examples: ' + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+    }
+}
 async function submitTemplateEditor() {
-    const body = { name: $('tplEditName').value.trim(), description: $('tplEditDesc').value.trim(), content: $('tplEditContent').value.trim() };
+    const body = {
+        name: $('tplEditName').value.trim(),
+        description: $('tplEditDesc').value.trim(),
+        content: $('tplEditContent').value.trim(),
+        examples: $('tplEditExamples').value.trim()
+    };
     if (!body.name || !body.content) { alert('Please provide both a template name and prompt structure.'); return; }
     try {
         await fetch(editingTemplateId ? '/api/templates/' + editingTemplateId : '/api/templates', { method: editingTemplateId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -1810,7 +1882,7 @@ async function submitTemplateEditor() {
 }
 async function duplicateTemplate(id) {
     const t = allTemplates.find(x => x.id === id); if (!t) return;
-    await fetch('/api/templates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Copy of ' + t.name, description: t.description || '', content: t.content }) });
+    await fetch('/api/templates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Copy of ' + t.name, description: t.description || '', content: t.content, examples: t.examples || '' }) });
     await loadTemplates(); renderTemplateLibrary();
 }
 async function deleteTemplateFromLibrary(id) {
@@ -1827,17 +1899,19 @@ async function postConfig(body) {
 }
 async function applyTemplateToActiveJob(id) {
     const t = allTemplates.find(x => x.id === id);
-    if (activeJobId && t) try { await postConfig({ custom_template: t.content, template_variants: [] }); } catch (e) { alert(e.message); }
+    if (activeJobId && t) try { await postConfig({ custom_template: t.content, custom_examples: t.examples || '', template_variants: [] }); } catch (e) { alert(e.message); }
 }
 async function saveActiveScanTemplateConfig() {
     if (!activeJobId) return;
     try {
         if (activeScanTemplateMode === 'single') {
-            await postConfig({ custom_template: $('templateTextarea').value.trim(), template_variants: [] });
+            const currentTpl = allTemplates.find(t => t.content.trim() === $('templateTextarea').value.trim());
+            const ex = currentTpl ? (currentTpl.examples || '') : '';
+            await postConfig({ custom_template: $('templateTextarea').value.trim(), custom_examples: ex, template_variants: [] });
         } else {
             if (activeScanSelectedVariantIds.size < 2) { alert('Select at least 2 templates for an A/B split test, or switch to Single template.'); return; }
-            const variants = [...activeScanSelectedVariantIds].map(id => allTemplates.find(t => t.id === id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, content: t.content }));
-            await postConfig({ custom_template: '', template_variants: variants });
+            const variants = [...activeScanSelectedVariantIds].map(id => allTemplates.find(t => t.id === id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, content: t.content, examples: t.examples || '' }));
+            await postConfig({ custom_template: '', custom_examples: '', template_variants: variants });
         }
     } catch (e) { alert('Could not save configuration: ' + e.message); }
 }
@@ -1876,18 +1950,20 @@ function toggleNewScanVariant(id) { newScanSelectedVariantIds.has(id) ? newScanS
 async function submitNewScan() {
     const queries = $('dlgQueries').value;
     if (!queries.trim()) { alert('Enter at least one Google Maps search query.'); return; }
-    let customTemplate = '', variants = [];
+    let customTemplate = '', customExamples = '', variants = [];
     const customised = $('newScanTemplateSection').style.display !== 'none';
     if (customised && newScanTemplateMode === 'split') {
         if (newScanSelectedVariantIds.size < 2) { alert('Select at least 2 templates for an A/B split test, or switch to Single template.'); return; }
-        variants = [...newScanSelectedVariantIds].map(id => allTemplates.find(t => t.id === id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, content: t.content }));
+        variants = [...newScanSelectedVariantIds].map(id => allTemplates.find(t => t.id === id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, content: t.content, examples: t.examples || '' }));
     } else if (customised) {
         customTemplate = $('dlgCustomTemplate').value.trim();
+        const selTpl = allTemplates.find(t => t.content.trim() === customTemplate);
+        if (selTpl && selTpl.examples) customExamples = selTpl.examples;
     }
     try {
         const res = await fetch('/api/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
             name: $('dlgName').value, queries_raw: queries, target_stage: $('dlgStage').value, offload: $('dlgOffload').value,
-            custom_template: customTemplate, template_variants: variants, auto_start: true }) });
+            custom_template: customTemplate, custom_examples: customExamples, template_variants: variants, auto_start: true }) });
         const job = normalizeJob(await res.json());
         closeDialog('newScanDialog');
         $('dlgName').value = ''; $('dlgQueries').value = ''; newScanSelectedVariantIds.clear();

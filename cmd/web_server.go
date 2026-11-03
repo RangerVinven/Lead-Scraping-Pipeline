@@ -73,9 +73,10 @@ type WebLead struct {
 }
 
 type TemplateVariantItem struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Content string `json:"content"`
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Content  string `json:"content"`
+	Examples string `json:"examples,omitempty"`
 }
 
 type OutreachTemplate struct {
@@ -83,6 +84,7 @@ type OutreachTemplate struct {
 	Name        string    `json:"name"`
 	Description string    `json:"description,omitempty"`
 	Content     string    `json:"content"`
+	Examples    string    `json:"examples,omitempty"`
 	IsDefault   bool      `json:"is_default,omitempty"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -99,6 +101,7 @@ type Job struct {
 	Status           JobStatus             `json:"status"`
 	Offload          string                `json:"offload"` // "none" or "maps"
 	CustomTemplate   string                `json:"custom_template,omitempty"`
+	CustomExamples   string                `json:"custom_examples,omitempty"`
 	TemplateVariants []TemplateVariantItem `json:"template_variants,omitempty"`
 	ProgressMsg      string                `json:"progress_msg"`
 	ErrorMsg         string                `json:"error_msg,omitempty"`
@@ -386,6 +389,7 @@ func StartWebServer(port int) {
 	mux.HandleFunc("/api/jobs/", handleJobDetails)
 	mux.HandleFunc("/api/jobs/combine", handleCombineJobs)
 	mux.HandleFunc("/api/active_job", handleActiveJob)
+	mux.HandleFunc("/api/templates/generate-examples", handleGenerateTemplateExamples)
 	mux.HandleFunc("/api/templates", handleTemplates)
 	mux.HandleFunc("/api/templates/", handleTemplateDetails)
 	mux.HandleFunc("/api/system/status", handleSystemStatus)
@@ -409,6 +413,30 @@ func StartWebServer(port int) {
 	}
 }
 
+func handleGenerateTemplateExamples(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req struct {
+		Content string `json:"content"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.Content) == "" {
+		http.Error(w, "Template content is required", http.StatusBadRequest)
+		return
+	}
+
+	examples, err := utils.GenerateTemplateExamples(req.Content)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(map[string]string{"examples": examples})
+}
+
 func handleTemplates(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
@@ -423,6 +451,7 @@ func handleTemplates(w http.ResponseWriter, r *http.Request) {
 			Name        string `json:"name"`
 			Description string `json:"description"`
 			Content     string `json:"content"`
+			Examples    string `json:"examples"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -441,6 +470,7 @@ func handleTemplates(w http.ResponseWriter, r *http.Request) {
 			Name:        name,
 			Description: strings.TrimSpace(req.Description),
 			Content:     content,
+			Examples:    strings.TrimSpace(req.Examples),
 			IsDefault:   false,
 			CreatedAt:   time.Now(),
 			UpdatedAt:   time.Now(),
@@ -476,6 +506,7 @@ func handleTemplateDetails(w http.ResponseWriter, r *http.Request) {
 			Name        string `json:"name"`
 			Description string `json:"description"`
 			Content     string `json:"content"`
+			Examples    string `json:"examples"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err == nil {
 			if req.Name != "" {
@@ -485,6 +516,7 @@ func handleTemplateDetails(w http.ResponseWriter, r *http.Request) {
 			if req.Content != "" {
 				tpl.Content = strings.TrimSpace(req.Content)
 			}
+			tpl.Examples = strings.TrimSpace(req.Examples)
 			_ = globalTemplateStore.Save(tpl)
 		}
 		_ = json.NewEncoder(w).Encode(tpl)
@@ -568,6 +600,7 @@ func handleJobs(w http.ResponseWriter, r *http.Request) {
 			TargetStage      string                `json:"target_stage"`
 			Offload          string                `json:"offload"`
 			CustomTemplate   string                `json:"custom_template"`
+			CustomExamples   string                `json:"custom_examples"`
 			TemplateVariants []TemplateVariantItem `json:"template_variants"`
 			AutoStart        bool                  `json:"auto_start"`
 		}
@@ -624,6 +657,7 @@ func handleJobs(w http.ResponseWriter, r *http.Request) {
 			Status:           StatusIdle,
 			Offload:          offload,
 			CustomTemplate:   strings.TrimSpace(req.CustomTemplate),
+			CustomExamples:   strings.TrimSpace(req.CustomExamples),
 			TemplateVariants: req.TemplateVariants,
 			ProgressMsg:      "Created and ready to run",
 			Logs:             []string{fmt.Sprintf("[%s] Job created with %d queries", time.Now().Format("15:04:05"), len(queryList))},
@@ -700,6 +734,7 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 			TargetStage      string                 `json:"target_stage"`
 			Offload          string                 `json:"offload"`
 			CustomTemplate   *string                `json:"custom_template"`
+			CustomExamples   *string                `json:"custom_examples"`
 			TemplateVariants *[]TemplateVariantItem `json:"template_variants"`
 			ResetStage       string                 `json:"reset_stage"` // e.g. "created" to re-scrape from scratch
 		}
@@ -714,6 +749,9 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		}
 		if req.CustomTemplate != nil {
 			job.CustomTemplate = strings.TrimSpace(*req.CustomTemplate)
+		}
+		if req.CustomExamples != nil {
+			job.CustomExamples = strings.TrimSpace(*req.CustomExamples)
 		}
 		if req.TemplateVariants != nil {
 			job.TemplateVariants = *req.TemplateVariants
@@ -739,6 +777,7 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 			TargetStage      *string                `json:"target_stage"`
 			Offload          *string                `json:"offload"`
 			CustomTemplate   *string                `json:"custom_template"`
+			CustomExamples   *string                `json:"custom_examples"`
 			TemplateVariants *[]TemplateVariantItem `json:"template_variants"`
 			Name             *string                `json:"name"`
 		}
@@ -751,6 +790,9 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 			}
 			if req.CustomTemplate != nil {
 				job.CustomTemplate = strings.TrimSpace(*req.CustomTemplate)
+			}
+			if req.CustomExamples != nil {
+				job.CustomExamples = strings.TrimSpace(*req.CustomExamples)
 			}
 			if req.TemplateVariants != nil {
 				job.TemplateVariants = *req.TemplateVariants
@@ -1377,21 +1419,25 @@ func executeJob(job *Job, targetStage JobStage) {
 			// Template selection: Single vs Multivariate Split Test
 			var templateToUse string
 			var variantTag string
+			var examplesToUse string
 			if splitCount > 1 {
 				v := job.TemplateVariants[aiIndex%splitCount]
 				templateToUse = v.Content
 				variantTag = v.Name
+				examplesToUse = v.Examples
 				aiIndex++
 			} else if splitCount == 1 {
 				templateToUse = job.TemplateVariants[0].Content
 				variantTag = job.TemplateVariants[0].Name
+				examplesToUse = job.TemplateVariants[0].Examples
 			} else {
 				templateToUse = job.CustomTemplate
 				variantTag = "Default"
+				examplesToUse = job.CustomExamples
 			}
 
 			job.AppendLog(fmt.Sprintf("Generating outreach [%s] for [%d/%d] %s...", variantTag, idx+1, len(job.Leads), l.CompanyName))
-			firstName, icebreaker := utils.GenerateIcebreakerCondensedWithTemplate(l.MarkdownPages, l.Email, l.CompanyName, templateToUse)
+			firstName, icebreaker := utils.GenerateIcebreakerCondensedWithTemplateAndExamples(l.MarkdownPages, l.Email, l.CompanyName, templateToUse, examplesToUse)
 			l.FirstName = firstName
 			l.Icebreaker = icebreaker
 			l.TemplateVariant = variantTag
