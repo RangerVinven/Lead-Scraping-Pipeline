@@ -850,6 +850,7 @@
                     <div id="newScanTemplateSection" style="display:none; margin-top:8px; border:1px solid var(--border-subtle); padding:10px; border-radius:6px; background:var(--bg-input);">
                         <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
                             <button type="button" class="btn btn-secondary btn-sm" onclick="setNewScanPreset('default')">🎯 Default Audit</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setNewScanPreset('giveaway')">🎁 Site Giveaway (Trades)</button>
                             <button type="button" class="btn btn-secondary btn-sm" onclick="setNewScanPreset('redesign')">💻 Web Redesign</button>
                             <button type="button" class="btn btn-secondary btn-sm" onclick="setNewScanPreset('seo')">📍 Local SEO</button>
                         </div>
@@ -886,6 +887,9 @@
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:6px; margin-bottom:8px;">
                         <button class="btn btn-secondary btn-sm" type="button" onclick="applyTemplatePreset('default')" style="justify-content:flex-start;">
                             🎯 Conversion Audit
+                        </button>
+                        <button class="btn btn-secondary btn-sm" type="button" onclick="applyTemplatePreset('giveaway')" style="justify-content:flex-start;">
+                            🎁 Free Site Giveaway (Trades)
                         </button>
                         <button class="btn btn-secondary btn-sm" type="button" onclick="applyTemplatePreset('redesign')" style="justify-content:flex-start;">
                             💻 Web Redesign
@@ -965,6 +969,7 @@
 
         const TEMPLATE_PRESETS = {
             default: `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.\nParagraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`,
+            giveaway: `Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.\nParagraph 2: We run a monthly initiative at Aberdeen Marketing Agency where we build a completely custom, mobile-ready website at zero cost for a quality local trade business to feature in our case studies. We're currently reviewing applications for this month's spot—if you'd like {company name} to be considered, you can check it out and apply here in 60 seconds: https://aberdeenmarketingagency.co.uk/free-website/ (completely free, no catch).`,
             redesign: `Paragraph 1: {Love/Noticed} {conversational praise of service}—especially impressed by {specific detail}. I had a quick question for your team.\nParagraph 2: I was checking out your website on my phone and noticed that while your services look fantastic (especially {concrete observation from site}), the mobile experience and layout feel a bit dated, which might be costing you calls and bookings from mobile users.`,
             seo: `Paragraph 1: Noticed your stellar reputation and {positive mention about service/reviews}—really great work with {specific detail}. Wanted to reach out with a quick observation.\nParagraph 2: While researching top local services in your area, I noticed that despite having great testimonials (like {concrete observation from site}), your search visibility on Google Maps has plenty of room to overtake competitors and capture more local searchers.`
         };
