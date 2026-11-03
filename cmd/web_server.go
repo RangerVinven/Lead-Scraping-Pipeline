@@ -39,36 +39,54 @@ const (
 )
 
 type WebLead struct {
-	ID            string   `json:"id"`
-	CompanyName   string   `json:"company_name"`
-	Website       string   `json:"website"`
-	Domain        string   `json:"domain"`
-	Phone         string   `json:"phone"`
-	Email         string   `json:"email"`
-	AllEmails     []string `json:"all_emails"`
-	FirstName     string   `json:"first_name"`
-	Icebreaker    string   `json:"icebreaker"`
-	PagesScraped  int      `json:"pages_scraped"`
-	Stage         JobStage `json:"stage"`
-	MarkdownPages []string `json:"markdown_pages,omitempty"`
+	ID              string   `json:"id"`
+	CompanyName     string   `json:"company_name"`
+	Website         string   `json:"website"`
+	Domain          string   `json:"domain"`
+	Phone           string   `json:"phone"`
+	Email           string   `json:"email"`
+	AllEmails       []string `json:"all_emails"`
+	FirstName       string   `json:"first_name"`
+	Icebreaker      string   `json:"icebreaker"`
+	TemplateVariant string   `json:"template_variant,omitempty"`
+	PagesScraped    int      `json:"pages_scraped"`
+	Stage           JobStage `json:"stage"`
+	MarkdownPages   []string `json:"markdown_pages,omitempty"`
+}
+
+type TemplateVariantItem struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Content string `json:"content"`
+}
+
+type OutreachTemplate struct {
+	ID          string    `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description,omitempty"`
+	Content     string    `json:"content"`
+	IsDefault   bool      `json:"is_default,omitempty"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }
 
 type Job struct {
-	ID           string    `json:"id"`
-	Name         string    `json:"name"`
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
-	Queries      []string  `json:"queries"`
-	TargetStage  JobStage  `json:"target_stage"`
-	CurrentStage JobStage  `json:"current_stage"`
-	Status       JobStatus `json:"status"`
-	Offload      string    `json:"offload"` // "none" or "maps"
-	CustomTemplate string  `json:"custom_template,omitempty"`
-	ProgressMsg  string    `json:"progress_msg"`
-	ErrorMsg     string    `json:"error_msg,omitempty"`
-	Logs         []string  `json:"logs"`
-	Leads        []WebLead `json:"leads"`
-	mu           sync.Mutex `json:"-"`
+	ID               string                `json:"id"`
+	Name             string                `json:"name"`
+	CreatedAt        time.Time             `json:"created_at"`
+	UpdatedAt        time.Time             `json:"updated_at"`
+	Queries          []string              `json:"queries"`
+	TargetStage      JobStage              `json:"target_stage"`
+	CurrentStage     JobStage              `json:"current_stage"`
+	Status           JobStatus             `json:"status"`
+	Offload          string                `json:"offload"` // "none" or "maps"
+	CustomTemplate   string                `json:"custom_template,omitempty"`
+	TemplateVariants []TemplateVariantItem `json:"template_variants,omitempty"`
+	ProgressMsg      string                `json:"progress_msg"`
+	ErrorMsg         string                `json:"error_msg,omitempty"`
+	Logs             []string              `json:"logs"`
+	Leads            []WebLead             `json:"leads"`
+	mu               sync.Mutex            `json:"-"`
 }
 
 func (j *Job) AppendLog(msg string) {
@@ -162,10 +180,186 @@ func (s *JobStore) Delete(id string) {
 	_ = os.Remove(path)
 }
 
+type TemplateStore struct {
+	mu        sync.RWMutex
+	filePath  string
+	templates map[string]*OutreachTemplate
+}
+
+var globalTemplateStore *TemplateStore
+
+func NewTemplateStore(filePath string) *TemplateStore {
+	store := &TemplateStore{
+		filePath:  filePath,
+		templates: make(map[string]*OutreachTemplate),
+	}
+	store.loadOrSeed()
+	return store
+}
+
+func (s *TemplateStore) loadOrSeed() {
+	_ = os.MkdirAll(filepath.Dir(s.filePath), 0755)
+	data, err := os.ReadFile(s.filePath)
+	if err == nil && len(data) > 0 {
+		var list []*OutreachTemplate
+		if err := json.Unmarshal(data, &list); err == nil {
+			for _, t := range list {
+				s.templates[t.ID] = t
+			}
+			if len(s.templates) > 0 {
+				return
+			}
+		}
+	}
+
+	// Seed with default templates
+	now := time.Now()
+	defaults := []*OutreachTemplate{
+		{
+			ID:          "tpl_default",
+			Name:        "🎯 Conversion Audit (Default)",
+			Description: "Proven 2-paragraph conversion friction audit angle",
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.
+Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`,
+			IsDefault: true,
+			CreatedAt: now,
+			UpdatedAt: now,
+		},
+		{
+			ID:          "tpl_giveaway_prove",
+			Name:        "🛠️ Free Site: Prove Quality Upfront (Trades)",
+			Description: "Prove craftsmanship first before ever asking for a single penny",
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
+Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to prove what we can do upfront before ever asking for a penny). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
+			CreatedAt: now,
+			UpdatedAt: now,
+		},
+		{
+			ID:          "tpl_giveaway_reputation",
+			Name:        "🤝 Free Site: Word of Mouth & Reputation (Trades)",
+			Description: "Build a solid reputation in the trade community through great work",
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
+Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to build our reputation in the local trade community the right way—by delivering great work first). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
+			CreatedAt: now,
+			UpdatedAt: now,
+		},
+		{
+			ID:          "tpl_giveaway_anti_agency",
+			Name:        "🚫 Free Site: Anti-Agency Extortion (Trades)",
+			Description: "Grow through word of mouth rather than charging crazy agency fees",
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
+Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (we’d rather prove our work upfront and build our reputation than charge extortionate agency fees). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
+			CreatedAt: now,
+			UpdatedAt: now,
+		},
+		{
+			ID:          "tpl_giveaway_portfolio",
+			Name:        "📁 Free Site: Agency Showcase Portfolio (Trades)",
+			Description: "Build out 2026 local trade showcase portfolio",
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
+Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to build out our agency showcase portfolio). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
+			CreatedAt: now,
+			UpdatedAt: now,
+		},
+		{
+			ID:          "tpl_redesign",
+			Name:        "💻 Modern Web & Mobile Redesign",
+			Description: "Highlights dated mobile layouts costing calls and bookings",
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of service}—especially impressed by {specific detail}. I had a quick question for your team.
+Paragraph 2: I was checking out your website on my phone and noticed that while your services look fantastic (especially {concrete observation from site}), the mobile experience and layout feel a bit dated, which might be costing you calls and bookings from mobile users.`,
+			CreatedAt: now,
+			UpdatedAt: now,
+		},
+		{
+			ID:          "tpl_seo",
+			Name:        "📍 Local SEO & Google Maps Visibility",
+			Description: "Praise local reputation + highlight untapped Google Maps search volume",
+			Content: `Paragraph 1: Noticed your stellar reputation and {positive mention about service/reviews}—really great work with {specific detail}. Wanted to reach out with a quick observation.
+Paragraph 2: While researching top local services in your area, I noticed that despite having great testimonials (like {concrete observation from site}), your search visibility on Google Maps has plenty of room to overtake competitors and capture more local searchers.`,
+			CreatedAt: now,
+			UpdatedAt: now,
+		},
+	}
+
+	for _, t := range defaults {
+		s.templates[t.ID] = t
+	}
+	_ = s.saveLocked()
+}
+
+func (s *TemplateStore) saveLocked() error {
+	var list []*OutreachTemplate
+	for _, t := range s.templates {
+		list = append(list, t)
+	}
+	slices.SortFunc(list, func(a, b *OutreachTemplate) int {
+		if a.IsDefault && !b.IsDefault {
+			return -1
+		}
+		if !a.IsDefault && b.IsDefault {
+			return 1
+		}
+		return a.CreatedAt.Compare(b.CreatedAt)
+	})
+	data, err := json.MarshalIndent(list, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(s.filePath, data, 0644)
+}
+
+func (s *TemplateStore) List() []*OutreachTemplate {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	var list []*OutreachTemplate
+	for _, t := range s.templates {
+		list = append(list, t)
+	}
+	slices.SortFunc(list, func(a, b *OutreachTemplate) int {
+		if a.IsDefault && !b.IsDefault {
+			return -1
+		}
+		if !a.IsDefault && b.IsDefault {
+			return 1
+		}
+		return a.CreatedAt.Compare(b.CreatedAt)
+	})
+	return list
+}
+
+func (s *TemplateStore) Get(id string) *OutreachTemplate {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.templates[id]
+}
+
+func (s *TemplateStore) Save(t *OutreachTemplate) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t.UpdatedAt = time.Now()
+	s.templates[t.ID] = t
+	return s.saveLocked()
+}
+
+func (s *TemplateStore) Delete(id string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, exists := s.templates[id]
+	if !exists {
+		return false, nil
+	}
+	if t.IsDefault {
+		return false, fmt.Errorf("cannot delete default template")
+	}
+	delete(s.templates, id)
+	return true, s.saveLocked()
+}
+
 // StartWebServer initializes and serves the Lead Automation Pipeline Web UI
 func StartWebServer(port int) {
 	dataDir := "webdata/jobs"
 	globalStore = NewJobStore(dataDir)
+	globalTemplateStore = NewTemplateStore("webdata/templates.json")
 
 	mux := http.NewServeMux()
 
@@ -173,6 +367,8 @@ func StartWebServer(port int) {
 	mux.HandleFunc("/api/jobs", handleJobs)
 	mux.HandleFunc("/api/jobs/", handleJobDetails)
 	mux.HandleFunc("/api/jobs/combine", handleCombineJobs)
+	mux.HandleFunc("/api/templates", handleTemplates)
+	mux.HandleFunc("/api/templates/", handleTemplateDetails)
 	mux.HandleFunc("/api/system/status", handleSystemStatus)
 
 	// Single Page App UI
@@ -188,6 +384,101 @@ func StartWebServer(port int) {
 	if err := http.ListenAndServe(addr, mux); err != nil {
 		fmt.Printf("Web server error: %v\n", err)
 	}
+}
+
+func handleTemplates(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	if r.Method == http.MethodGet {
+		list := globalTemplateStore.List()
+		_ = json.NewEncoder(w).Encode(list)
+		return
+	}
+
+	if r.Method == http.MethodPost {
+		var req struct {
+			Name        string `json:"name"`
+			Description string `json:"description"`
+			Content     string `json:"content"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		name := strings.TrimSpace(req.Name)
+		content := strings.TrimSpace(req.Content)
+		if name == "" || content == "" {
+			http.Error(w, "Template name and content are required", http.StatusBadRequest)
+			return
+		}
+
+		tplID := fmt.Sprintf("tpl_%d", time.Now().UnixNano()/1e6)
+		tpl := &OutreachTemplate{
+			ID:          tplID,
+			Name:        name,
+			Description: strings.TrimSpace(req.Description),
+			Content:     content,
+			IsDefault:   false,
+			CreatedAt:   time.Now(),
+			UpdatedAt:   time.Now(),
+		}
+		_ = globalTemplateStore.Save(tpl)
+
+		w.WriteHeader(http.StatusCreated)
+		_ = json.NewEncoder(w).Encode(tpl)
+		return
+	}
+
+	http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+}
+
+func handleTemplateDetails(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	path := strings.TrimPrefix(r.URL.Path, "/api/templates/")
+	id := strings.Split(path, "/")[0]
+
+	tpl := globalTemplateStore.Get(id)
+	if tpl == nil {
+		http.Error(w, "Template not found", http.StatusNotFound)
+		return
+	}
+
+	if r.Method == http.MethodGet {
+		_ = json.NewEncoder(w).Encode(tpl)
+		return
+	}
+
+	if r.Method == http.MethodPut || r.Method == http.MethodPost {
+		var req struct {
+			Name        string `json:"name"`
+			Description string `json:"description"`
+			Content     string `json:"content"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err == nil {
+			if req.Name != "" {
+				tpl.Name = strings.TrimSpace(req.Name)
+			}
+			tpl.Description = strings.TrimSpace(req.Description)
+			if req.Content != "" {
+				tpl.Content = strings.TrimSpace(req.Content)
+			}
+			_ = globalTemplateStore.Save(tpl)
+		}
+		_ = json.NewEncoder(w).Encode(tpl)
+		return
+	}
+
+	if r.Method == http.MethodDelete {
+		deleted, err := globalTemplateStore.Delete(id)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]bool{"deleted": deleted})
+		return
+	}
+
+	http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 }
 
 func handleJobs(w http.ResponseWriter, r *http.Request) {
@@ -248,13 +539,14 @@ func handleJobs(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method == http.MethodPost {
 		var req struct {
-			Name           string   `json:"name"`
-			QueriesRaw     string   `json:"queries_raw"`
-			Queries        []string `json:"queries"`
-			TargetStage    string   `json:"target_stage"`
-			Offload        string   `json:"offload"`
-			CustomTemplate string   `json:"custom_template"`
-			AutoStart      bool     `json:"auto_start"`
+			Name             string                `json:"name"`
+			QueriesRaw       string                `json:"queries_raw"`
+			Queries          []string              `json:"queries"`
+			TargetStage      string                `json:"target_stage"`
+			Offload          string                `json:"offload"`
+			CustomTemplate   string                `json:"custom_template"`
+			TemplateVariants []TemplateVariantItem `json:"template_variants"`
+			AutoStart        bool                  `json:"auto_start"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -299,18 +591,19 @@ func handleJobs(w http.ResponseWriter, r *http.Request) {
 
 		jobID := fmt.Sprintf("%d", time.Now().UnixNano()/1e6)
 		job := &Job{
-			ID:             jobID,
-			Name:           name,
-			CreatedAt:      time.Now(),
-			UpdatedAt:      time.Now(),
-			Queries:        queryList,
-			TargetStage:    targetStage,
-			CurrentStage:   StageCreated,
-			Status:         StatusIdle,
-			Offload:        offload,
-			CustomTemplate: strings.TrimSpace(req.CustomTemplate),
-			ProgressMsg:    "Created and ready to run",
-			Logs:           []string{fmt.Sprintf("[%s] Job created with %d queries", time.Now().Format("15:04:05"), len(queryList))},
+			ID:               jobID,
+			Name:             name,
+			CreatedAt:        time.Now(),
+			UpdatedAt:        time.Now(),
+			Queries:          queryList,
+			TargetStage:      targetStage,
+			CurrentStage:     StageCreated,
+			Status:           StatusIdle,
+			Offload:          offload,
+			CustomTemplate:   strings.TrimSpace(req.CustomTemplate),
+			TemplateVariants: req.TemplateVariants,
+			ProgressMsg:      "Created and ready to run",
+			Logs:             []string{fmt.Sprintf("[%s] Job created with %d queries", time.Now().Format("15:04:05"), len(queryList))},
 		}
 
 		globalStore.mu.Lock()
@@ -355,7 +648,7 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/csv")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"leads_%s.csv\"", job.ID))
 		writer := csv.NewWriter(w)
-		_ = writer.Write([]string{"Company Name", "First Name", "Email", "Website", "Phone Number", "Icebreaker", "Pages Scraped", "Stage"})
+		_ = writer.Write([]string{"Company Name", "First Name", "Email", "Website", "Phone Number", "Icebreaker", "Template Variant", "Pages Scraped", "Stage"})
 		for _, l := range job.Leads {
 			_ = writer.Write([]string{
 				l.CompanyName,
@@ -364,6 +657,7 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 				l.Website,
 				l.Phone,
 				l.Icebreaker,
+				l.TemplateVariant,
 				strconv.Itoa(l.PagesScraped),
 				string(l.Stage),
 			})
@@ -380,10 +674,11 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		}
 
 		var req struct {
-			TargetStage    string  `json:"target_stage"`
-			Offload        string  `json:"offload"`
-			CustomTemplate *string `json:"custom_template"`
-			ResetStage     string  `json:"reset_stage"` // e.g. "created" to re-scrape from scratch
+			TargetStage      string                 `json:"target_stage"`
+			Offload          string                 `json:"offload"`
+			CustomTemplate   *string                `json:"custom_template"`
+			TemplateVariants *[]TemplateVariantItem `json:"template_variants"`
+			ResetStage       string                 `json:"reset_stage"` // e.g. "created" to re-scrape from scratch
 		}
 		_ = json.NewDecoder(r.Body).Decode(&req)
 
@@ -396,6 +691,9 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		}
 		if req.CustomTemplate != nil {
 			job.CustomTemplate = strings.TrimSpace(*req.CustomTemplate)
+		}
+		if req.TemplateVariants != nil {
+			job.TemplateVariants = *req.TemplateVariants
 		}
 		if req.ResetStage == "created" {
 			job.CurrentStage = StageCreated
@@ -412,13 +710,14 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Action: Update Config (Offload, TargetStage, CustomTemplate, Name)
+	// Action: Update Config (Offload, TargetStage, CustomTemplate, TemplateVariants, Name)
 	if r.Method == http.MethodPatch || (r.Method == http.MethodPost && len(parts) >= 2 && parts[1] == "config") {
 		var req struct {
-			TargetStage    *string `json:"target_stage"`
-			Offload        *string `json:"offload"`
-			CustomTemplate *string `json:"custom_template"`
-			Name           *string `json:"name"`
+			TargetStage      *string                `json:"target_stage"`
+			Offload          *string                `json:"offload"`
+			CustomTemplate   *string                `json:"custom_template"`
+			TemplateVariants *[]TemplateVariantItem `json:"template_variants"`
+			Name             *string                `json:"name"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err == nil {
 			if req.TargetStage != nil && *req.TargetStage != "" {
@@ -429,6 +728,9 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 			}
 			if req.CustomTemplate != nil {
 				job.CustomTemplate = strings.TrimSpace(*req.CustomTemplate)
+			}
+			if req.TemplateVariants != nil {
+				job.TemplateVariants = *req.TemplateVariants
 			}
 			if req.Name != nil && *req.Name != "" {
 				job.Name = *req.Name
@@ -785,8 +1087,14 @@ func executeJob(job *Job, targetStage JobStage) {
 	// STAGE 3: AI OUTREACH GENERATION (Qwen 2.5 7B GPU)
 	// ----------------------------------------------------
 	if job.CurrentStage == StageWeb || targetStage == StageAI {
-		job.AppendLog(fmt.Sprintf("▶ Starting Stage 3: AI Cold Outreach Generation on local GPU (Qwen 2.5 7B)..."))
+		splitCount := len(job.TemplateVariants)
+		if splitCount > 1 {
+			job.AppendLog(fmt.Sprintf("▶ Starting Stage 3: Multivariate Split Testing across %d templates on local GPU...", splitCount))
+		} else {
+			job.AppendLog(fmt.Sprintf("▶ Starting Stage 3: AI Cold Outreach Generation on local GPU (Qwen 2.5 7B)..."))
+		}
 
+		aiIndex := 0
 		for idx := range job.Leads {
 			l := &job.Leads[idx]
 			if l.Icebreaker != "" {
@@ -796,10 +1104,27 @@ func executeJob(job *Job, targetStage JobStage) {
 				continue
 			}
 
-			job.AppendLog(fmt.Sprintf("Generating outreach for [%d/%d] %s...", idx+1, len(job.Leads), l.CompanyName))
-			firstName, icebreaker := utils.GenerateIcebreakerCondensedWithTemplate(l.MarkdownPages, l.Email, l.CompanyName, job.CustomTemplate)
+			// Template selection: Single vs Multivariate Split Test
+			var templateToUse string
+			var variantTag string
+			if splitCount > 1 {
+				v := job.TemplateVariants[aiIndex%splitCount]
+				templateToUse = v.Content
+				variantTag = v.Name
+				aiIndex++
+			} else if splitCount == 1 {
+				templateToUse = job.TemplateVariants[0].Content
+				variantTag = job.TemplateVariants[0].Name
+			} else {
+				templateToUse = job.CustomTemplate
+				variantTag = "Default"
+			}
+
+			job.AppendLog(fmt.Sprintf("Generating outreach [%s] for [%d/%d] %s...", variantTag, idx+1, len(job.Leads), l.CompanyName))
+			firstName, icebreaker := utils.GenerateIcebreakerCondensedWithTemplate(l.MarkdownPages, l.Email, l.CompanyName, templateToUse)
 			l.FirstName = firstName
 			l.Icebreaker = icebreaker
+			l.TemplateVariant = variantTag
 			l.Stage = StageAI
 
 			_ = globalStore.Save(job)
