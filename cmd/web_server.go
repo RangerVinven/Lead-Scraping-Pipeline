@@ -1330,6 +1330,14 @@ func StopWhisperProcess() (bool, error) {
 		return true, nil
 	}
 
+	// Try systemctl user service stop first
+	_ = exec.Command("systemctl", "--user", "stop", "speech-to-text.service").Run()
+	time.Sleep(200 * time.Millisecond)
+	check := DetectWhisperProcess()
+	if !check.Running {
+		return true, nil
+	}
+
 	proc, err := os.FindProcess(wStatus.PID)
 	if err != nil {
 		return false, err
@@ -1339,7 +1347,7 @@ func StopWhisperProcess() (bool, error) {
 
 	for i := 0; i < 15; i++ {
 		time.Sleep(100 * time.Millisecond)
-		check := DetectWhisperProcess()
+		check = DetectWhisperProcess()
 		if !check.Running {
 			return true, nil
 		}
@@ -1347,7 +1355,7 @@ func StopWhisperProcess() (bool, error) {
 
 	_ = proc.Signal(syscall.SIGKILL)
 	time.Sleep(200 * time.Millisecond)
-	check := DetectWhisperProcess()
+	check = DetectWhisperProcess()
 	return !check.Running, nil
 }
 
@@ -1357,6 +1365,17 @@ func StartWhisperProcess() (*WhisperStatus, error) {
 		return wStatus, nil
 	}
 
+	// Try starting via systemctl user service first
+	_ = exec.Command("systemctl", "--user", "start", "speech-to-text.service").Run()
+	for i := 0; i < 10; i++ {
+		time.Sleep(300 * time.Millisecond)
+		check := DetectWhisperProcess()
+		if check.Running {
+			return check, nil
+		}
+	}
+
+	// Fallback to direct process execution
 	if _, err := os.Stat(SpeechToTextPython); err != nil {
 		return nil, fmt.Errorf("python interpreter not found at %s", SpeechToTextPython)
 	}
@@ -1370,7 +1389,8 @@ func StartWhisperProcess() (*WhisperStatus, error) {
 	}
 	xauth := os.Getenv("XAUTHORITY")
 	if xauth == "" {
-		xauth = "/run/user/1000/gdm/Xauthority"
+		home, _ := os.UserHomeDir()
+		xauth = filepath.Join(home, ".Xauthority")
 	}
 
 	cmd.Env = append(os.Environ(),
