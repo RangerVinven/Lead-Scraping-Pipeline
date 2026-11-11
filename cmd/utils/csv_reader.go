@@ -10,13 +10,14 @@ import (
 
 type Lead struct {
 	CompanyName    string
+	Query          string
+	Category       string
 	FirstName      string
 	Email          string
 	SecondaryEmail string
 	Website        string
 	PhoneNumber    string
 	Icebreaker     string
-	Category       string
 }
 
 func ReadCSV(fileName string) []Lead {
@@ -40,13 +41,20 @@ func ReadCSV(fileName string) []Lead {
 	return slices.Delete(leads, 0, 1) // Deletes the header
 }
 
-// Gets the company's name, category, phone number, and website (only returns results with websites)
+// Gets the company's name, query, category, phone number, and website (only returns results with websites)
 func getRequiredColumns(scraperResults [][]string) []Lead {
 	var leads []Lead
 
 	// Loops over the scraperResults (from the csv file)
 	for _, lead := range scraperResults {
 		if len(lead) > 7 && hasValidWebsite(lead[7]) {
+			query := ""
+			if len(lead) > 0 {
+				rawID := strings.TrimSpace(lead[0])
+				if !isUUID(rawID) {
+					query = rawID
+				}
+			}
 			category := ""
 			if len(lead) > 3 {
 				category = strings.TrimSpace(lead[3])
@@ -61,6 +69,7 @@ func getRequiredColumns(scraperResults [][]string) []Lead {
 			}
 			leads = append(leads, Lead{
 				CompanyName: company,
+				Query:       query,
 				Category:    category,
 				PhoneNumber: phone,
 				Website:     lead[7],
@@ -69,6 +78,24 @@ func getRequiredColumns(scraperResults [][]string) []Lead {
 	}
 
 	return leads
+}
+
+func isUUID(s string) bool {
+	if len(s) != 36 {
+		return false
+	}
+	for i, c := range s {
+		if i == 8 || i == 13 || i == 18 || i == 23 {
+			if c != '-' {
+				return false
+			}
+		} else {
+			if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func hasValidWebsite(websiteLink string) bool {

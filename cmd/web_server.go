@@ -59,6 +59,7 @@ const (
 type WebLead struct {
 	ID              string   `json:"id"`
 	CompanyName     string   `json:"company_name"`
+	Query           string   `json:"query,omitempty"`
 	Category        string   `json:"category,omitempty"`
 	Website         string   `json:"website"`
 	Domain          string   `json:"domain"`
@@ -470,6 +471,7 @@ type TestTemplateResponse struct {
 var demoTestLeads = []WebLead{
 	{
 		CompanyName:    "Grampian Roofing Specialists",
+		Query:          "roofing contractors Aberdeen",
 		Category:       "Roofing contractor",
 		Website:        "https://grampianroofing.co.uk",
 		Email:          "callum@grampianroofing.co.uk",
@@ -481,6 +483,7 @@ var demoTestLeads = []WebLead{
 	},
 	{
 		CompanyName:    "Aberdeen Premier Driving Academy",
+		Query:          "driving schools Aberdeen",
 		Category:       "Driving school",
 		Website:        "https://aberdeenpremierdriving.co.uk",
 		Email:          "stuart@aberdeenpremierdriving.co.uk",
@@ -492,6 +495,7 @@ var demoTestLeads = []WebLead{
 	},
 	{
 		CompanyName:    "Silver City Chartered Accountants",
+		Query:          "accountants Aberdeen",
 		Category:       "Chartered accountant",
 		Website:        "https://silvercityaccountants.co.uk",
 		Email:          "fiona@silvercityaccountants.co.uk",
@@ -923,7 +927,7 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/csv")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"leads_%s.csv\"", job.ID))
 		writer := csv.NewWriter(w)
-		_ = writer.Write([]string{"Company Name", "Category", "First Name", "Email", "Secondary Email (CC)", "Website", "Phone Number", "Icebreaker", "Template Variant", "Pages Scraped", "Stage"})
+		_ = writer.Write([]string{"Company Name", "Search Query", "Category", "First Name", "Email", "Secondary Email (CC)", "Website", "Phone Number", "Icebreaker", "Template Variant", "Pages Scraped", "Stage"})
 		for _, l := range job.Leads {
 			secEmail := l.SecondaryEmail
 			if secEmail == "" && len(l.AllEmails) > 1 {
@@ -936,6 +940,7 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 			}
 			_ = writer.Write([]string{
 				l.CompanyName,
+				l.Query,
 				l.Category,
 				l.FirstName,
 				l.Email,
@@ -1121,6 +1126,9 @@ func handleCombineJobs(w http.ResponseWriter, r *http.Request) {
 				seenDomains[norm] = &leadCopy
 			} else {
 				// Merge best data: if incoming has email or icebreaker, prefer it
+				if existing.Query == "" && l.Query != "" {
+					existing.Query = l.Query
+				}
 				if existing.Category == "" && l.Category != "" {
 					existing.Category = l.Category
 				}
@@ -1537,7 +1545,19 @@ func executeJob(job *Job, targetStage JobStage) {
 
 		tempQueriesFile := fmt.Sprintf("temp/job_%s_queries.txt", job.ID)
 		tempOutputFile := fmt.Sprintf("temp/job_%s_scraper_out.csv", job.ID)
-		_ = os.WriteFile(tempQueriesFile, []byte(strings.Join(job.Queries, "\n")+"\n"), 0644)
+		var formattedQueries []string
+		for _, q := range job.Queries {
+			q = strings.TrimSpace(q)
+			if q == "" {
+				continue
+			}
+			if strings.Contains(q, "#!#") {
+				formattedQueries = append(formattedQueries, q)
+			} else {
+				formattedQueries = append(formattedQueries, fmt.Sprintf("%s #!# %s", q, q))
+			}
+		}
+		_ = os.WriteFile(tempQueriesFile, []byte(strings.Join(formattedQueries, "\n")+"\n"), 0644)
 
 		var scraperErr error
 		if strings.EqualFold(job.Offload, "maps") {
@@ -1580,6 +1600,7 @@ func executeJob(job *Job, targetStage JobStage) {
 			job.Leads = append(job.Leads, WebLead{
 				ID:          fmt.Sprintf("%s_%d", job.ID, idx+1),
 				CompanyName: cl.CompanyName,
+				Query:       cl.Query,
 				Category:    cl.Category,
 				Website:     cl.Website,
 				Domain:      utils.NormalizeDomain(cl.Website),

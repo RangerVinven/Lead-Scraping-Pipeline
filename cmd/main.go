@@ -149,6 +149,32 @@ func main() {
 
 	scraperOutputFileName := fmt.Sprintf("temp/temp_scraper_results_%d.csv", time.Now().Unix())
 
+	// Format queries with #!# delimiter so google-maps-scraper outputs the query string in input_id
+	formattedQueriesFile := queriesFileName
+	if rawQueries, err := os.ReadFile(queriesFileName); err == nil {
+		lines := strings.Split(string(rawQueries), "\n")
+		var formatted []string
+		needsFormatting := false
+		for _, l := range lines {
+			l = strings.TrimSpace(l)
+			if l == "" {
+				continue
+			}
+			if strings.Contains(l, "#!#") {
+				formatted = append(formatted, l)
+			} else {
+				needsFormatting = true
+				formatted = append(formatted, fmt.Sprintf("%s #!# %s", l, l))
+			}
+		}
+		if needsFormatting && len(formatted) > 0 {
+			tempQ := fmt.Sprintf("temp/formatted_queries_%d.txt", time.Now().Unix())
+			if err := os.WriteFile(tempQ, []byte(strings.Join(formatted, "\n")+"\n"), 0644); err == nil {
+				formattedQueriesFile = tempQ
+			}
+		}
+	}
+
 	// 2. RUN SCRAPER WITH ROBUST HOMESERVER OFFLOAD & PC FALLBACK
 	var scraperErr error
 	useRemote := strings.EqualFold(*offloadFlag, "maps") || strings.EqualFold(*offloadFlag, "server")
@@ -158,19 +184,19 @@ func main() {
 		if healthErr := utils.CheckHomeserverHealth(*serverUserFlag, *serverHostFlag); healthErr != nil {
 			fmt.Printf("⚠️  [OFFLOAD WARNING] Homeserver Docker unavailable: %v\n", healthErr)
 			fmt.Println("    ➡️  Gracefully falling back to LOCAL PC execution (Pipeline will continue without crashing).")
-			scraperErr = runScraper(queriesFileName, scraperOutputFileName)
+			scraperErr = runScraper(formattedQueriesFile, scraperOutputFileName)
 		} else {
 			fmt.Println("✅ [Offload Check] Homeserver & Docker are healthy! Running maps scraper in Docker container on homeserver...")
-			scraperErr = utils.RunRemoteDockerMapsScraper(*serverUserFlag, *serverHostFlag, queriesFileName, scraperOutputFileName)
+			scraperErr = utils.RunRemoteDockerMapsScraper(*serverUserFlag, *serverHostFlag, formattedQueriesFile, scraperOutputFileName)
 			if scraperErr != nil {
 				fmt.Printf("⚠️  [OFFLOAD WARNING] Remote execution failed: %v\n", scraperErr)
 				fmt.Println("    ➡️  Gracefully falling back to LOCAL PC execution...")
-				scraperErr = runScraper(queriesFileName, scraperOutputFileName)
+				scraperErr = runScraper(formattedQueriesFile, scraperOutputFileName)
 			}
 		}
 	} else {
-		fmt.Println("Running scraper locally on PC queries from:", queriesFileName)
-		scraperErr = runScraper(queriesFileName, scraperOutputFileName)
+		fmt.Println("Running scraper locally on PC queries from:", formattedQueriesFile)
+		scraperErr = runScraper(formattedQueriesFile, scraperOutputFileName)
 	}
 
 	if scraperErr != nil {
@@ -692,11 +718,11 @@ func saveToCSVFile(processedLeads []utils.Lead, outputFileName string) error {
 	defer writer.Flush()
 
 	// Writes the headers
-	writer.Write([]string{"Company Name", "Category", "First Name", "Email", "Secondary Email (CC)", "Website", "Phone Number", "Icebreaker"})
+	writer.Write([]string{"Company Name", "Search Query", "Category", "First Name", "Email", "Secondary Email (CC)", "Website", "Phone Number", "Icebreaker"})
 
 	// Writes each lead as a row
 	for _, lead := range processedLeads {
-		var row = []string{lead.CompanyName, lead.Category, lead.FirstName, lead.Email, lead.SecondaryEmail, lead.Website, lead.PhoneNumber, lead.Icebreaker}
+		var row = []string{lead.CompanyName, lead.Query, lead.Category, lead.FirstName, lead.Email, lead.SecondaryEmail, lead.Website, lead.PhoneNumber, lead.Icebreaker}
 		writer.Write(row)
 	}
 
@@ -722,13 +748,21 @@ func splitKeywordsUp(keywordsFileName string) []string {
 	// Scans the file
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
-		line := scanner.Text()
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
 		filename := "temp/" + line + "_" + strconv.Itoa(int(epochTime)) + ".txt"
 		filename = strings.Replace(filename, " ", "_", -1)
 
-		err := os.WriteFile(filename, []byte(line), 0644)
+		formattedLine := line
+		if !strings.Contains(line, "#!#") {
+			formattedLine = fmt.Sprintf("%s #!# %s", line, line)
+		}
+
+		err := os.WriteFile(filename, []byte(formattedLine), 0644)
 		if err != nil {
-			fmt.Println("Failed to create keyword file", filename + ". Recieved error:", err)
+			fmt.Println("Failed to create keyword file", filename+". Recieved error:", err)
 			continue
 		}
 

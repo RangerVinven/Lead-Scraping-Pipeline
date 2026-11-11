@@ -612,6 +612,22 @@ tr.row:hover td { background: var(--bg-hover); }
     white-space: nowrap;
     flex-shrink: 0;
 }
+.query-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #4f46e5;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
 .cat-tag {
     display: inline-flex;
     align-items: center;
@@ -1441,6 +1457,7 @@ function normalizeJob(j) {
     const leads = (j.leads || j.Leads || []).map(l => ({
         id: String(l.id || l.ID || ''),
         company_name: l.company_name || l.CompanyName || '',
+        query: l.query || l.Query || '',
         category: l.category || l.Category || '',
         website: l.website || l.Website || '',
         domain: l.domain || l.Domain || '',
@@ -1791,7 +1808,7 @@ function renderStage(job) {
     <div class="toolbar">
         <div class="search-box">
             <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" placeholder="Search company, category, domain, email, or variant..." value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
+            <input type="search" placeholder="Search company, query, category, email, or variant..." value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
         </div>
         <div class="filters">
             <button class="${activeFilter === 'all' ? 'on' : ''}" onclick="setLeadFilter('all')">All (${leads.length})</button>
@@ -1819,7 +1836,7 @@ function renderStage(job) {
 function filterLeads(leads) {
     const q = searchQuery.toLowerCase().trim();
     return leads.filter(l => {
-        const hit = !q || [l.company_name, l.category, l.domain, l.email, l.secondary_email, l.first_name, l.icebreaker, l.template_variant].some(v => v && v.toLowerCase().includes(q));
+        const hit = !q || [l.company_name, l.query, l.category, l.domain, l.email, l.secondary_email, l.first_name, l.icebreaker, l.template_variant].some(v => v && v.toLowerCase().includes(q));
         if (!hit) return false;
         if (activeFilter === 'emails') return !!l.email;
         if (activeFilter === 'names') return !!l.first_name;
@@ -1840,6 +1857,7 @@ function renderTable(leads) {
                 <div class="letter-head">
                     <div class="letter-head-left">
                         <span class="eyebrow">Personalized Sequence</span>
+                        ${l.query ? `<span class="query-tag" title="Search Query: ${escapeHtml(l.query)}">${escapeHtml(l.query)}</span>` : ''}
                         ${l.category ? `<span class="cat-tag" title="Industry: ${escapeHtml(l.category)}">${escapeHtml(l.category)}</span>` : ''}
                         ${l.template_variant ? `<span class="tag">${escapeHtml(l.template_variant)}</span>` : ''}
                         ${l.secondary_email ? `<span class="cc-tag" title="Secondary / CC-ready email: ${escapeHtml(l.secondary_email)}">CC: ${escapeHtml(l.secondary_email)}</span>` : ''}
@@ -1848,13 +1866,14 @@ function renderTable(leads) {
                 </div>
                 <div class="letter-body">${escapeHtml(l.icebreaker)}</div></div>`
                 : `<div class="muted" style="display:flex;align-items:center;gap:8px;">
-                    <span>No outreach sequence generated for this prospect yet.</span>
+                    <span>No outreach sequence generated yet.</span>
+                    ${l.query ? `<span class="query-tag" title="Search Query">${escapeHtml(l.query)}</span>` : ''}
                     ${l.category ? `<span class="cat-tag" title="Industry">${escapeHtml(l.category)}</span>` : ''}
                     ${l.secondary_email ? `<span class="cc-tag" title="Secondary / CC-ready email">CC: ${escapeHtml(l.secondary_email)}</span>` : ''}
                 </div>`;
             return `<tr class="row" id="row_${l.id}" onclick="toggleDrawer('${l.id}')">
                 <td class="n">${i + 1}</td>
-                <td><div class="co-wrap"><span class="co" title="${escapeHtml(l.company_name)}">${escapeHtml(l.company_name)}</span>${l.category ? `<span class="cat-tag" title="Category: ${escapeHtml(l.category)}">${escapeHtml(l.category)}</span>` : ''}${l.template_variant ? `<span class="tag" title="Split test variant: ${escapeHtml(l.template_variant)}">${escapeHtml(l.template_variant)}</span>` : ''}</div></td>
+                <td><div class="co-wrap"><span class="co" title="${escapeHtml(l.company_name)}">${escapeHtml(l.company_name)}</span>${l.query ? `<span class="query-tag" title="Search Query: ${escapeHtml(l.query)}">${escapeHtml(l.query)}</span>` : (l.category ? `<span class="cat-tag" title="Category: ${escapeHtml(l.category)}">${escapeHtml(l.category)}</span>` : '')}${l.template_variant ? `<span class="tag" title="Split test variant: ${escapeHtml(l.template_variant)}">${escapeHtml(l.template_variant)}</span>` : ''}</div></td>
                 <td class="web">${l.website ? `<a href="${escapeHtml(l.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><span>${escapeHtml(l.domain || l.website)}</span></a>` : dash}</td>
                 <td class="mono">
                     ${l.email ? `<div>${escapeHtml(l.email)}</div>` : dash}
