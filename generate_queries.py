@@ -87,6 +87,12 @@ INDUSTRIES = [
         "description": "Corporate car parks, commuter arrivals, and facilities compliance.",
     },
     {
+        "id": "retail_parks",
+        "name": "Retail Parks & Shopping Centres",
+        "query_patterns": ["retail park", "shopping centre"],
+        "description": "High-footfall customer car parks, retail store deliveries, and public slip-and-fall liability.",
+    },
+    {
         "id": "commercial_property_management",
         "name": "Commercial Property Management & Factors",
         "query_pattern": "commercial property management",
@@ -173,11 +179,13 @@ def generate_queries(output_dir: str = "queries"):
 
     for ind in INDUSTRIES:
         ind_queries = []
-        for town in TOWNS:
-            # Query format: "{industry} in {town}"
-            query = f"{ind['query_pattern']} in {town}"
-            ind_queries.append(query)
-            all_queries.append(query)
+        patterns = ind.get("query_patterns") or [ind.get("query_pattern")]
+        for pat in patterns:
+            for town in TOWNS:
+                # Query format: "{industry} in {town}"
+                query = f"{pat} in {town}"
+                ind_queries.append(query)
+                all_queries.append(query)
 
         filename = f"{ind['id']}.txt"
         file_path = out_path / filename

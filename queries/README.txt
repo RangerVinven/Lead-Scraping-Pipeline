@@ -35,6 +35,9 @@ Files generated per industry:
 • business_parks.txt               - Business Parks & Commercial Offices (8 queries)
   Angle: Corporate car parks, commuter arrivals, and facilities compliance.
 
+• retail_parks.txt                 - Retail Parks & Shopping Centres (16 queries)
+  Angle: High-footfall customer car parks, retail store deliveries, and public slip-and-fall liability.
+
 • commercial_property_management.txt - Commercial Property Management & Factors (8 queries)
   Angle: Gatekeepers who manage dozens of commercial sites & retail parks.
 
@@ -68,4 +71,4 @@ Files generated per industry:
 • forklift_hire.txt                - Forklift & Material Handling Depots (8 queries)
   Angle: Outdoor forklift storage, solid rubber tyre slip risks, and equipment sales.
 
-• all_queries.txt                 - All 168 queries combined.
+• all_queries.txt                 - All 184 queries combined.
