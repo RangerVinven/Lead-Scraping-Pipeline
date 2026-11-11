@@ -114,6 +114,8 @@ CRITICAL TONE & HUMAN FLOW RULES:
 - NEVER copy SEO taglines, awards, or marketing slogans verbatim (e.g. NEVER write "Love Aberdeen's best rated cleaning service" or "Love award-winning solutions").
 - Frame praise naturally: Use "Love how you focus on...", "Love that you guys offer...", "Love how you handle...", or "Noticed your focus on...".
 - Praise an actual operational practice or standout feature from the business's website.
+- NEVER praise legal terms of service, disclaimers, cancellation policies, or refund criteria.
+- NEVER use markdown formatting like bold asterisks (**) in your output.
 - ALWAYS end Paragraph 1 cleanly with: "Wanted to reach out with a quick question for your team."
 - NEVER guess, invent, or mention what we are selling, offering, or partnering on. Do NOT mention special packages, products, joint ventures, or pretend to be a customer/student/pupil.
 - The examples below are ONLY illustrative patterns. Do NOT copy their specific subjects unless this specific business actually provides them. Ground your praise strictly in this business's real services.
@@ -297,9 +299,13 @@ func AssembleIcebreakerWithTemplate(name string, p1 string, p2 string, legacy st
 	return cleanName, greeting + "\n\n" + p1Clean
 }
 
-// SanitizeIcebreaker strips unwanted sign-offs and closing CTAs
+// SanitizeIcebreaker strips unwanted sign-offs, closing CTAs, and markdown formatting
 func SanitizeIcebreaker(raw string) string {
 	cleaned := strings.TrimSpace(raw)
+	// Strip markdown bold/italics asterisks (e.g. **7 days a week** -> 7 days a week)
+	cleaned = strings.ReplaceAll(cleaned, "**", "")
+	cleaned = strings.ReplaceAll(cleaned, "*", "")
+
 	lines := strings.Split(cleaned, "\n")
 	var kept []string
 	for _, line := range lines {

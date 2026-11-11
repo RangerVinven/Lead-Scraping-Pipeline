@@ -64,6 +64,10 @@ func main() {
 			if normSite == "" || seenWebsites[normSite] {
 				continue
 			}
+			emailLower := strings.ToLower(l.Email)
+			if strings.Contains(normSite, "webd.pl") || strings.Contains(normSite, "sedo") || strings.Contains(emailLower, "diversity@") {
+				continue
+			}
 			if strings.TrimSpace(l.Email) != "" && len(l.MarkdownPages) > 0 {
 				seenWebsites[normSite] = true
 				allValidLeads = append(allValidLeads, l)

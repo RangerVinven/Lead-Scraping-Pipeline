@@ -89,6 +89,11 @@ func hasValidWebsite(websiteLink string) bool {
 		"tripadvisor.com", "tripadvisor.co.uk", "booking.com", "expedia.co.uk",
 		"zomato.com", "just-eat.co.uk", "deliveroo.co.uk", "ubereats.com",
 		"opentable.co.uk",
+
+		// Domain Parking & Registrar Placeholders
+		"webd.pl", "sedoparking.com", "sedo.com", "bodis.com", "dan.com",
+		"godaddy.com/park", "domainmarket.com", "afternic.com", "hugedomains.com",
+		"parkingcrew.net", "parklogic.com",
 	}
 
 	
