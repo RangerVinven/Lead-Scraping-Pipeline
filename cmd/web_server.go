@@ -59,10 +59,12 @@ const (
 type WebLead struct {
 	ID              string   `json:"id"`
 	CompanyName     string   `json:"company_name"`
+	Category        string   `json:"category,omitempty"`
 	Website         string   `json:"website"`
 	Domain          string   `json:"domain"`
 	Phone           string   `json:"phone"`
 	Email           string   `json:"email"`
+	SecondaryEmail  string   `json:"secondary_email,omitempty"`
 	AllEmails       []string `json:"all_emails"`
 	FirstName       string   `json:"first_name"`
 	Icebreaker      string   `json:"icebreaker"`
@@ -467,27 +469,33 @@ type TestTemplateResponse struct {
 
 var demoTestLeads = []WebLead{
 	{
-		CompanyName: "Grampian Roofing Specialists",
-		Website:     "https://grampianroofing.co.uk",
-		Email:       "callum@grampianroofing.co.uk",
+		CompanyName:    "Grampian Roofing Specialists",
+		Category:       "Roofing contractor",
+		Website:        "https://grampianroofing.co.uk",
+		Email:          "callum@grampianroofing.co.uk",
+		SecondaryEmail: "office@grampianroofing.co.uk",
 		MarkdownPages: []string{
 			"# Grampian Roofing Specialists Aberdeen\nHigh-quality slate roofing, chimney repairs, and flat roof rubber membrane installations across Aberdeen and Aberdeenshire.\n- 15-year insurance-backed guarantee on all re-roofs.\n- Free 4K drone roof inspection surveys before every quote.\n- 24/7 emergency storm damage and leak repair response.",
 			"# About Us - Grampian Roofing\nFounded by Master Slater Callum Fraser, Grampian Roofing has served North East Scotland for over 18 years. We are an NFRC heritage-approved contractor dedicated to preserving traditional granite properties. We never charge callout fees.",
 		},
 	},
 	{
-		CompanyName: "Aberdeen Premier Driving Academy",
-		Website:     "https://aberdeenpremierdriving.co.uk",
-		Email:       "stuart@aberdeenpremierdriving.co.uk",
+		CompanyName:    "Aberdeen Premier Driving Academy",
+		Category:       "Driving school",
+		Website:        "https://aberdeenpremierdriving.co.uk",
+		Email:          "stuart@aberdeenpremierdriving.co.uk",
+		SecondaryEmail: "admin@aberdeenpremierdriving.co.uk",
 		MarkdownPages: []string{
 			"# Aberdeen Premier Driving Academy\nPatient and professional driving instruction in Aberdeen City and suburbs.\n- Dual-controlled hybrid training vehicles with built-in telemetry.\n- Calm teaching methods for nervous or first-time pupils.\n- 84% first-time practical test pass rate.",
 			"# Meet Your Instructor\nHead instructor Stuart Reid has been DVSA certified for 12 years. We provide free access to Theory Test Pro for all registered students.",
 		},
 	},
 	{
-		CompanyName: "Silver City Chartered Accountants",
-		Website:     "https://silvercityaccountants.co.uk",
-		Email:       "fiona@silvercityaccountants.co.uk",
+		CompanyName:    "Silver City Chartered Accountants",
+		Category:       "Chartered accountant",
+		Website:        "https://silvercityaccountants.co.uk",
+		Email:          "fiona@silvercityaccountants.co.uk",
+		SecondaryEmail: "enquiries@silvercityaccountants.co.uk",
 		MarkdownPages: []string{
 			"# Silver City Accountants Aberdeen\nProactive tax planning, payroll, and cloud bookkeeping for independent Scottish businesses.\n- Fixed monthly transparent fee structure with zero surprise bills.\n- Platinum certified Xero and QuickBooks advisors.\n- Same-day response guarantee for client queries.",
 			"# Leadership\nManaging partner Fiona MacLeod leads a dedicated team of 8 CPAs supporting local trade and engineering contractors.",
@@ -915,12 +923,23 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/csv")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"leads_%s.csv\"", job.ID))
 		writer := csv.NewWriter(w)
-		_ = writer.Write([]string{"Company Name", "First Name", "Email", "Website", "Phone Number", "Icebreaker", "Template Variant", "Pages Scraped", "Stage"})
+		_ = writer.Write([]string{"Company Name", "Category", "First Name", "Email", "Secondary Email (CC)", "Website", "Phone Number", "Icebreaker", "Template Variant", "Pages Scraped", "Stage"})
 		for _, l := range job.Leads {
+			secEmail := l.SecondaryEmail
+			if secEmail == "" && len(l.AllEmails) > 1 {
+				for _, em := range l.AllEmails {
+					if !strings.EqualFold(em, l.Email) {
+						secEmail = em
+						break
+					}
+				}
+			}
 			_ = writer.Write([]string{
 				l.CompanyName,
+				l.Category,
 				l.FirstName,
 				l.Email,
+				secEmail,
 				l.Website,
 				l.Phone,
 				l.Icebreaker,
@@ -1027,6 +1046,18 @@ func handleJobDetails(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Default: GET job details
+	job.mu.Lock()
+	for idx := range job.Leads {
+		if job.Leads[idx].SecondaryEmail == "" && len(job.Leads[idx].AllEmails) > 1 {
+			for _, em := range job.Leads[idx].AllEmails {
+				if !strings.EqualFold(em, job.Leads[idx].Email) {
+					job.Leads[idx].SecondaryEmail = em
+					break
+				}
+			}
+		}
+	}
+	job.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(job)
 }
@@ -1090,9 +1121,16 @@ func handleCombineJobs(w http.ResponseWriter, r *http.Request) {
 				seenDomains[norm] = &leadCopy
 			} else {
 				// Merge best data: if incoming has email or icebreaker, prefer it
+				if existing.Category == "" && l.Category != "" {
+					existing.Category = l.Category
+				}
 				if existing.Email == "" && l.Email != "" {
 					existing.Email = l.Email
 					existing.AllEmails = l.AllEmails
+					existing.SecondaryEmail = l.SecondaryEmail
+				}
+				if existing.SecondaryEmail == "" && l.SecondaryEmail != "" {
+					existing.SecondaryEmail = l.SecondaryEmail
 				}
 				if existing.FirstName == "" && l.FirstName != "" {
 					existing.FirstName = l.FirstName
@@ -1542,6 +1580,7 @@ func executeJob(job *Job, targetStage JobStage) {
 			job.Leads = append(job.Leads, WebLead{
 				ID:          fmt.Sprintf("%s_%d", job.ID, idx+1),
 				CompanyName: cl.CompanyName,
+				Category:    cl.Category,
 				Website:     cl.Website,
 				Domain:      utils.NormalizeDomain(cl.Website),
 				Phone:       cl.PhoneNumber,
@@ -1593,6 +1632,12 @@ func executeJob(job *Job, targetStage JobStage) {
 				if len(emails) > 0 {
 					l.AllEmails = emails
 					l.Email = getBestEmail(emails, l.Website, l.CompanyName)
+					for _, em := range emails {
+						if !strings.EqualFold(em, l.Email) {
+							l.SecondaryEmail = em
+							break
+						}
+					}
 				}
 				l.Stage = StageWeb
 			}(i)

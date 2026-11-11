@@ -9,12 +9,14 @@ import (
 )
 
 type Lead struct {
-	CompanyName string
-	FirstName string
-	Email string
-	Website string
-	PhoneNumber string
-	Icebreaker string
+	CompanyName    string
+	FirstName      string
+	Email          string
+	SecondaryEmail string
+	Website        string
+	PhoneNumber    string
+	Icebreaker     string
+	Category       string
 }
 
 func ReadCSV(fileName string) []Lead {
@@ -38,17 +40,30 @@ func ReadCSV(fileName string) []Lead {
 	return slices.Delete(leads, 0, 1) // Deletes the header
 }
 
-// Gets the company's name, phone number, and website (only returns results with websites)
+// Gets the company's name, category, phone number, and website (only returns results with websites)
 func getRequiredColumns(scraperResults [][]string) []Lead {
 	var leads []Lead
 
 	// Loops over the scraperResults (from the csv file)
 	for _, lead := range scraperResults {
-		if hasValidWebsite(lead[7]) {
+		if len(lead) > 7 && hasValidWebsite(lead[7]) {
+			category := ""
+			if len(lead) > 3 {
+				category = strings.TrimSpace(lead[3])
+			}
+			phone := ""
+			if len(lead) > 8 {
+				phone = lead[8]
+			}
+			company := ""
+			if len(lead) > 2 {
+				company = lead[2]
+			}
 			leads = append(leads, Lead{
-				CompanyName: lead[2],
-				PhoneNumber: lead[8],
-				Website: lead[7],
+				CompanyName: company,
+				Category:    category,
+				PhoneNumber: phone,
+				Website:     lead[7],
 			})
 		}
 	}

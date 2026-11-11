@@ -252,6 +252,12 @@ func main() {
 				emails, markdown, err := getEmailsAndMarkdown(l.Website, httpClient)
 				if len(emails) > 0 {
 					l.Email = getBestEmail(emails, l.Website, l.CompanyName)
+					for _, em := range emails {
+						if !strings.EqualFold(em, l.Email) {
+							l.SecondaryEmail = em
+							break
+						}
+					}
 				}
 				scrapedJobs <- ScrapedJob{
 					Lead:           l,
@@ -326,6 +332,12 @@ func processLead(lead utils.Lead, seenLeadsWebsites *SafeSeenLeadsWebsites, clie
 
 	fmt.Println("Got the emails and markdown for", lead.CompanyName)
 	lead.Email = getBestEmail(emails, lead.Website, lead.CompanyName)
+	for _, em := range emails {
+		if !strings.EqualFold(em, lead.Email) {
+			lead.SecondaryEmail = em
+			break
+		}
+	}
 
 	println("Generating icebreaker for", lead.CompanyName)
 	firstName, icebreaker := utils.GenerateIcebreakerCondensed(markdown, lead.Email, lead.CompanyName)
@@ -680,11 +692,11 @@ func saveToCSVFile(processedLeads []utils.Lead, outputFileName string) error {
 	defer writer.Flush()
 
 	// Writes the headers
-	writer.Write([]string{"Company Name", "First Name", "Email", "Website", "Phone Number", "Icebreaker"})
+	writer.Write([]string{"Company Name", "Category", "First Name", "Email", "Secondary Email (CC)", "Website", "Phone Number", "Icebreaker"})
 
 	// Writes each lead as a row
 	for _, lead := range processedLeads {
-		var row = []string{lead.CompanyName, lead.FirstName, lead.Email, lead.Website, lead.PhoneNumber, lead.Icebreaker}
+		var row = []string{lead.CompanyName, lead.Category, lead.FirstName, lead.Email, lead.SecondaryEmail, lead.Website, lead.PhoneNumber, lead.Icebreaker}
 		writer.Write(row)
 	}
 
