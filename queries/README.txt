@@ -1,0 +1,53 @@
+WINTER GRITTING CAMPAIGN QUERIES
+================================
+
+Locations covered (8): Peterborough, Holbeach, Spalding, Wisbech, King's Lynn, Boston, Bourne, Oakham
+
+Files generated per industry:
+-----------------------------
+• care_homes.txt                   - Care Homes & Assisted Living (8 queries)
+  Angle: High duty of care for elderly/vulnerable residents and visitors.
+
+• day_nurseries.txt                - Day Nurseries & Early Years (8 queries)
+  Angle: 7:30 AM drop-offs; parent & child slip/fall liability.
+
+• private_schools.txt              - Private & Independent Schools (8 queries)
+  Angle: Large campus grounds, drop-off roads, and pedestrian safety.
+
+• car_dealerships.txt              - Car Dealerships & Showrooms (8 queries)
+  Angle: Massive outdoor forecourts, vehicle movement, and customer footfall.
+
+• haulage_companies.txt            - Haulage & Transport Depots (8 queries)
+  Angle: 40-tonne HGVs, icy loading ramps, and 24/7 delivery schedules.
+
+• logistics_companies.txt          - Logistics & Distribution Warehouses (8 queries)
+  Angle: Courier dispatch, yard traction, and shift worker safety.
+
+• food_processing.txt              - Food Processing & Packhouses (8 queries)
+  Angle: Major regional industry; 24/7 factory shift turnarounds & loading bays.
+
+• industrial_estates.txt           - Industrial Estates (8 queries)
+  Angle: Multi-unit commercial developments with shared access roads.
+
+• builders_merchants.txt           - Builders Merchants & Trade Counters (8 queries)
+  Angle: Early morning 6:30 AM trades vans, yard loading, and heavy flatbeds.
+
+• business_parks.txt               - Business Parks & Commercial Offices (8 queries)
+  Angle: Corporate car parks, commuter arrivals, and facilities compliance.
+
+• commercial_property_management.txt - Commercial Property Management & Factors (8 queries)
+  Angle: Gatekeepers who manage dozens of commercial sites & retail parks.
+
+• medical_centres.txt              - Medical & Health Centres (8 queries)
+  Angle: Injured, sick, and mobility-impaired patients entering premises.
+
+• dental_practices.txt             - Dental Practices (8 queries)
+  Angle: Private practices with customer parking & morning appointments.
+
+• hotels.txt                       - Hotels & Country Clubs (8 queries)
+  Angle: 24/7 guest check-ins, early delivery trucks, and high expectations.
+
+• gyms.txt                         - Gyms & 24/7 Fitness Centres (8 queries)
+  Angle: Peak footfall starts at 5:30 AM in dark, freezing conditions.
+
+• all_queries.txt                 - All 120 queries combined.

@@ -49,16 +49,21 @@ func GetLLMClient() (openai.Client, string) {
 	return client, model
 }
 
-const DefaultIcebreakerTemplate = `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.
-Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`
+// BACKUP: Original 2-paragraph template (Website Conversion Audit):
+// const DefaultIcebreakerTemplate = `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.
+// Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`
 
-const DefaultIcebreakerExamples = `Example 1 (Artisan Bakery):
-- BAD (Stiff / Marketing copy): "Love London's best rated artisan bakery—also a fan of fresh, organic, handcrafted pastries."
-- GOOD (Natural / Human): "Love that you guys mill your own heritage grains on-site—also a fan of how straightforward your weekend collection orders are."
+// Paragraph 1 ONLY: Focuses purely on personalized praise / operational hook.
+// Pitch and call-to-action continuation are handled consistently in Instantly campaigns.
+const DefaultIcebreakerTemplate = `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. Wanted to reach out with a quick question for your team.`
 
-Example 2 (Mobile Pet Care):
-- BAD (Stiff / Marketing copy): "Love top-rated mobile pet care services—also a fan of certified, gentle and experienced groomers."
-- GOOD (Natural / Human): "Love how you bring the full grooming van right to the client's driveway—also a fan of your calm handling approach with nervous rescues."`
+const DefaultIcebreakerExamples = `Example 1 (Local Service / Trade):
+- BAD (Stiff / Corporate): "Love Aberdeen's best rated service—also a fan of award-winning solutions."
+- GOOD (Natural / Human): "Love that you guys do free drone roof inspections before quoting—also a fan of your 15-year guarantee on slate repairs. Wanted to reach out with a quick question for your team."
+
+Example 2 (Commercial Business):
+- BAD (Stiff / Corporate): "Love top-rated facilities and customer satisfaction."
+- GOOD (Natural / Human): "Love how straightforward your online booking and live tracking is—also a fan of your transparent fixed-fee structure. Wanted to reach out with a quick question for your team."`
 
 // GenerateIcebreakerCondensed performs single-call condensed inference with Qwen 2.5 7B using the default template and default examples.
 func GenerateIcebreakerCondensed(markdownPages []string, email string, companyName string) (string, string) {
@@ -109,6 +114,8 @@ CRITICAL TONE & HUMAN FLOW RULES:
 - NEVER copy SEO taglines, awards, or marketing slogans verbatim (e.g. NEVER write "Love Aberdeen's best rated cleaning service" or "Love award-winning solutions").
 - Frame praise naturally: Use "Love how you focus on...", "Love that you guys offer...", "Love how you handle...", or "Noticed your focus on...".
 - Praise an actual operational practice or standout feature from the business's website.
+- ALWAYS end Paragraph 1 cleanly with: "Wanted to reach out with a quick question for your team."
+- NEVER guess, invent, or mention what we are selling, offering, or partnering on. Do NOT mention special packages, products, joint ventures, or pretend to be a customer/student/pupil.
 - The examples below are ONLY illustrative patterns. Do NOT copy their specific subjects unless this specific business actually provides them. Ground your praise strictly in this business's real services.
 
 EXAMPLES OF WHAT WE ARE AFTER:
@@ -123,9 +130,15 @@ Name Extraction Rules:
 Return your response strictly in JSON format:
 {
   "firstName": "Name or Unknown",
+  "paragraph1": "First paragraph of the outreach following the template..."
+}
+/* BACKUP: Original 2-paragraph JSON response format:
+{
+  "firstName": "Name or Unknown",
   "paragraph1": "First paragraph of the outreach following the template...",
   "paragraph2": "Second paragraph of the outreach following the template (if applicable)..."
-}`, email, companyName, templateToUse, examplesToUse)
+}
+*/`, email, companyName, templateToUse, examplesToUse)
 
 	client, model := GetLLMClient()
 	chatCompletion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
@@ -209,6 +222,12 @@ func AssembleIcebreakerWithTemplate(name string, p1 string, p2 string, legacy st
 	p1Clean := SanitizeIcebreaker(p1)
 	p2Clean := SanitizeIcebreaker(p2)
 
+	// Normalize curly apostrophes for robust pattern matching
+	p1Clean = strings.ReplaceAll(p1Clean, "’", "'")
+	p1Clean = strings.ReplaceAll(p1Clean, "‘", "'")
+	p2Clean = strings.ReplaceAll(p2Clean, "’", "'")
+	p2Clean = strings.ReplaceAll(p2Clean, "‘", "'")
+
 	// Clean out any accidental greeting line from paragraph1 if the model included it
 	lines1 := strings.Split(p1Clean, "\n")
 	var keptLines []string
@@ -224,19 +243,32 @@ func AssembleIcebreakerWithTemplate(name string, p1 string, p2 string, legacy st
 	// Safeguard against prompt example hallucination leaks
 	lowerP1 := strings.ToLower(p1Clean)
 	if strings.Contains(lowerP1, "single-origin farms") || strings.Contains(lowerP1, "heritage grains") ||
-		strings.Contains(lowerP1, "grooming van right to the client") || strings.Contains(lowerP1, "precision bike fitting") {
+		strings.Contains(lowerP1, "grooming van") || strings.Contains(lowerP1, "precision bike fitting") ||
+		strings.Contains(lowerP1, "to the client's doorstep") || strings.Contains(lowerP1, "to the client doorstep") {
 		p1Clean = "Love how dedicated you are to delivering quality service—also a fan of your straightforward customer experience. I was wondering if you'd be interested in something."
 	}
 
+	// Normalize any product-guessing variations back to canonical "interested in something."
+	lowerP1 = strings.ToLower(p1Clean)
+	if idx := strings.Index(lowerP1, "wondering if you'd be interested in "); idx != -1 {
+		p1Clean = p1Clean[:idx] + "wondering if you'd be interested in something."
+	} else if idx := strings.Index(lowerP1, "wondering if you would be interested in "); idx != -1 {
+		p1Clean = p1Clean[:idx] + "wondering if you'd be interested in something."
+	}
+
 	if !isCustom {
-		// Ensure pitch transition is present in paragraph 1
-		if p1Clean != "" &&
-			!strings.Contains(strings.ToLower(p1Clean), "wondering if you'd be interested") &&
-			!strings.Contains(strings.ToLower(p1Clean), "wondering if you would be interested") {
+		// Ensure pitch transition is cleanly present in paragraph 1 without duplicates
+		lowerP1 = strings.ToLower(p1Clean)
+		hasTransition := strings.Contains(lowerP1, "wondering if you'd be interested") ||
+			strings.Contains(lowerP1, "wondering if you would be interested") ||
+			strings.Contains(lowerP1, "quick question") ||
+			strings.Contains(lowerP1, "wanted to reach out")
+
+		if !hasTransition && p1Clean != "" {
 			p1Clean = strings.TrimRight(p1Clean, " .!?,") + ". I was wondering if you'd be interested in something."
 		}
 
-		// Ensure paragraph 2 strictly terminates at canonical sentence
+		// Ensure paragraph 2 strictly terminates at canonical sentence (if paragraph 2 is used)
 		targetEnd := "stopping it from turning some visitors into customers."
 		if idx := strings.Index(strings.ToLower(p2Clean), targetEnd); idx != -1 {
 			p2Clean = p2Clean[:idx+len(targetEnd)]
