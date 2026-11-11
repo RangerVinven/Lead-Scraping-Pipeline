@@ -4,7 +4,6 @@ import (
 	"encoding/csv"
 	"log"
 	"os"
-	"slices"
 	"strings"
 )
 
@@ -23,30 +22,30 @@ type Lead struct {
 func ReadCSV(fileName string) []Lead {
 	scraperOutput, err := os.Open(fileName)
 	if err != nil {
-		log.Fatal("Couldn't read the output.csv file. Recieved error: %w", err)
+		log.Printf("Couldn't read the output CSV file (%s): %v\n", fileName, err)
+		return nil
 	}
 	defer scraperOutput.Close()
 
 	csvReader := csv.NewReader(scraperOutput)
 	records, err := csvReader.ReadAll()
 	if err != nil {
-		log.Fatal("Couldn't parse the output.csv file. Recieved error: %w", err)
+		log.Printf("Couldn't parse the output CSV file (%s): %v\n", fileName, err)
+		return nil
 	}
 
-	leads := getRequiredColumns(records)
-	if len(leads) == 0 {
-		return leads
-	}
-	
-	return slices.Delete(leads, 0, 1) // Deletes the header
+	return getRequiredColumns(records)
 }
 
 // Gets the company's name, query, category, phone number, and website (only returns results with websites)
 func getRequiredColumns(scraperResults [][]string) []Lead {
 	var leads []Lead
 
-	// Loops over the scraperResults (from the csv file)
-	for _, lead := range scraperResults {
+	// Loops over the scraperResults (from the csv file), skipping index 0 (header)
+	for i, lead := range scraperResults {
+		if i == 0 {
+			continue
+		}
 		if len(lead) > 7 && hasValidWebsite(lead[7]) {
 			query := ""
 			if len(lead) > 0 {
@@ -99,7 +98,8 @@ func isUUID(s string) bool {
 }
 
 func hasValidWebsite(websiteLink string) bool {
-	if websiteLink == "{}" {
+	websiteLink = strings.TrimSpace(websiteLink)
+	if websiteLink == "" || websiteLink == "{}" {
 		return false
 	}
 

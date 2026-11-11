@@ -14,7 +14,7 @@ const (
 	DefaultHomeserverUser = "daniel"
 	DefaultHomeserverHost = "192.168.1.124"
 	DefaultDockerImage    = "gosom/google-maps-scraper:latest"
-	DefaultConnectTimeout = "4" // 4 seconds
+	DefaultConnectTimeout = "15" // 15 seconds
 )
 
 // GetAntigravitySSHKey finds the SSH key with "antigravity" in its name in ~/.ssh
@@ -52,7 +52,7 @@ func CheckHomeserverHealth(user, host string) error {
 		"-o", "BatchMode=yes",
 		"-o", "StrictHostKeyChecking=accept-new",
 		target,
-		"(docker info >/dev/null 2>&1 && docker run --rm alpine true >/dev/null 2>&1) || test -x \"$HOME/.local/share/lead-scraper/google-maps-scraper\"",
+		"(docker info >/dev/null 2>&1 && docker ps >/dev/null 2>&1) || test -x \"$HOME/.local/share/lead-scraper/google-maps-scraper\"",
 	)
 
 	out, err := cmd.CombinedOutput()
@@ -104,12 +104,12 @@ func RunRemoteDockerMapsScraper(user, host, localQueryFile, localOutputFile stri
 
 	// Use Docker if container creation works; otherwise automatically fall back to the extracted native binary on the homeserver
 	remoteCommand := fmt.Sprintf(
-		"if docker run --rm alpine true >/dev/null 2>&1; then "+
-			"docker run --rm -v %s:/data %s -input /data/queries.txt -results /data/results.csv -c 10 -exit-on-inactivity 1m; "+
+		"if docker ps >/dev/null 2>&1; then "+
+			"docker run --rm -v %s:/data %s -input /data/queries.txt -results /data/results.csv -c 10 -exit-on-inactivity 5m; "+
 			"else "+
 			"PLAYWRIGHT_BROWSERS_PATH=\"$HOME/.local/share/lead-scraper/browsers\" "+
 			"PLAYWRIGHT_DRIVER_PATH=\"$HOME/.local/share/lead-scraper/ms-playwright-go\" "+
-			"\"$HOME/.local/share/lead-scraper/google-maps-scraper\" -input %s -results %s -c 10 -exit-on-inactivity 1m; "+
+			"\"$HOME/.local/share/lead-scraper/google-maps-scraper\" -input %s -results %s -c 10 -exit-on-inactivity 5m; "+
 			"fi",
 		remoteDir, DefaultDockerImage, remoteQueryFile, remoteOutputFile,
 	)
