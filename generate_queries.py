@@ -116,6 +116,42 @@ INDUSTRIES = [
         "query_pattern": "gyms",
         "description": "Peak footfall starts at 5:30 AM in dark, freezing conditions.",
     },
+    {
+        "id": "funeral_directors",
+        "name": "Funeral Directors & Memorial Services",
+        "query_pattern": "funeral directors",
+        "description": "High duty of care for elderly/grieving mourners; zero tolerance for icy pathways.",
+    },
+    {
+        "id": "plant_hire",
+        "name": "Plant Hire & Tool Hire Depots",
+        "query_pattern": "plant hire",
+        "description": "Heavy machinery, low-loader trailer ramps, and 6:30 AM dispatch safety.",
+    },
+    {
+        "id": "agricultural_machinery",
+        "name": "Agricultural Machinery Dealerships",
+        "query_pattern": "agricultural machinery",
+        "description": "Massive tractor and implement display forecourts, workshop bays, and farm traffic.",
+    },
+    {
+        "id": "commercial_vehicle_repairs",
+        "name": "Commercial Vehicle & HGV Garages",
+        "query_pattern": "commercial vehicle repairs",
+        "description": "44t lorry maneuvers, icy wash-bay runoff sheets, and inspection pit approaches.",
+    },
+    {
+        "id": "skip_hire",
+        "name": "Skip Hire & Waste Transfer Yards",
+        "query_pattern": "skip hire",
+        "description": "32t tipper fleets, weighbridge frost hazards, and early morning skip deliveries.",
+    },
+    {
+        "id": "forklift_hire",
+        "name": "Forklift & Material Handling Depots",
+        "query_pattern": "forklift hire",
+        "description": "Outdoor forklift storage, solid rubber tyre slip risks, and equipment sales.",
+    },
 ]
 
 

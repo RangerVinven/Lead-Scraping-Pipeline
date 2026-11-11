@@ -50,4 +50,22 @@ Files generated per industry:
 • gyms.txt                         - Gyms & 24/7 Fitness Centres (8 queries)
   Angle: Peak footfall starts at 5:30 AM in dark, freezing conditions.
 
-• all_queries.txt                 - All 120 queries combined.
+• funeral_directors.txt            - Funeral Directors & Memorial Services (8 queries)
+  Angle: High duty of care for elderly/grieving mourners; zero tolerance for icy pathways.
+
+• plant_hire.txt                   - Plant Hire & Tool Hire Depots (8 queries)
+  Angle: Heavy machinery, low-loader trailer ramps, and 6:30 AM dispatch safety.
+
+• agricultural_machinery.txt       - Agricultural Machinery Dealerships (8 queries)
+  Angle: Massive tractor and implement display forecourts, workshop bays, and farm traffic.
+
+• commercial_vehicle_repairs.txt   - Commercial Vehicle & HGV Garages (8 queries)
+  Angle: 44t lorry maneuvers, icy wash-bay runoff sheets, and inspection pit approaches.
+
+• skip_hire.txt                    - Skip Hire & Waste Transfer Yards (8 queries)
+  Angle: 32t tipper fleets, weighbridge frost hazards, and early morning skip deliveries.
+
+• forklift_hire.txt                - Forklift & Material Handling Depots (8 queries)
+  Angle: Outdoor forklift storage, solid rubber tyre slip risks, and equipment sales.
+
+• all_queries.txt                 - All 168 queries combined.
