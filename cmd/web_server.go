@@ -168,7 +168,7 @@ func (s *JobStore) Save(job *Job) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	job.UpdatedAt = time.Now()
-	data, err := json.MarshalIndent(job, "", "  ")
+	data, err := json.Marshal(job)
 	if err != nil {
 		return err
 	}
@@ -1625,10 +1625,10 @@ func executeJob(job *Job, targetStage JobStage) {
 	// STAGE 2: WEBSITE PRE-SCRAPING & EMAIL DISCOVERY
 	// ----------------------------------------------------
 	if job.CurrentStage == StageMaps || (job.CurrentStage == StageWeb && targetStage == StageAI) {
-		job.AppendLog(fmt.Sprintf("▶ Starting Stage 2: Web Pre-Scraping for %d leads (10 concurrent workers)...", len(job.Leads)))
+		job.AppendLog(fmt.Sprintf("▶ Starting Stage 2: Web Pre-Scraping for %d leads (25 concurrent workers)...", len(job.Leads)))
 
 		httpClient := &http.Client{Timeout: 10 * time.Second}
-		sem := make(chan struct{}, 10)
+		sem := make(chan struct{}, 25)
 		var wg sync.WaitGroup
 
 		leadsToScrape := job.Leads
@@ -1711,6 +1711,9 @@ func executeJob(job *Job, targetStage JobStage) {
 			if len(l.MarkdownPages) == 0 {
 				continue
 			}
+			if strings.TrimSpace(l.Email) == "" {
+				continue // Skip leads without an email address for outreach generation
+			}
 
 			// Template selection: Single vs Multivariate Split Test
 			var templateToUse string
@@ -1739,7 +1742,9 @@ func executeJob(job *Job, targetStage JobStage) {
 			l.TemplateVariant = variantTag
 			l.Stage = StageAI
 
-			_ = globalStore.Save(job)
+			if (idx+1)%10 == 0 || idx == len(job.Leads)-1 {
+				_ = globalStore.Save(job)
+			}
 		}
 
 		job.CurrentStage = StageAI
