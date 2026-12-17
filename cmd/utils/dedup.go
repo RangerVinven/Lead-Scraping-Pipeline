@@ -69,7 +69,40 @@ func LoadHistoryDomains(filePath string) (map[string]bool, error) {
 	return domains, nil
 }
 
-// DeduplicateLeads filters out leads that match existing historical domains or duplicates within the current run
+// BlockedClientDomains contains existing client domains to always exclude from scraping and icebreakers.
+var BlockedClientDomains = map[string]bool{
+	"gariochfishbar.com":            true,
+	"canopyworksarb.co.uk":          true,
+	"rwlandscaping.co.uk":           true,
+	"harthillhospitality.com":       true,
+	"inveruriewestchurch.org":       true,
+	"eyeconicbeautybyanya.co.uk":    true,
+	"inveruriecommunitycouncil.org": true,
+}
+
+// IsBlockedDomain checks if a URL matches any blocked client domain regardless of scheme (http/https), www, path, or case.
+func IsBlockedDomain(rawURL string) bool {
+	raw := strings.TrimSpace(rawURL)
+	if raw == "" || raw == "{}" {
+		return false
+	}
+
+	norm := NormalizeDomain(raw)
+	if norm != "" && BlockedClientDomains[norm] {
+		return true
+	}
+
+	lowerRaw := strings.ToLower(raw)
+	for blocked := range BlockedClientDomains {
+		if strings.Contains(lowerRaw, blocked) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// DeduplicateLeads filters out leads that match existing historical domains, blocked client domains, or duplicates within the current run
 func DeduplicateLeads(leads []Lead, historyDomains map[string]bool) ([]Lead, int) {
 	seen := make(map[string]bool)
 	if historyDomains != nil {
@@ -82,6 +115,11 @@ func DeduplicateLeads(leads []Lead, historyDomains map[string]bool) ([]Lead, int
 	duplicatesCount := 0
 
 	for _, lead := range leads {
+		if IsBlockedDomain(lead.Website) {
+			duplicatesCount++
+			continue
+		}
+
 		domain := NormalizeDomain(lead.Website)
 		if domain == "" {
 			continue

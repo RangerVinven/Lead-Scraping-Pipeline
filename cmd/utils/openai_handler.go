@@ -55,15 +55,15 @@ func GetLLMClient() (openai.Client, string) {
 
 // Paragraph 1 ONLY: Focuses purely on personalized praise / operational hook.
 // Pitch and call-to-action continuation are handled consistently in Instantly campaigns.
-const DefaultIcebreakerTemplate = `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. Wanted to reach out with a quick question for your team.`
+const DefaultIcebreakerTemplate = `Paragraph 1: {Love/Noticed} {conversational praise of service} - also a fan of {specific detail}. Wanted to reach out with a quick question.`
 
 const DefaultIcebreakerExamples = `Example 1 (Local Service / Trade):
-- BAD (Stiff / Corporate): "Love Aberdeen's best rated service—also a fan of award-winning solutions."
-- GOOD (Natural / Human): "Love that you guys do free drone roof inspections before quoting—also a fan of your 15-year guarantee on slate repairs. Wanted to reach out with a quick question for your team."
+- BAD (Stiff / Corporate): "Love Aberdeen's best rated service - also a fan of award-winning solutions."
+- GOOD (Natural / Human): "Love that you guys do free drone roof inspections before quoting - also a fan of your 15-year guarantee on slate repairs. Wanted to reach out with a quick question."
 
 Example 2 (Commercial Business):
 - BAD (Stiff / Corporate): "Love top-rated facilities and customer satisfaction."
-- GOOD (Natural / Human): "Love how straightforward your online booking and live tracking is—also a fan of your transparent fixed-fee structure. Wanted to reach out with a quick question for your team."`
+- GOOD (Natural / Human): "Love how straightforward your online booking and live tracking is - also a fan of your transparent fixed-fee structure. Wanted to reach out with a quick question."`
 
 // GenerateIcebreakerCondensed performs single-call condensed inference with Qwen 2.5 7B using the default template and default examples.
 func GenerateIcebreakerCondensed(markdownPages []string, email string, companyName string) (string, string) {
@@ -116,7 +116,7 @@ CRITICAL TONE & HUMAN FLOW RULES:
 - Praise an actual operational practice or standout feature from the business's website.
 - NEVER praise legal terms of service, disclaimers, cancellation policies, or refund criteria.
 - NEVER use markdown formatting like bold asterisks (**) in your output.
-- ALWAYS end Paragraph 1 cleanly with: "Wanted to reach out with a quick question for your team."
+- ALWAYS end Paragraph 1 cleanly with: "Wanted to reach out with a quick question."
 - NEVER guess, invent, or mention what we are selling, offering, or partnering on. Do NOT mention special packages, products, joint ventures, or pretend to be a customer/student/pupil.
 - The examples below are ONLY illustrative patterns. Do NOT copy their specific subjects unless this specific business actually provides them. Ground your praise strictly in this business's real services.
 
@@ -247,7 +247,7 @@ func AssembleIcebreakerWithTemplate(name string, p1 string, p2 string, legacy st
 	if strings.Contains(lowerP1, "single-origin farms") || strings.Contains(lowerP1, "heritage grains") ||
 		strings.Contains(lowerP1, "grooming van") || strings.Contains(lowerP1, "precision bike fitting") ||
 		strings.Contains(lowerP1, "to the client's doorstep") || strings.Contains(lowerP1, "to the client doorstep") {
-		p1Clean = "Love how dedicated you are to delivering quality service—also a fan of your straightforward customer experience. I was wondering if you'd be interested in something."
+		p1Clean = "Love how dedicated you are to delivering quality service - also a fan of your straightforward customer experience. I was wondering if you'd be interested in something."
 	}
 
 	// Normalize any product-guessing variations back to canonical "interested in something."

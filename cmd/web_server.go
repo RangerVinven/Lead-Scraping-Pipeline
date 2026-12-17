@@ -243,7 +243,7 @@ func (s *TemplateStore) loadOrSeed() {
 			ID:          "tpl_default",
 			Name:        "Conversion Audit (Default)",
 			Description: "Proven 2-paragraph conversion friction audit angle",
-			Content: `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of service} - also a fan of {specific detail}. I was wondering if you'd be interested in something.
 Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`,
 			IsDefault: true,
 			CreatedAt: now,
@@ -253,8 +253,8 @@ Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. 
 			ID:          "tpl_giveaway_prove",
 			Name:        "Free Site: Prove Quality Upfront (Trades)",
 			Description: "Prove craftsmanship first before ever asking for a single penny",
-			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
-Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to prove what we can do upfront before ever asking for a penny). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service} - also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
+Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to prove what we can do upfront before ever asking for a penny). There are no setup fees or catches - if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
 			CreatedAt: now,
 			UpdatedAt: now,
 		},
@@ -262,8 +262,8 @@ Paragraph 2: We're currently giving away 4 completely free custom websites to qu
 			ID:          "tpl_giveaway_reputation",
 			Name:        "Free Site: Word of Mouth & Reputation (Trades)",
 			Description: "Build a solid reputation in the trade community through great work",
-			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
-Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to build our reputation in the local trade community the right way—by delivering great work first). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service} - also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
+Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to build our reputation in the local trade community the right way - by delivering great work first). There are no setup fees or catches - if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
 			CreatedAt: now,
 			UpdatedAt: now,
 		},
@@ -271,8 +271,8 @@ Paragraph 2: We're currently giving away 4 completely free custom websites to qu
 			ID:          "tpl_giveaway_anti_agency",
 			Name:        "Free Site: Anti-Agency Extortion (Trades)",
 			Description: "Grow through word of mouth rather than charging crazy agency fees",
-			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
-Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (we’d rather prove our work upfront and build our reputation than charge extortionate agency fees). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service} - also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
+Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (we’d rather prove our work upfront and build our reputation than charge extortionate agency fees). There are no setup fees or catches - if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
 			CreatedAt: now,
 			UpdatedAt: now,
 		},
@@ -280,8 +280,8 @@ Paragraph 2: We're currently giving away 4 completely free custom websites to qu
 			ID:          "tpl_giveaway_portfolio",
 			Name:        "Free Site: Agency Showcase Portfolio (Trades)",
 			Description: "Build out 2026 local trade showcase portfolio",
-			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service}—also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
-Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to build out our agency showcase portfolio). There are no setup fees or catches—if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of trade service} - also a fan of {specific detail from site}. I was wondering if you'd be interested in something.
+Paragraph 2: We're currently giving away 4 completely free custom websites to quality local trade businesses across the Aberdeen area (to build out our agency showcase portfolio). There are no setup fees or catches - if you'd like {company name} to grab one of the 4 spots, you can apply on the quick 60-second form here: https://aberdeenmarketingagency.co.uk/free-website/`,
 			CreatedAt: now,
 			UpdatedAt: now,
 		},
@@ -289,7 +289,7 @@ Paragraph 2: We're currently giving away 4 completely free custom websites to qu
 			ID:          "tpl_redesign",
 			Name:        "Modern Web & Mobile Redesign",
 			Description: "Highlights dated mobile layouts costing calls and bookings",
-			Content: `Paragraph 1: {Love/Noticed} {conversational praise of service}—especially impressed by {specific detail}. I had a quick question for your team.
+			Content: `Paragraph 1: {Love/Noticed} {conversational praise of service} - especially impressed by {specific detail}. I had a quick question for your team.
 Paragraph 2: I was checking out your website on my phone and noticed that while your services look fantastic (especially {concrete observation from site}), the mobile experience and layout feel a bit dated, which might be costing you calls and bookings from mobile users.`,
 			CreatedAt: now,
 			UpdatedAt: now,
@@ -298,7 +298,7 @@ Paragraph 2: I was checking out your website on my phone and noticed that while 
 			ID:          "tpl_seo",
 			Name:        "Local SEO & Google Maps Visibility",
 			Description: "Praise local reputation + highlight untapped Google Maps search volume",
-			Content: `Paragraph 1: Noticed your stellar reputation and {positive mention about service/reviews}—really great work with {specific detail}. Wanted to reach out with a quick observation.
+			Content: `Paragraph 1: Noticed your stellar reputation and {positive mention about service/reviews} - really great work with {specific detail}. Wanted to reach out with a quick observation.
 Paragraph 2: While researching top local services in your area, I noticed that despite having great testimonials (like {concrete observation from site}), your search visibility on Google Maps has plenty of room to overtake competitors and capture more local searchers.`,
 			CreatedAt: now,
 			UpdatedAt: now,
@@ -1560,7 +1560,9 @@ func executeJob(job *Job, targetStage JobStage) {
 		_ = os.WriteFile(tempQueriesFile, []byte(strings.Join(formattedQueries, "\n")+"\n"), 0644)
 
 		var scraperErr error
-		if strings.EqualFold(job.Offload, "maps") {
+		if fi, err := os.Stat(tempOutputFile); err == nil && fi.Size() > 1000 {
+			job.AppendLog(fmt.Sprintf("Found existing scraped places from %s (%.1f KB). Proceeding directly to lead parsing...", tempOutputFile, float64(fi.Size())/1024))
+		} else if strings.EqualFold(job.Offload, "maps") {
 			job.AppendLog("Checking homeserver Docker availability...")
 			if err := utils.CheckHomeserverHealth(DefaultHomeserverUser, DefaultHomeserverHost); err != nil {
 				job.AppendLog(fmt.Sprintf("Homeserver unavailable (%v). Falling back to local PC execution...", err))
@@ -1635,6 +1637,9 @@ func executeJob(job *Job, targetStage JobStage) {
 		for i := range leadsToScrape {
 			if len(leadsToScrape[i].MarkdownPages) > 0 && leadsToScrape[i].Email != "" {
 				continue // already scraped
+			}
+			if utils.IsBlockedDomain(leadsToScrape[i].Website) || utils.IsBlockedDomain(leadsToScrape[i].Domain) {
+				continue // skip blocked client domains
 			}
 
 			wg.Add(1)
@@ -1713,6 +1718,10 @@ func executeJob(job *Job, targetStage JobStage) {
 			}
 			if strings.TrimSpace(l.Email) == "" {
 				continue // Skip leads without an email address for outreach generation
+			}
+			if utils.IsBlockedDomain(l.Website) || utils.IsBlockedDomain(l.Domain) {
+				job.AppendLog(fmt.Sprintf("⏩ Skipping blocked client domain: %s (%s)", l.CompanyName, l.Website))
+				continue
 			}
 
 			// Template selection: Single vs Multivariate Split Test
