@@ -184,8 +184,8 @@ func TestCallChatCompletionOllamaOptions(t *testing.T) {
 	if capturedPath != "/api/chat" {
 		t.Errorf("Expected Ollama native path /api/chat, got %s", capturedPath)
 	}
-	if capturedReq.Options.NumGPU != ollamaNumGPU || capturedReq.Options.NumCtx != ollamaNumCtx {
-		t.Errorf("Expected num_gpu=%d num_ctx=%d, got num_gpu=%d num_ctx=%d", ollamaNumGPU, ollamaNumCtx, capturedReq.Options.NumGPU, capturedReq.Options.NumCtx)
+	if capturedReq.Options.NumGPU == nil || *capturedReq.Options.NumGPU != ollamaNumGPU || capturedReq.Options.NumCtx != ollamaNumCtx {
+		t.Errorf("Expected num_gpu=%d num_ctx=%d, got num_gpu=%v num_ctx=%d", ollamaNumGPU, ollamaNumCtx, capturedReq.Options.NumGPU, capturedReq.Options.NumCtx)
 	}
 	if capturedReq.Format != "json" {
 		t.Errorf("Expected JSON format mode, got %q", capturedReq.Format)
@@ -224,5 +224,39 @@ func TestResetOllamaCache(t *testing.T) {
 	}
 	if ka, ok := body["keep_alive"].(float64); !ok || ka != 0 {
 		t.Errorf("expected keep_alive=0, got %v", body["keep_alive"])
+	}
+}
+
+func TestCallChatCompletionFallsBackOnCudaMallocOOM(t *testing.T) {
+	var seenNumGPU []*int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req ollamaChatRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Fatalf("decode error: %v", err)
+		}
+		seenNumGPU = append(seenNumGPU, req.Options.NumGPU)
+		w.Header().Set("Content-Type", "application/json")
+		if len(seenNumGPU) == 1 {
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte(`{"error":"cudaMalloc failed: out of memory"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"message":{"role":"assistant","content":"{\"firstName\":\"Unknown\",\"paragraph1\":\"Love your team. Wanted to reach out with a quick question.\"}"}}`))
+	}))
+	defer srv.Close()
+
+	t.Setenv("USE_OPENAI", "false")
+	t.Setenv("OLLAMA_BASE_URL", srv.URL+"/v1/")
+	t.Setenv("OLLAMA_MODEL", "qwen2.5:7b")
+
+	out, err := callChatCompletion("sys", "user", 0.3, 220, true)
+	if err != nil {
+		t.Fatalf("expected auto-fit fallback to succeed, got err: %v", err)
+	}
+	if len(seenNumGPU) != 2 || seenNumGPU[0] == nil || *seenNumGPU[0] != ollamaNumGPU || seenNumGPU[1] != nil {
+		t.Fatalf("unexpected num_gpu sequence: %#v", seenNumGPU)
+	}
+	if !strings.Contains(out, "Love your team") {
+		t.Errorf("unexpected response: %s", out)
 	}
 }

@@ -45,7 +45,7 @@ type ollamaChatMessage struct {
 type ollamaChatOptions struct {
 	Temperature float64 `json:"temperature"`
 	NumCtx      int     `json:"num_ctx"`
-	NumGPU      int     `json:"num_gpu"`
+	NumGPU      *int    `json:"num_gpu,omitempty"`
 	NumPredict  int     `json:"num_predict,omitempty"`
 }
 
@@ -134,49 +134,59 @@ func callChatCompletion(systemPrompt string, userPrompt string, temperature floa
 	}
 	messages = append(messages, ollamaChatMessage{Role: "user", Content: userPrompt})
 
-	reqBody := ollamaChatRequest{
-		Model:    model,
-		Messages: messages,
-		Stream:   false,
-		Options: ollamaChatOptions{
-			Temperature: temperature,
-			NumCtx:      ollamaNumCtx,
-			NumGPU:      ollamaNumGPU,
-			NumPredict:  maxTokens,
-		},
-	}
-	if jsonMode {
-		reqBody.Format = "json"
-	}
-
-	payload, err := json.Marshal(reqBody)
-	if err != nil {
-		return "", err
-	}
-
 	endpoint := ollamaBaseRoot(baseURL) + "/api/chat"
-	resp, err := ollamaHTTPClient.Post(endpoint, "application/json", bytes.NewReader(payload))
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
+	postOnce := func(numGPU *int) (string, error) {
+		reqBody := ollamaChatRequest{
+			Model:    model,
+			Messages: messages,
+			Stream:   false,
+			Options: ollamaChatOptions{
+				Temperature: temperature,
+				NumCtx:      ollamaNumCtx,
+				NumGPU:      numGPU,
+				NumPredict:  maxTokens,
+			},
+		}
+		if jsonMode {
+			reqBody.Format = "json"
+		}
 
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", err
-	}
-	if resp.StatusCode >= http.StatusBadRequest {
-		return "", fmt.Errorf("ollama /api/chat returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+		payload, err := json.Marshal(reqBody)
+		if err != nil {
+			return "", err
+		}
+
+		resp, err := ollamaHTTPClient.Post(endpoint, "application/json", bytes.NewReader(payload))
+		if err != nil {
+			return "", err
+		}
+		defer resp.Body.Close()
+
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return "", err
+		}
+		if resp.StatusCode >= http.StatusBadRequest {
+			return "", fmt.Errorf("ollama /api/chat returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+		}
+
+		var parsed ollamaChatResponse
+		if err := json.Unmarshal(body, &parsed); err != nil {
+			return "", fmt.Errorf("failed to parse ollama /api/chat response: %w", err)
+		}
+		if parsed.Error != "" {
+			return "", fmt.Errorf("ollama error: %s", parsed.Error)
+		}
+		return parsed.Message.Content, nil
 	}
 
-	var parsed ollamaChatResponse
-	if err := json.Unmarshal(body, &parsed); err != nil {
-		return "", fmt.Errorf("failed to parse ollama /api/chat response: %w", err)
+	numGPU := ollamaNumGPU
+	content, err := postOnce(&numGPU)
+	if err != nil && (strings.Contains(err.Error(), "cudaMalloc failed") || strings.Contains(err.Error(), "out of memory")) {
+		fmt.Println("        [!] Full GPU allocation failed; falling back to Ollama auto GPU layer fit...")
+		return postOnce(nil)
 	}
-	if parsed.Error != "" {
-		return "", fmt.Errorf("ollama error: %s", parsed.Error)
-	}
-	return parsed.Message.Content, nil
+	return content, err
 }
 
 // ResetOllamaCache unloads the active Ollama model (keep_alive: 0) so llama-server drops its

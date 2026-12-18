@@ -530,7 +530,7 @@ func (s *streamingSidecar) Close() {
 	}
 }
 
-const ollamaCacheResetInterval = 100
+const ollamaCacheResetInterval = 250
 
 type aiGeneratorFunc func(markdownPages []string, email string, companyName string) (string, string, error)
 
