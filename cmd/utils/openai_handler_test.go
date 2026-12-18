@@ -194,3 +194,35 @@ func TestCallChatCompletionOllamaOptions(t *testing.T) {
 		t.Errorf("Unexpected result firstName=%q icebreaker=%q", firstName, icebreaker)
 	}
 }
+
+func TestResetOllamaCache(t *testing.T) {
+	var capturedPath string
+	var body map[string]any
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		capturedPath = r.URL.Path
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatalf("decode error: %v", err)
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"done":true}`))
+	}))
+	defer srv.Close()
+
+	t.Setenv("USE_OPENAI", "false")
+	t.Setenv("OLLAMA_BASE_URL", srv.URL+"/v1/")
+	t.Setenv("OLLAMA_MODEL", "qwen2.5:7b")
+
+	if err := ResetOllamaCache(); err != nil {
+		t.Fatalf("ResetOllamaCache failed: %v", err)
+	}
+	if capturedPath != "/api/generate" {
+		t.Errorf("expected /api/generate, got %s", capturedPath)
+	}
+	if body["model"] != "qwen2.5:7b" {
+		t.Errorf("expected model qwen2.5:7b, got %v", body["model"])
+	}
+	if ka, ok := body["keep_alive"].(float64); !ok || ka != 0 {
+		t.Errorf("expected keep_alive=0, got %v", body["keep_alive"])
+	}
+}

@@ -530,14 +530,20 @@ func (s *streamingSidecar) Close() {
 	}
 }
 
+const ollamaCacheResetInterval = 100
+
 type aiGeneratorFunc func(markdownPages []string, email string, companyName string) (string, string, error)
 
 // runAIFromSidecar runs Stage 3 GPU AI inference on a .scraped.jsonl sidecar and streams leads to outputFileName.
 func runAIFromSidecar(sidecarPath, outputFileName string, historyDomains map[string]bool) error {
-	return runAIFromSidecarWithGenerator(sidecarPath, outputFileName, historyDomains, utils.GenerateIcebreakerCondensedChecked, 2*time.Second)
+	return runAIFromSidecarWithConfig(sidecarPath, outputFileName, historyDomains, utils.GenerateIcebreakerCondensedChecked, 2*time.Second, utils.ResetOllamaCache, ollamaCacheResetInterval)
 }
 
 func runAIFromSidecarWithGenerator(sidecarPath, outputFileName string, historyDomains map[string]bool, generate aiGeneratorFunc, retryBaseDelay time.Duration) error {
+	return runAIFromSidecarWithConfig(sidecarPath, outputFileName, historyDomains, generate, retryBaseDelay, nil, 0)
+}
+
+func runAIFromSidecarWithConfig(sidecarPath, outputFileName string, historyDomains map[string]bool, generate aiGeneratorFunc, retryBaseDelay time.Duration, resetCache func() error, resetInterval int) error {
 	f, err := os.Open(sidecarPath)
 	if err != nil {
 		return err
@@ -625,6 +631,15 @@ func runAIFromSidecarWithGenerator(sidecarPath, outputFileName string, historyDo
 
 		if err := csvStream.WriteLead(lead); err != nil {
 			fmt.Printf("Warning: failed to write CSV row for %s: %v\n", lead.CompanyName, err)
+		}
+
+		if resetCache != nil && resetInterval > 0 && processed%resetInterval == 0 {
+			fmt.Printf("    [~] Flushing Ollama prompt cache after %d leads to keep RAM bounded...\n", processed)
+			if err := resetCache(); err != nil {
+				fmt.Printf("    [!] Warning: failed to flush Ollama cache: %v\n", err)
+			} else if retryBaseDelay >= 100*time.Millisecond {
+				time.Sleep(1 * time.Second)
+			}
 		}
 	}
 	if err := scanner.Err(); err != nil {

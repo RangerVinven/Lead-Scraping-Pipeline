@@ -179,6 +179,39 @@ func callChatCompletion(systemPrompt string, userPrompt string, temperature floa
 	return parsed.Message.Content, nil
 }
 
+// ResetOllamaCache unloads the active Ollama model (keep_alive: 0) so llama-server drops its
+// host-RAM prompt cache before accumulating gigabytes across large lead batches.
+func ResetOllamaCache() error {
+	if strings.EqualFold(os.Getenv("USE_OPENAI"), "true") {
+		return nil
+	}
+
+	baseURL, model := resolveOllamaConfig()
+	payload, err := json.Marshal(struct {
+		Model     string `json:"model"`
+		KeepAlive int    `json:"keep_alive"`
+	}{
+		Model:     model,
+		KeepAlive: 0,
+	})
+	if err != nil {
+		return err
+	}
+
+	endpoint := ollamaBaseRoot(baseURL) + "/api/generate"
+	resp, err := ollamaHTTPClient.Post(endpoint, "application/json", bytes.NewReader(payload))
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode >= http.StatusBadRequest {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("ollama /api/generate keep_alive=0 returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+	}
+	return nil
+}
+
 // BACKUP: Original 2-paragraph template (Website Conversion Audit):
 // const DefaultIcebreakerTemplate = `Paragraph 1: {Love/Noticed} {conversational praise of service}—also a fan of {specific detail}. I was wondering if you'd be interested in something.
 // Paragraph 2: I hope you'll forgive me, but I checked out your site quite a bit. I can see that {priority/value} is important to you guys (given {concrete observation from site}). While I was on your website, I noticed some things that could be stopping it from turning some visitors into customers.`

@@ -203,3 +203,42 @@ func TestRunAIFromSidecarRetriesAndSucceeds(t *testing.T) {
 		t.Fatalf("expected 2 attempts, got %d", attempts)
 	}
 }
+
+func TestRunAIFromSidecarResetsCachePeriodically(t *testing.T) {
+	tmpDir := t.TempDir()
+	sidecarPath := filepath.Join(tmpDir, "in.scraped.jsonl")
+	outPath := filepath.Join(tmpDir, "out.csv")
+
+	sc, err := openStreamingSidecar(sidecarPath)
+	if err != nil {
+		t.Fatalf("openStreamingSidecar failed: %v", err)
+	}
+	for i := 1; i <= 5; i++ {
+		_ = sc.Write(ScrapedSidecarRecord{
+			Lead: utils.Lead{
+				CompanyName: fmt.Sprintf("Co %d", i),
+				Email:       fmt.Sprintf("a@co%d.co.uk", i),
+				Website:     fmt.Sprintf("https://co%d.co.uk", i),
+			},
+			MarkdownPages: []string{"Company info"},
+		})
+	}
+	sc.Close()
+
+	resets := 0
+	mockGen := func(pages []string, email, company string) (string, string, error) {
+		return "Dan", "Hey Dan,\n\nLove your team. Wanted to reach out with a quick question.", nil
+	}
+	mockReset := func() error {
+		resets++
+		return nil
+	}
+
+	err = runAIFromSidecarWithConfig(sidecarPath, outPath, map[string]bool{}, mockGen, time.Millisecond, mockReset, 2)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if resets != 2 {
+		t.Fatalf("expected 2 periodic resets across 5 leads (interval=2), got %d", resets)
+	}
+}
