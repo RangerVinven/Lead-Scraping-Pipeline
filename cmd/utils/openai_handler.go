@@ -1,12 +1,16 @@
 package utils
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/openai/openai-go"
 	"github.com/openai/openai-go/option"
@@ -22,6 +26,60 @@ var blockedNames = map[string]bool{
 // Global semaphore ensuring only 1 LLM inference runs on GPU at a time
 var llmSemaphore = make(chan struct{}, 1)
 
+const (
+	defaultOllamaURL   = "http://localhost:11434/v1/"
+	defaultOllamaModel = "qwen2.5:7b"
+	ollamaNumCtx       = 3072
+	ollamaNumGPU       = 99
+)
+
+var ollamaHTTPClient = &http.Client{
+	Timeout: 180 * time.Second,
+}
+
+type ollamaChatMessage struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+
+type ollamaChatOptions struct {
+	Temperature float64 `json:"temperature"`
+	NumCtx      int     `json:"num_ctx"`
+	NumGPU      int     `json:"num_gpu"`
+	NumPredict  int     `json:"num_predict,omitempty"`
+}
+
+type ollamaChatRequest struct {
+	Model    string              `json:"model"`
+	Messages []ollamaChatMessage `json:"messages"`
+	Stream   bool                `json:"stream"`
+	Format   string              `json:"format,omitempty"`
+	Options  ollamaChatOptions   `json:"options"`
+}
+
+type ollamaChatResponse struct {
+	Message ollamaChatMessage `json:"message"`
+	Error   string            `json:"error,omitempty"`
+}
+
+func resolveOllamaConfig() (string, string) {
+	baseURL := strings.TrimSpace(os.Getenv("OLLAMA_BASE_URL"))
+	if baseURL == "" {
+		baseURL = defaultOllamaURL
+	}
+	model := strings.TrimSpace(os.Getenv("OLLAMA_MODEL"))
+	if model == "" {
+		model = defaultOllamaModel
+	}
+	return baseURL, model
+}
+
+func ollamaBaseRoot(baseURL string) string {
+	trimmed := strings.TrimRight(strings.TrimSpace(baseURL), "/")
+	trimmed = strings.TrimSuffix(trimmed, "/v1")
+	return strings.TrimRight(trimmed, "/")
+}
+
 // GetLLMClient returns an OpenAI-compatible client and model name.
 // Defaults to local Ollama (http://localhost:11434/v1/, qwen2.5:7b).
 // Set USE_OPENAI=true in environment or .env to route to OpenAI Cloud.
@@ -33,20 +91,92 @@ func GetLLMClient() (openai.Client, string) {
 		return client, string(openai.ChatModelGPT4_1Nano)
 	}
 
-	baseURL := os.Getenv("OLLAMA_BASE_URL")
-	if baseURL == "" {
-		baseURL = "http://localhost:11434/v1/"
-	}
-	model := os.Getenv("OLLAMA_MODEL")
-	if model == "" {
-		model = "qwen2.5:7b"
-	}
-
+	baseURL, model := resolveOllamaConfig()
 	client := openai.NewClient(
 		option.WithBaseURL(baseURL),
 		option.WithAPIKey("ollama"),
 	)
 	return client, model
+}
+
+// callChatCompletion executes a chat completion against OpenAI or Ollama's native /api/chat.
+// Using /api/chat ensures Ollama respects num_ctx and num_gpu (100% VRAM offload without CPU spill).
+func callChatCompletion(systemPrompt string, userPrompt string, temperature float64, maxTokens int, jsonMode bool) (string, error) {
+	if strings.EqualFold(os.Getenv("USE_OPENAI"), "true") {
+		client, model := GetLLMClient()
+		var messages []openai.ChatCompletionMessageParamUnion
+		if strings.TrimSpace(systemPrompt) != "" {
+			messages = append(messages, openai.SystemMessage(systemPrompt))
+		}
+		messages = append(messages, openai.UserMessage(userPrompt))
+		params := openai.ChatCompletionNewParams{
+			Messages:    messages,
+			Model:       openai.ChatModel(model),
+			Temperature: openai.Float(temperature),
+		}
+		if maxTokens > 0 {
+			params.MaxTokens = openai.Int(int64(maxTokens))
+		}
+		chatCompletion, err := client.Chat.Completions.New(context.Background(), params)
+		if err != nil {
+			return "", err
+		}
+		if len(chatCompletion.Choices) == 0 {
+			return "", fmt.Errorf("empty completion choices from OpenAI")
+		}
+		return chatCompletion.Choices[0].Message.Content, nil
+	}
+
+	baseURL, model := resolveOllamaConfig()
+	var messages []ollamaChatMessage
+	if strings.TrimSpace(systemPrompt) != "" {
+		messages = append(messages, ollamaChatMessage{Role: "system", Content: systemPrompt})
+	}
+	messages = append(messages, ollamaChatMessage{Role: "user", Content: userPrompt})
+
+	reqBody := ollamaChatRequest{
+		Model:    model,
+		Messages: messages,
+		Stream:   false,
+		Options: ollamaChatOptions{
+			Temperature: temperature,
+			NumCtx:      ollamaNumCtx,
+			NumGPU:      ollamaNumGPU,
+			NumPredict:  maxTokens,
+		},
+	}
+	if jsonMode {
+		reqBody.Format = "json"
+	}
+
+	payload, err := json.Marshal(reqBody)
+	if err != nil {
+		return "", err
+	}
+
+	endpoint := ollamaBaseRoot(baseURL) + "/api/chat"
+	resp, err := ollamaHTTPClient.Post(endpoint, "application/json", bytes.NewReader(payload))
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+	if resp.StatusCode >= http.StatusBadRequest {
+		return "", fmt.Errorf("ollama /api/chat returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+	}
+
+	var parsed ollamaChatResponse
+	if err := json.Unmarshal(body, &parsed); err != nil {
+		return "", fmt.Errorf("failed to parse ollama /api/chat response: %w", err)
+	}
+	if parsed.Error != "" {
+		return "", fmt.Errorf("ollama error: %s", parsed.Error)
+	}
+	return parsed.Message.Content, nil
 }
 
 // BACKUP: Original 2-paragraph template (Website Conversion Audit):
@@ -75,21 +205,8 @@ func GenerateIcebreakerCondensedWithTemplate(markdownPages []string, email strin
 	return GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages, email, companyName, customTemplate, "")
 }
 
-// GenerateIcebreakerCondensedWithTemplateAndExamples allows specifying both a custom template and custom few-shot examples.
-func GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages []string, email string, companyName string, customTemplate string, customExamples string) (string, string) {
-	llmSemaphore <- struct{}{}
-	defer func() { <-llmSemaphore }()
-
-	var sb strings.Builder
-	for idx, page := range markdownPages {
-		if idx >= 3 {
-			break
-		}
-		sb.WriteString(fmt.Sprintf("\n--- Page %d ---\n", idx+1))
-		sb.WriteString(CleanMarkdown(page, 1500))
-	}
-	combinedContent := sb.String()
-
+// buildIcebreakerPrompts constructs a static, KV-cacheable system prompt and a per-lead user message.
+func buildIcebreakerPrompts(markdownPages []string, email string, companyName string, customTemplate string, customExamples string) (string, string, bool) {
 	templateToUse := DefaultIcebreakerTemplate
 	isCustom := false
 	if strings.TrimSpace(customTemplate) != "" {
@@ -102,8 +219,9 @@ func GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages []string, 
 		examplesToUse = strings.TrimSpace(customExamples)
 	}
 
-	prompt := fmt.Sprintf(`We scraped the website for a business. Your task is two-fold:
-1. Identify the First Name of the owner/contact using email: %s and Company Name: %s
+	// Keep SystemMessage 100% constant across leads so Ollama reuses the prompt KV cache.
+	systemPrompt := fmt.Sprintf(`We scraped the website for a business. Your task is two-fold:
+1. Identify the First Name of the owner/contact using the Email and Company Name provided in the user message, cross-referenced with the website content.
 2. Complete the outreach icebreaker following the template format below.
 
 Template format:
@@ -133,30 +251,33 @@ Return your response strictly in JSON format:
 {
   "firstName": "Name or Unknown",
   "paragraph1": "First paragraph of the outreach following the template..."
-}
-/* BACKUP: Original 2-paragraph JSON response format:
-{
-  "firstName": "Name or Unknown",
-  "paragraph1": "First paragraph of the outreach following the template...",
-  "paragraph2": "Second paragraph of the outreach following the template (if applicable)..."
-}
-*/`, email, companyName, templateToUse, examplesToUse)
+}`, templateToUse, examplesToUse)
 
-	client, model := GetLLMClient()
-	chatCompletion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
-		Messages: []openai.ChatCompletionMessageParamUnion{
-			openai.SystemMessage(prompt),
-			openai.UserMessage(combinedContent),
-		},
-		Model:       openai.ChatModel(model),
-		Temperature: openai.Float(0.3),
-	})
+	var sb strings.Builder
+	sb.WriteString(fmt.Sprintf("Email: %s\nCompany Name: %s\n\nWebsite Content:", email, companyName))
+	for idx, page := range markdownPages {
+		if idx >= 3 {
+			break
+		}
+		sb.WriteString(fmt.Sprintf("\n--- Page %d ---\n", idx+1))
+		sb.WriteString(CleanMarkdown(page, 1500))
+	}
+
+	return systemPrompt, sb.String(), isCustom
+}
+
+// GenerateIcebreakerCondensedWithTemplateAndExamples allows specifying both a custom template and custom few-shot examples.
+func GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages []string, email string, companyName string, customTemplate string, customExamples string) (string, string) {
+	llmSemaphore <- struct{}{}
+	defer func() { <-llmSemaphore }()
+
+	systemPrompt, userPrompt, isCustom := buildIcebreakerPrompts(markdownPages, email, companyName, customTemplate, customExamples)
+	content, err := callChatCompletion(systemPrompt, userPrompt, 0.3, 220, true)
 	if err != nil {
 		fmt.Printf("        [!] Error generating icebreaker: %v\n", err)
 		return "", ""
 	}
 
-	content := chatCompletion.Choices[0].Message.Content
 	data := parseJSON(content)
 	return AssembleIcebreakerWithTemplate(data["firstName"], data["paragraph1"], data["paragraph2"], data["icebreaker"], isCustom)
 }
@@ -194,19 +315,12 @@ Example 2 (Service - e.g. Driving School):
 Paragraph 1: ...
 Paragraph 2: ...`, strings.TrimSpace(templateContent))
 
-	client, model := GetLLMClient()
-	chatCompletion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
-		Messages: []openai.ChatCompletionMessageParamUnion{
-			openai.UserMessage(prompt),
-		},
-		Model:       openai.ChatModel(model),
-		Temperature: openai.Float(0.5),
-	})
+	content, err := callChatCompletion("", prompt, 0.5, 512, false)
 	if err != nil {
 		return "", err
 	}
 
-	return strings.TrimSpace(chatCompletion.Choices[0].Message.Content), nil
+	return strings.TrimSpace(content), nil
 }
 
 // AssembleIcebreaker stitches salutation and paragraphs deterministically with safety nets
@@ -405,20 +519,13 @@ func GenerateAbstracts(markdownPages []string) []string {
 	prompt := `You are provided a Markdown scrape of a website page. Provide a two-paragraph abstract of what this page is about.
 Return in JSON format: {"abstract":"your abstract goes here"}`
 
-	client, model := GetLLMClient()
 	for _, markdown := range markdownPages {
-		chatCompletion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
-			Messages: []openai.ChatCompletionMessageParamUnion{
-				openai.SystemMessage(prompt),
-				openai.UserMessage(CleanMarkdown(markdown, 2000)),
-			},
-			Model: openai.ChatModel(model),
-		})
+		content, err := callChatCompletion(prompt, CleanMarkdown(markdown, 2000), 0.3, 512, true)
 		if err != nil {
 			fmt.Printf("Abstract generation error: %v\n", err)
 			continue
 		}
-		abstracts = append(abstracts, chatCompletion.Choices[0].Message.Content)
+		abstracts = append(abstracts, content)
 	}
 	return abstracts
 }

@@ -1,6 +1,9 @@
 package utils
 
 import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -121,5 +124,73 @@ func TestCleanMarkdown(t *testing.T) {
 	}
 	if strings.Contains(cleaned, "\n\n\n") {
 		t.Errorf("Expected excessive linebreaks to be collapsed, got: %s", cleaned)
+	}
+}
+
+func TestBuildIcebreakerPromptsStaticSystemAndClean(t *testing.T) {
+	sys1, user1, isCustom1 := buildIcebreakerPrompts([]string{"Page one content"}, "sarah@alpha.co.uk", "Alpha Growers", "", "")
+	sys2, user2, isCustom2 := buildIcebreakerPrompts([]string{"Page two content"}, "info@beta.co.uk", "Beta Farms", "", "")
+
+	if isCustom1 || isCustom2 {
+		t.Fatalf("Expected default templates to have isCustom=false")
+	}
+	if sys1 != sys2 {
+		t.Errorf("System prompt must remain byte-identical across leads for Ollama KV cache reuse")
+	}
+	if strings.Contains(sys1, "BACKUP:") || strings.Contains(sys1, "paragraph2") {
+		t.Errorf("System prompt should not contain stale BACKUP 2-paragraph instructions")
+	}
+	if !strings.Contains(user1, "Email: sarah@alpha.co.uk") || !strings.Contains(user1, "Company Name: Alpha Growers") {
+		t.Errorf("User prompt missing Email/Company context: %s", user1)
+	}
+	if !strings.Contains(user2, "Email: info@beta.co.uk") || !strings.Contains(user2, "Company Name: Beta Farms") {
+		t.Errorf("User prompt missing Email/Company context: %s", user2)
+	}
+}
+
+func TestOllamaBaseRoot(t *testing.T) {
+	cases := map[string]string{
+		"http://localhost:11434/v1/": "http://localhost:11434",
+		"http://localhost:11434/v1":  "http://localhost:11434",
+		"http://localhost:11434/":    "http://localhost:11434",
+		"http://localhost:11434":     "http://localhost:11434",
+	}
+	for input, want := range cases {
+		if got := ollamaBaseRoot(input); got != want {
+			t.Errorf("ollamaBaseRoot(%q) = %q, want %q", input, got, want)
+		}
+	}
+}
+
+func TestCallChatCompletionOllamaOptions(t *testing.T) {
+	var capturedPath string
+	var capturedReq ollamaChatRequest
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		capturedPath = r.URL.Path
+		if err := json.NewDecoder(r.Body).Decode(&capturedReq); err != nil {
+			t.Fatalf("decode error: %v", err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"message":{"role":"assistant","content":"{\"firstName\":\"Sarah\",\"paragraph1\":\"Love how you focus on rainwater harvesting. Wanted to reach out with a quick question.\"}"}}`))
+	}))
+	defer srv.Close()
+
+	t.Setenv("USE_OPENAI", "false")
+	t.Setenv("OLLAMA_BASE_URL", srv.URL+"/v1/")
+	t.Setenv("OLLAMA_MODEL", "qwen2.5:7b")
+
+	firstName, icebreaker := GenerateIcebreakerCondensed([]string{"We use rainwater harvesting."}, "sarah@growers.co.uk", "Growers Ltd")
+	if capturedPath != "/api/chat" {
+		t.Errorf("Expected Ollama native path /api/chat, got %s", capturedPath)
+	}
+	if capturedReq.Options.NumGPU != ollamaNumGPU || capturedReq.Options.NumCtx != ollamaNumCtx {
+		t.Errorf("Expected num_gpu=%d num_ctx=%d, got num_gpu=%d num_ctx=%d", ollamaNumGPU, ollamaNumCtx, capturedReq.Options.NumGPU, capturedReq.Options.NumCtx)
+	}
+	if capturedReq.Format != "json" {
+		t.Errorf("Expected JSON format mode, got %q", capturedReq.Format)
+	}
+	if firstName != "Sarah" || !strings.HasPrefix(icebreaker, "Hey Sarah,") {
+		t.Errorf("Unexpected result firstName=%q icebreaker=%q", firstName, icebreaker)
 	}
 }
