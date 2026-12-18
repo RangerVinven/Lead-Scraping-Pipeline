@@ -4,9 +4,11 @@ import (
 	"Lead-Automation-Pipeline/cmd/utils"
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestStreamingCSVAndResume(t *testing.T) {
@@ -116,5 +118,88 @@ func TestStreamingSidecarRoundTrip(t *testing.T) {
 	}
 	if decoded.Lead.Email != rec.Lead.Email || len(decoded.MarkdownPages) != 1 {
 		t.Fatalf("unexpected decoded record: %+v", decoded)
+	}
+}
+
+func TestRunAIFromSidecarAbortsWithoutWritingOnError(t *testing.T) {
+	tmpDir := t.TempDir()
+	sidecarPath := filepath.Join(tmpDir, "in.scraped.jsonl")
+	outPath := filepath.Join(tmpDir, "out.csv")
+
+	sc, err := openStreamingSidecar(sidecarPath)
+	if err != nil {
+		t.Fatalf("openStreamingSidecar failed: %v", err)
+	}
+	_ = sc.Write(ScrapedSidecarRecord{
+		Lead:          utils.Lead{CompanyName: "Good Co", Email: "a@good.co.uk", Website: "https://good.co.uk"},
+		MarkdownPages: []string{"Good company info"},
+	})
+	_ = sc.Write(ScrapedSidecarRecord{
+		Lead:          utils.Lead{CompanyName: "Fail Co", Email: "b@fail.co.uk", Website: "https://fail.co.uk"},
+		MarkdownPages: []string{"Fail company info"},
+	})
+	sc.Close()
+
+	calls := 0
+	mockGen := func(pages []string, email, company string) (string, string, error) {
+		calls++
+		if company == "Good Co" {
+			return "Alex", "Hey Alex,\n\nLove your work. Wanted to reach out with a quick question.", nil
+		}
+		return "", "", fmt.Errorf("connection refused")
+	}
+
+	err = runAIFromSidecarWithGenerator(sidecarPath, outPath, map[string]bool{}, mockGen, time.Millisecond)
+	if err == nil {
+		t.Fatalf("expected error when AI backend fails, got nil")
+	}
+	if calls != 4 {
+		t.Fatalf("expected 1 good call + 3 retry attempts = 4 calls, got %d", calls)
+	}
+
+	f, err := os.Open(outPath)
+	if err != nil {
+		t.Fatalf("open out.csv failed: %v", err)
+	}
+	defer f.Close()
+	rows, err := csv.NewReader(f).ReadAll()
+	if err != nil {
+		t.Fatalf("csv read failed: %v", err)
+	}
+	if len(rows) != 2 {
+		t.Fatalf("expected only header + 1 valid lead (not failed blank lead), got %d rows", len(rows))
+	}
+}
+
+func TestRunAIFromSidecarRetriesAndSucceeds(t *testing.T) {
+	tmpDir := t.TempDir()
+	sidecarPath := filepath.Join(tmpDir, "in.scraped.jsonl")
+	outPath := filepath.Join(tmpDir, "out.csv")
+
+	sc, err := openStreamingSidecar(sidecarPath)
+	if err != nil {
+		t.Fatalf("openStreamingSidecar failed: %v", err)
+	}
+	_ = sc.Write(ScrapedSidecarRecord{
+		Lead:          utils.Lead{CompanyName: "Flaky Co", Email: "sam@flaky.co.uk", Website: "https://flaky.co.uk"},
+		MarkdownPages: []string{"Flaky company info"},
+	})
+	sc.Close()
+
+	attempts := 0
+	mockGen := func(pages []string, email, company string) (string, string, error) {
+		attempts++
+		if attempts < 2 {
+			return "", "", fmt.Errorf("temporary EOF")
+		}
+		return "Sam", "Hey Sam,\n\nLove your craft. Wanted to reach out with a quick question.", nil
+	}
+
+	err = runAIFromSidecarWithGenerator(sidecarPath, outPath, map[string]bool{}, mockGen, time.Millisecond)
+	if err != nil {
+		t.Fatalf("expected retry to recover cleanly, got err: %v", err)
+	}
+	if attempts != 2 {
+		t.Fatalf("expected 2 attempts, got %d", attempts)
 	}
 }

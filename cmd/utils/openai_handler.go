@@ -200,6 +200,11 @@ func GenerateIcebreakerCondensed(markdownPages []string, email string, companyNa
 	return GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages, email, companyName, "", "")
 }
 
+// GenerateIcebreakerCondensedChecked runs default condensed inference and surfaces transport/LLM errors to callers.
+func GenerateIcebreakerCondensedChecked(markdownPages []string, email string, companyName string) (string, string, error) {
+	return GenerateIcebreakerCondensedWithTemplateAndExamplesChecked(markdownPages, email, companyName, "", "")
+}
+
 // GenerateIcebreakerCondensedWithTemplate allows specifying a custom icebreaker template while defaulting to standard examples.
 func GenerateIcebreakerCondensedWithTemplate(markdownPages []string, email string, companyName string, customTemplate string) (string, string) {
 	return GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages, email, companyName, customTemplate, "")
@@ -266,8 +271,8 @@ Return your response strictly in JSON format:
 	return systemPrompt, sb.String(), isCustom
 }
 
-// GenerateIcebreakerCondensedWithTemplateAndExamples allows specifying both a custom template and custom few-shot examples.
-func GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages []string, email string, companyName string, customTemplate string, customExamples string) (string, string) {
+// GenerateIcebreakerCondensedWithTemplateAndExamplesChecked runs inference with custom template/examples and returns any LLM error.
+func GenerateIcebreakerCondensedWithTemplateAndExamplesChecked(markdownPages []string, email string, companyName string, customTemplate string, customExamples string) (string, string, error) {
 	llmSemaphore <- struct{}{}
 	defer func() { <-llmSemaphore }()
 
@@ -275,11 +280,18 @@ func GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages []string, 
 	content, err := callChatCompletion(systemPrompt, userPrompt, 0.3, 220, true)
 	if err != nil {
 		fmt.Printf("        [!] Error generating icebreaker: %v\n", err)
-		return "", ""
+		return "", "", err
 	}
 
 	data := parseJSON(content)
-	return AssembleIcebreakerWithTemplate(data["firstName"], data["paragraph1"], data["paragraph2"], data["icebreaker"], isCustom)
+	firstName, icebreaker := AssembleIcebreakerWithTemplate(data["firstName"], data["paragraph1"], data["paragraph2"], data["icebreaker"], isCustom)
+	return firstName, icebreaker, nil
+}
+
+// GenerateIcebreakerCondensedWithTemplateAndExamples allows specifying both a custom template and custom few-shot examples.
+func GenerateIcebreakerCondensedWithTemplateAndExamples(markdownPages []string, email string, companyName string, customTemplate string, customExamples string) (string, string) {
+	firstName, icebreaker, _ := GenerateIcebreakerCondensedWithTemplateAndExamplesChecked(markdownPages, email, companyName, customTemplate, customExamples)
+	return firstName, icebreaker
 }
 
 // GenerateTemplateExamples generates 2 realistic few-shot examples for a cold outreach template using the local LLM.

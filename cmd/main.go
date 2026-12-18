@@ -33,12 +33,12 @@ import (
 var headlessSemaphore = make(chan struct{}, 3)
 
 type SafeSeenLeadsWebsites struct {
-	mu sync.Mutex
+	mu       sync.Mutex
 	websites []string
 }
 
 type SafeAllProcessedLeads struct {
-	mu sync.Mutex
+	mu    sync.Mutex
 	leads []utils.Lead
 }
 
@@ -530,8 +530,14 @@ func (s *streamingSidecar) Close() {
 	}
 }
 
+type aiGeneratorFunc func(markdownPages []string, email string, companyName string) (string, string, error)
+
 // runAIFromSidecar runs Stage 3 GPU AI inference on a .scraped.jsonl sidecar and streams leads to outputFileName.
 func runAIFromSidecar(sidecarPath, outputFileName string, historyDomains map[string]bool) error {
+	return runAIFromSidecarWithGenerator(sidecarPath, outputFileName, historyDomains, utils.GenerateIcebreakerCondensedChecked, 2*time.Second)
+}
+
+func runAIFromSidecarWithGenerator(sidecarPath, outputFileName string, historyDomains map[string]bool, generate aiGeneratorFunc, retryBaseDelay time.Duration) error {
 	f, err := os.Open(sidecarPath)
 	if err != nil {
 		return err
@@ -590,7 +596,27 @@ func runAIFromSidecar(sidecarPath, outputFileName string, historyDomains map[str
 		fmt.Printf("    Website: %s | Email: %s\n", lead.Website, lead.Email)
 
 		t0 := time.Now()
-		firstName, icebreaker := utils.GenerateIcebreakerCondensed(rec.MarkdownPages, lead.Email, lead.CompanyName)
+		var firstName, icebreaker string
+		var genErr error
+		const maxAttempts = 3
+		for attempt := 1; attempt <= maxAttempts; attempt++ {
+			firstName, icebreaker, genErr = generate(rec.MarkdownPages, lead.Email, lead.CompanyName)
+			if genErr == nil && strings.TrimSpace(icebreaker) != "" {
+				break
+			}
+			if attempt < maxAttempts {
+				delay := time.Duration(attempt) * retryBaseDelay
+				fmt.Printf("    [!] Attempt %d/%d incomplete for %s (err=%v); retrying in %s...\n", attempt, maxAttempts, lead.CompanyName, genErr, delay)
+				time.Sleep(delay)
+			}
+		}
+		if genErr != nil {
+			return fmt.Errorf("AI backend failed on lead %s (%s) after %d attempts: %w", lead.CompanyName, lead.Website, maxAttempts, genErr)
+		}
+		if strings.TrimSpace(icebreaker) == "" {
+			fmt.Printf("    [!] Empty icebreaker for %s; skipping write so resume can retry later\n", lead.CompanyName)
+			continue
+		}
 		lead.FirstName = firstName
 		lead.Icebreaker = icebreaker
 
@@ -654,36 +680,36 @@ func processLead(lead utils.Lead, seenLeadsWebsites *SafeSeenLeadsWebsites, clie
 
 // Splits the lead array up into multiple chunks
 func splitLeadsUp(leads []utils.Lead, numOfChunks int) [][]utils.Lead {
-    var leadChunks [][]utils.Lead
-    total := len(leads)
+	var leadChunks [][]utils.Lead
+	total := len(leads)
 
-    if numOfChunks <= 0 {
-        return nil // or return the whole slice as one chunk
-    }
-    if numOfChunks > total {
-        numOfChunks = total
-    }
+	if numOfChunks <= 0 {
+		return nil // or return the whole slice as one chunk
+	}
+	if numOfChunks > total {
+		numOfChunks = total
+	}
 
-    chunkSize := total / numOfChunks
-    remainder := total % numOfChunks
+	chunkSize := total / numOfChunks
+	remainder := total % numOfChunks
 
-    start := 0
-    for i := 0; i < numOfChunks; i++ {
-        // Add 1 to the chunk size for the first 'remainder' chunks to spread leftovers evenly
-        size := chunkSize
-        if i < remainder {
-            size++
-        }
-        end := start + size
-        leadChunks = append(leadChunks, leads[start:end])
-        start = end
-    }
+	start := 0
+	for i := 0; i < numOfChunks; i++ {
+		// Add 1 to the chunk size for the first 'remainder' chunks to spread leftovers evenly
+		size := chunkSize
+		if i < remainder {
+			size++
+		}
+		end := start + size
+		leadChunks = append(leadChunks, leads[start:end])
+		start = end
+	}
 
-    return leadChunks
+	return leadChunks
 }
 
 func getEmailsAndMarkdown(website string, client *http.Client) ([]string, []string, error) {
-	
+
 	var emails = []string{}
 	var markdown = []string{}
 
@@ -703,7 +729,8 @@ func getEmailsAndMarkdown(website string, client *http.Client) ([]string, []stri
 	}
 
 	for _, link := range links {
-		var pageHTML, err = getWebsiteHTML(link, client); if err != nil {
+		var pageHTML, err = getWebsiteHTML(link, client)
+		if err != nil {
 			fmt.Printf("Failed to get page to %s. Recieved error: %v\n", link, err)
 		}
 
@@ -724,14 +751,14 @@ func getWebsiteHTML(reqURL string, client *http.Client) (string, error) {
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36")
 
 	resp, err := client.Do(req)
-	
+
 	isJSOnly := false
 	var bodyBytes []byte
 	if err == nil {
 		defer resp.Body.Close()
 		bodyBytes, _ = io.ReadAll(resp.Body)
 		html := string(bodyBytes)
-		
+
 		// If the page is too small, or contains common JS-only signatures, we might need a browser
 		if len(html) < 1500 || strings.Contains(html, "<div id=\"app\">") || strings.Contains(html, "<div id=\"root\">") || (strings.Contains(html, "javascript") && !strings.Contains(html, "<body")) {
 			isJSOnly = true
@@ -952,7 +979,7 @@ func getBestEmail(emails []string, websiteURL string, companyName string) string
 }
 
 func convertHTMLToMarkdown(html string) string {
-	markdown,err := htmltomarkdown.ConvertString(html)
+	markdown, err := htmltomarkdown.ConvertString(html)
 	if err != nil {
 		fmt.Println("Couldn't convert HTML to markdown. Recieved error:", err)
 	}
@@ -965,7 +992,7 @@ func convertHTMLToMarkdown(html string) string {
 }
 
 func isDomainFromCommonProvider(email string) bool {
-	var commonMailProviders = []string {
+	var commonMailProviders = []string{
 		"gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com",
 		"btinternet.com", "btconnect.com", "gmail.co.uk", "yahoo.co.uk",
 		"outlook.co.uk", "hotmail.co.uk", "icloud.co.uk", "btinternet.co.uk",
@@ -1045,7 +1072,7 @@ func splitKeywordsUp(keywordsFileName string) []string {
 
 		fileNames = append(fileNames, filename)
 	}
-	
+
 	if err := scanner.Err(); err != nil {
 		fmt.Println("Error when reading keywords file. Recieved error:", err)
 	}
@@ -1185,7 +1212,6 @@ func runScraper(keywordFileName string, outputFileName string) error {
 	return nil
 }
 
-
 func runPipeline(keywordFileName string, outputFileName string, seenLeadsWebsites *SafeSeenLeadsWebsites, allProcessedLeads *SafeAllProcessedLeads) {
 	// Reads the email, phone number, and website from the results
 	var leads = utils.ReadCSV(keywordFileName)
@@ -1196,7 +1222,7 @@ func runPipeline(keywordFileName string, outputFileName string, seenLeadsWebsite
 	var wg sync.WaitGroup
 	// var numOfGoroutines = 5
 	var numOfGoroutines = 130
-	client := http.Client {
+	client := http.Client{
 		Timeout: 10 * time.Second,
 	}
 
@@ -1218,7 +1244,7 @@ func runPipeline(keywordFileName string, outputFileName string, seenLeadsWebsite
 				if err != nil {
 					fmt.Println("Error processing", lead.CompanyName, "Recieved Error:", err)
 					continue
-				} 
+				}
 
 				if processedLead.Email != "" {
 					allProcessedLeads.mu.Lock()
